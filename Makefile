@@ -1,0 +1,75 @@
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: hasaliho                                   +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
+#    Updated: 2025/03/27 17:34:04 by hasaliho         ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
+CC = cc
+CFLAGS = -Wall -Wextra -Werror
+
+NAME = minishell
+
+SRC_DIR = src
+OBJ_DIR = obj
+LIBFT_DIR = libft
+INC_DIR = includes
+
+# Source files
+SRCS = $(SRC_DIR)/main.c \
+       $(wildcard $(SRC_DIR)/builtins/*.c) \
+       $(wildcard $(SRC_DIR)/execution/*.c) \
+       $(wildcard $(SRC_DIR)/parsing/*.c) \
+       $(wildcard $(SRC_DIR)/utils/*.c)
+
+# Object files
+OBJS = $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+
+# Libraries
+LIBFT = $(LIBFT_DIR)/libft.a
+
+# Include paths
+INCLUDES = -I$(INC_DIR) -I$(LIBFT_DIR)
+
+# Main target
+all: $(LIBFT) $(NAME)
+
+# Create necessary directories
+$(OBJ_DIR):
+	@mkdir -p $(OBJ_DIR)
+
+# Compile the project
+$(NAME): $(OBJ_DIR) $(OBJS)
+	@echo "Building $(NAME)..."
+	$(CC) $(OBJS) $(LIBFT) -o $(NAME)
+
+# Compile libft
+$(LIBFT):
+	@echo "Building libft..."
+	@make -C $(LIBFT_DIR)
+
+# Compile objects
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+# Clean object files
+clean:
+	@echo "Cleaning object files..."
+	@rm -rf $(OBJ_DIR)
+	@make -C $(LIBFT_DIR) clean
+
+# Clean everything
+fclean: clean
+	@echo "Cleaning everything..."
+	@rm -f $(NAME)
+	@make -C $(LIBFT_DIR) fclean
+
+# Rebuild everything
+re: fclean all
+
+.PHONY: all clean fclean re
