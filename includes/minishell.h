@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/03/27 18:58:28 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/03/27 19:35:34 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,10 +34,10 @@
 # define ERROR 1
 
 // Global variable for exit status
-extern int g_exit_status;
+extern int	g_exit_status;
 
 // Function prototypes
-void setup_signal_handlers(void);
-void cleanup_shell(void);
+void	setup_signal_handlers(void);
+void	cleanup_shell(void);
 
 #endif
