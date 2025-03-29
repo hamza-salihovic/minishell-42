@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: vpoka                                      +#+  +:+       +#+        */
+/*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/03/27 19:35:34 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/03/29 18:51:50 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,16 @@
 
 # define SUCCESS 0
 # define ERROR 1
+
+typedef struct s_command {
+    char *cmd;              // e.g., "echo"
+    char **args;            // e.g., ["echo", "hello"]
+    char *input_file;       // For <
+    char *output_file;      // For > or >>
+    int append;             // 1 if >>, 0 otherwise
+    char *heredoc_delim;    // For <<
+    struct s_command *next; // For pipes
+} t_command;
 
 // Global variable for exit status
 extern int	g_exit_status;
