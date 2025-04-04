@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/03/29 18:51:50 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/04 19:36:51 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,11 +43,32 @@ typedef struct s_command {
     struct s_command *next; // For pipes
 } t_command;
 
+typedef enum e_token_type {
+    TOKEN_WORD,         // General words (commands, args, filenames)
+    TOKEN_PIPE,         // |
+    TOKEN_REDIR_IN,     // <
+    TOKEN_REDIR_OUT,    // >
+    TOKEN_REDIR_APPEND, // >>
+    TOKEN_REDIR_HEREDOC,// <<
+    TOKEN_EOF           // Represents the end of the input string
+    // I might add others later if needed (e.g., logical operators && ||)
+} t_token_type;
+
+typedef struct s_token {
+    t_token_type type;
+    char *value;          // The actual string value of the token
+    struct s_token *next; // For creating a linked list of tokens
+} t_token;
+
+//tokenizer
+t_token *tokenize(const char *input);
+t_token *create_token(char *content);
+void token_lstadd_back(t_token **token_ls, t_token *new_token);
 // Global variable for exit status
 extern int	g_exit_status;
 
 // Function prototypes
-void	setup_signal_handlers(void);
-void	cleanup_shell(void);
+/* void	setup_signal_handlers(void);
+void	cleanup_shell(void); */
 
 #endif

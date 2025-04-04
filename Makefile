@@ -6,12 +6,12 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/03/27 17:34:04 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/04/03 14:58:15 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 CC = cc
-CFLAGS = -Wall -Wextra -Werror
+CFLAGS = -Wall -Wextra -Werror -g
 
 NAME = minishell
 
@@ -46,7 +46,7 @@ $(OBJ_DIR):
 # Compile the project
 $(NAME): $(OBJ_DIR) $(OBJS)
 	@echo "Building $(NAME)..."
-	$(CC) $(OBJS) $(LIBFT) -o $(NAME)
+	$(CC) $(OBJS) $(LIBFT) -lreadline -o $(NAME)
 
 # Compile libft
 $(LIBFT):
@@ -55,6 +55,7 @@ $(LIBFT):
 
 # Compile objects
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 # Clean object files
