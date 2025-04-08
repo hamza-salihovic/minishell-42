@@ -6,13 +6,13 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 16:54:49 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/03 18:28:58 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/08 14:05:41 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
-int	pwd(void)
+int	print_work_directory(void)
 {
 	char	*path;
 
