@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/04 19:36:51 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/08 10:25:13 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,7 @@ typedef struct s_token {
 
 //tokenizer
 t_token *tokenize(const char *input);
-t_token *create_token(char *content);
+t_token *create_token(char *content, t_token_type token_type);
 void token_lstadd_back(t_token **token_ls, t_token *new_token);
 // Global variable for exit status
 extern int	g_exit_status;

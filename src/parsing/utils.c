@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 12:35:29 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/04 18:43:48 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/05 11:20:47 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ t_token_type	token_identifier(char *str)
 	}
 }
 
-t_token	*create_token(char *content)
+t_token	*create_token(char *content, t_token_type token_type)
 {
 	t_token	*new_token;
 
@@ -47,10 +47,11 @@ t_token	*create_token(char *content)
 		free(new_token);
 		return (NULL);
 	}
-	new_token->type = token_identifier(new_token->value); // TO-DO: make id
+	new_token->type = token_type;
 	new_token->next = NULL;
 	return (new_token);
 }
+
 t_token	*token_lstlast(t_token *tokens)
 {
 	if (!tokens)
