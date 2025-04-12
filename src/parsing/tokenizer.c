@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 11:25:20 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/12 17:17:31 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/12 18:39:57 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,18 +31,12 @@ static bool	is_quote(char c)
 	return (c == '\"' || c == '\'');
 }
 
-t_token	*tokenize(const char *input)
+static bool	handle_tokenization(t_token **token_list, char **current_pos)
 {
-	t_token		*token_list;
-	bool		error_flag;
-	const char	*current_pos;
+	bool	error_flag;
 
-	if (!input)
-		return (NULL);
 	error_flag = false;
-	current_pos = (char *)input;
-	token_list = NULL;
-	while (*current_pos != '\0' && !error_flag)
+	while (**current_pos != '\0' && !error_flag)
 	{
 		skip_whitespace(&current_pos);
 		if (*current_pos == '\0')
@@ -57,8 +51,21 @@ t_token	*tokenize(const char *input)
 			if (!handle_word(&token_list, &current_pos))
 				error_flag = true;
 	}
-	if (error_flag)
-		return NULL;
+	return (error_flag);
+}
 
+t_token	*parse_input_to_tokens(const char *input)
+{
+	t_token		*token_list;
+	bool		error_flag;
+	const char	*current_pos;
+
+	if (!input)
+		return (NULL);
+	current_pos = (char *)input;
+	token_list = NULL;
+	error_flag = handle_tokenization(&token_list, &current_pos);
+	if (error_flag)
+		return (NULL); // TO-DO:implement cleanup
 	return (token_list);
 }

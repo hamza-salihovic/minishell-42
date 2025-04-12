@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/12 15:30:59 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/12 18:37:45 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,7 @@ typedef struct s_token {
 } t_token;
 
 //tokenizer functions
-t_token *tokenize(const char *input);
+t_token *parse_input_to_tokens(const char *input);
 t_token *create_token(char *content, t_token_type token_type);
 void token_lstadd_back(t_token **token_ls, t_token *new_token);
 t_token_type	identify_token_operator(char **str);

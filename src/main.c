@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/03 15:10:13 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/12 18:37:45 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,7 @@ int	main(int argc, char **argv, char **envp)
 		{
 			add_history(input);
 			ft_printf("%s\n", input);
-			token = tokenize(input);
+			token = parse_input_to_tokens(input);
 			token_printer(token);
 		}
 		free(input);
