@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/08 10:25:13 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/12 15:30:59 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,7 @@ typedef struct s_command {
 } t_command;
 
 typedef enum e_token_type {
+    TOKEN_NONE,         // Empty
     TOKEN_WORD,         // General words (commands, args, filenames)
     TOKEN_PIPE,         // |
     TOKEN_REDIR_IN,     // <
@@ -60,10 +61,13 @@ typedef struct s_token {
     struct s_token *next; // For creating a linked list of tokens
 } t_token;
 
-//tokenizer
+//tokenizer functions
 t_token *tokenize(const char *input);
 t_token *create_token(char *content, t_token_type token_type);
 void token_lstadd_back(t_token **token_ls, t_token *new_token);
+t_token_type	identify_token_operator(char **str);
+
+
 // Global variable for exit status
 extern int	g_exit_status;
 

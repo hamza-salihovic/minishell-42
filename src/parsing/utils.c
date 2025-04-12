@@ -6,32 +6,34 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 12:35:29 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/05 11:20:47 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/12 15:40:21 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
-t_token_type	token_identifier(char *str)
+t_token_type	identify_token_operator(char **str)
 {
-	int	i;
+	t_token_type	type;
 
-	i = 0;
-	while (str[i])
-	{
-		if (str[i] == "|")
-			return (TOKEN_PIPE);
-		else if (str[i] == "<" && str[i + 1] == "<<")
-			return (TOKEN_REDIR_HEREDOC);
-		else if (str[i] == "<")
-			return (TOKEN_REDIR_IN);
-		else if (str[i] == ">" && str[i + 1] == ">>")
-			return (TOKEN_REDIR_APPEND);
-		else if (str[i] == ">")
-			return (TOKEN_REDIR_OUT);
-		else
-			return (TOKEN_WORD);
-	}
+	type = TOKEN_NONE;
+	if (!*str || !**str)
+		return (type);
+	if (**str == '<' && (*str)[1] == '<')
+		type = TOKEN_REDIR_HEREDOC;
+	else if (**str == '>' && (*str)[1] == '>')
+		type = TOKEN_REDIR_APPEND;
+	else if (**str == '<')
+		type = TOKEN_REDIR_IN;
+	else if (**str == '>')
+		type = TOKEN_REDIR_OUT;
+	else if (**str == '|')
+		type = TOKEN_PIPE;
+	if (type == TOKEN_PIPE || type == TOKEN_REDIR_IN || type == TOKEN_REDIR_OUT)
+		(*str)++;
+	else if (type == TOKEN_REDIR_APPEND || type == TOKEN_REDIR_HEREDOC)
+		*str += 2;
+	return (type);
 }
 
 t_token	*create_token(char *content, t_token_type token_type)
@@ -52,7 +54,7 @@ t_token	*create_token(char *content, t_token_type token_type)
 	return (new_token);
 }
 
-t_token	*token_lstlast(t_token *tokens)
+static t_token	*token_lstlast(t_token *tokens)
 {
 	if (!tokens)
 		return (NULL);
