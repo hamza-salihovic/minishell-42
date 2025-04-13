@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/13 15:12:14 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/13 15:22:05 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,13 +33,6 @@
 # define SUCCESS 0
 # define ERROR 1
 
-typedef enum e_conn_type {
-    CONN_NONE,  // No connection (end of list)
-    CONN_PIPE,  // | connection
-    CONN_AND,   // && connection
-    CONN_OR     // || connection
-} t_conn_type;
-
 typedef enum e_token_type {
     TOKEN_NONE,             // Empty
     TOKEN_WORD,             // General words (commands, args, filenames)
@@ -53,17 +46,15 @@ typedef enum e_token_type {
 } t_token_type;
 
 typedef struct s_redir {
-    int fd_src;             // Source file descriptor (0=stdin, 1=stdout, 2=stderr, etc.)
-    int fd_dest;            // Destination fd if redirecting to another fd (e.g., 2>&1)
-    char *filename;         // Filename if redirecting to/from a file
-    t_token_type type;      // Type of redirection (REDIR_IN, REDIR_OUT, etc.)
-    struct s_redir *next;   // Next redirection in the list
+    int             fd_src;         // Source FD (default based on type)
+    char            *filename;      // Target file (or heredoc content)
+    t_token_type    type;           // Redirection type
+    struct s_redir  *next;
 } t_redir;
 
 typedef struct s_command {
     char                **args;            // e.g., ["echo", "hello"]
     t_redir             *redirects;        // Linked list of redirections (using your t_redir)
-    t_conn_type         conn_type;         // How this command connects to the next
     struct s_command    *next;             // Next command in the chain
 } t_command;
 
