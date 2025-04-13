@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 11:25:20 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/12 18:39:57 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/13 13:17:33 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,21 +14,10 @@
 
 static void	skip_whitespace(char **input)
 {
-	while (**input && (**input == ' ' || **input == '\t' || **input == '\n'
-			|| **input == '\r' || **input == '\f' || **input == '\v'))
+	while (**input && is_space(**input))
 	{
 		(*input)++;
 	}
-}
-
-static bool	is_operator(char c)
-{
-	return ((c == '|' || c == '<' || c == '>'));
-}
-
-static bool	is_quote(char c)
-{
-	return (c == '\"' || c == '\'');
 }
 
 static bool	handle_tokenization(t_token **token_list, char **current_pos)
@@ -38,34 +27,49 @@ static bool	handle_tokenization(t_token **token_list, char **current_pos)
 	error_flag = false;
 	while (**current_pos != '\0' && !error_flag)
 	{
-		skip_whitespace(&current_pos);
-		if (*current_pos == '\0')
+		skip_whitespace(current_pos);
+		if (**current_pos == '\0')
 			break ;
-		if (is_operator(*current_pos))
-			if (!handle_operator(&token_list, &current_pos))
+		if (is_operator(**current_pos))
+		{
+			if (handle_operator(token_list, current_pos) < 0)
 				error_flag = true;
-		else if (is_quote(*current_pos))
-			if (!handle_quoted_string(&token_list, &current_pos))
+		}
+		else if (is_quote(**current_pos))
+		{
+			if (handle_quoted_string(token_list, current_pos) < 0)
 				error_flag = true;
+		}
 		else
-			if (!handle_word(&token_list, &current_pos))
+		{
+			if (handle_word(token_list, current_pos) < 0)
 				error_flag = true;
+		}
 	}
 	return (error_flag);
 }
 
 t_token	*parse_input_to_tokens(const char *input)
 {
-	t_token		*token_list;
-	bool		error_flag;
-	const char	*current_pos;
+	t_token	*token_list;
+	bool	error_flag;
+	char	*input_copy;
+	char	*current_pos;
 
 	if (!input)
 		return (NULL);
-	current_pos = (char *)input;
+	input_copy = strdup(input);
+	if (!input_copy)
+		return (NULL);
+	current_pos = input_copy;
 	token_list = NULL;
 	error_flag = handle_tokenization(&token_list, &current_pos);
 	if (error_flag)
-		return (NULL); // TO-DO:implement cleanup
+	{
+		free_token_list(&token_list);
+		free(input_copy);
+		return (NULL);
+	}
+	free(input_copy);
 	return (token_list);
 }

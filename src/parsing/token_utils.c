@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 12:35:29 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/12 15:40:21 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/12 19:37:31 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,18 @@ t_token_type	identify_token_operator(char **str)
 	else if (type == TOKEN_REDIR_APPEND || type == TOKEN_REDIR_HEREDOC)
 		*str += 2;
 	return (type);
+}
+
+int	create_token_and_lstadd_back(char *content, t_token_type token_type,
+		t_token **token_ls)
+{
+	t_token	*token;
+
+	token = create_token(content, token_type);
+	if (!token)
+		return (-1);
+	token_lstadd_back(token_ls, token);
+	return (1);
 }
 
 t_token	*create_token(char *content, t_token_type token_type)
