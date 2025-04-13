@@ -6,7 +6,7 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/04/03 14:58:15 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/04/13 17:26:19 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -38,6 +38,12 @@ INCLUDES = -I$(INC_DIR) -I$(LIBFT_DIR)
 
 # Main target
 all: $(LIBFT) $(NAME)
+
+# Test target
+test_parser: $(LIBFT)
+	@echo "Building test_parser..."
+	$(CC) $(CFLAGS) tests/test_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c $(INCLUDES) $(LIBFT) -lreadline -o test_parser
+	@./test_parser
 
 # Create necessary directories
 $(OBJ_DIR):

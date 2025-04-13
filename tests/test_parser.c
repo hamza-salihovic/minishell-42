@@ -1,0 +1,91 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   test_parser.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/04/13 17:40:55 by hasaliho          #+#    #+#             */
+/*   Updated: 2025/04/13 18:44:27 by hasaliho         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "../includes/minishell.h"
+
+#define GREEN "\033[0;32m"
+#define RED "\033[0;31m"
+#define RESET "\033[0m"
+
+static void	print_token(t_token *token)
+{
+	const char	*type_str;
+	int			i;
+
+	i = 20;
+	if (token->type == TOKEN_WORD)
+		type_str = "WORD";
+	else if (token->type == TOKEN_PIPE)
+		type_str = "PIPE";
+	else if (token->type == TOKEN_REDIR_IN)
+		type_str = "REDIR_IN";
+	else if (token->type == TOKEN_REDIR_OUT)
+		type_str = "REDIR_OUT";
+	else if (token->type == TOKEN_REDIR_APPEND)
+		type_str = "REDIR_APPEND";
+	else if (token->type == TOKEN_REDIR_HEREDOC)
+		type_str = "REDIR_HEREDOC";
+	else
+		type_str = "UNKNOWN";
+	ft_printf("  %s", type_str);
+	i = i - ft_strlen(type_str);
+	while (i-- > 0)
+		ft_printf(" ");
+	ft_printf(": '%s'\n", token->value);
+}
+
+void	run_test(const char *input, const char *description)
+{
+	t_token	*tokens;
+	t_token	*current;
+
+	ft_printf("\n%sTest: %s%s\n", GREEN, description, RESET);
+	ft_printf("Input: '%s'\n", input);
+	tokens = parse_input_to_tokens(input);
+	if (!tokens)
+	{
+		ft_printf("%s  ERROR: Tokenization failed%s\n", RED, RESET);
+		return ;
+	}
+	ft_printf("Tokens:\n");
+	current = tokens;
+	while (current)
+	{
+		print_token(current);
+		current = current->next;
+	}
+	free_token_list(&tokens);
+}
+
+int	main(void)
+{
+	// Basic commands
+	run_test("ls -l", "Simple command with flag");
+	run_test("echo hello world", "Command with multiple args");
+	// Quotes
+	run_test("echo 'hello world'", "Single quoted string");
+	run_test("echo \"hello $USER\"", "Double quoted string with var");
+	// Redirections
+	run_test("cat > file.txt", "Output redirection");
+	run_test("sort < input.txt", "Input redirection");
+	run_test("ls >> log.txt", "Append redirection");
+	run_test("cat << EOF", "Here document");
+	// Pipes
+	run_test("ls | grep .c", "Simple pipe");
+	run_test("cat file.txt | sort | uniq", "Multiple pipes");
+	// Edge cases
+	run_test("", "Empty input");
+	run_test("   ", "Whitespace only");
+	run_test("echo 'unclosed quote", "Unclosed quote (should error)");
+	run_test("ls >out.txt", "Redirection without space");
+	return (0);
+}
