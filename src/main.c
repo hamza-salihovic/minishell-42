@@ -6,14 +6,14 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/13 19:01:07 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/13 20:56:19 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
 // Global variable for exit status
-//int			g_exit_status = 0;
+int			g_exit_status = 0;
 
 /* static void	setup_signal_handlers(void)
 {
