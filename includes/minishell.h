@@ -6,13 +6,15 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/13 19:48:08 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/16 10:36:14 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef MINISHELL_H
 # define MINISHELL_H
 
+// perror (uses stderr for output)
+# include <stdio.h>
 // System data types
 # include <sys/types.h>
 // readline, add_history
@@ -27,8 +29,6 @@
 # include <string.h>
 // errno (for perror context)
 # include <errno.h>
-// perror (uses stderr for output)
-# include <stdio.h>
 // For process control functions: wait, waitpid, wait3, wait4
 # include <sys/wait.h>
 // For signal handling: signal, sigaction, sigemptyset, sigaddset, kill
