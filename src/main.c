@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/15 12:35:31 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/04/16 17:57:23 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,6 +80,7 @@ int	main(int argc, char **argv, char **envp)
 	(void)argc;
 	(void)argv;
 	(void)envp;
+	token = NULL;
 	while (1)
 	{
 		input = readline("minishell> ");

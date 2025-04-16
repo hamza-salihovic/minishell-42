@@ -402,3 +402,4 @@ FodyWeavers.xsd
 # Mac
 .DS_Store
 .devcontainer
+.vscode
