@@ -20,7 +20,7 @@
  *
  * @return int Returns 0 on success, non-zero on failure
  */
-int	print_work_directory(void)
+int	b_pwd(void)
 {
 	char	*path;
 

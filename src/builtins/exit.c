@@ -12,7 +12,6 @@
 
 #include "../../includes/minishell.h"
 
-
 /**
  * @brief Handles shell exit command with optional status code
  * 
