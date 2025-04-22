@@ -6,14 +6,14 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/22 18:40:38 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/22 23:31:27 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef BUILTINS_H
 # define BUILTINS_H
 
-# include <minishell.h>
+# include "minishell.h"
 
 //----------pwd.c----------//
 
