@@ -6,11 +6,27 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/23 15:47:37 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/24 16:16:03 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/builtins.h"
+
+static int	get_var_pos(char *var, const char **envp)
+{
+	int	pos;
+	int	var_length;
+
+	pos = 0;
+	var_length = ft_strlen(var);
+	while (envp[pos])
+	{
+		if (ft_strncmp(envp[pos], var, var_length) == 0)
+			return (pos);
+		pos++;
+	}
+	return (-1);
+}
 
 /**
  * @brief Removes an element from a string array
@@ -41,6 +57,16 @@ static void	delete_array_element(char ***envp, int *length, int target_index)
 	(*length)--;
 }
 
+static int	get_envp_length(const char **envp)
+{
+	int	length;
+
+	length = 0;
+	while (envp && envp[length])
+		length++;
+	return (length);
+}
+
 /**
  * @brief Shell builtin to unset environment variables
  * 
@@ -62,7 +88,7 @@ int	b_unset(char **command, char **envp)
 	if (ft_strncmp(command[0], "unset", 5) != 0)
 		ft_putstr_fd("minishell: unset: not a unset command\n", STDERR_FILENO);
 	pos = 1;
-	//envp_length = get_envp_length(envp);
+	envp_length = get_envp_length(envp);
 	while (command[pos])
 	{
 		if (!getenv(command[pos]))
