@@ -6,12 +6,21 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/24 16:16:03 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/24 18:36:20 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/builtins.h"
 
+/**
+ * @brief Finds position of environment variable in array
+ *
+ * Searches envp array for variable matching var name (up to '=' character).
+ *
+ * @param var Variable name to search for
+ * @param envp Array of environment variables to search
+ * @return int Index of variable if found, -1 otherwise
+ */
 static int	get_var_pos(char *var, const char **envp)
 {
 	int	pos;
@@ -21,7 +30,8 @@ static int	get_var_pos(char *var, const char **envp)
 	var_length = ft_strlen(var);
 	while (envp[pos])
 	{
-		if (ft_strncmp(envp[pos], var, var_length) == 0)
+		if (ft_strncmp(envp[pos], var, var_length) == 0
+			&& envp[pos][var_length] == '=')
 			return (pos);
 		pos++;
 	}
@@ -30,13 +40,14 @@ static int	get_var_pos(char *var, const char **envp)
 
 /**
  * @brief Removes an element from a string array
- * 
+ *
  * Deletes the element at target_index and shifts remaining elements left.
  * Updates the array length. Does nothing if invalid indices or NULL array.
- * 
+ *
  * @param envp Triple pointer to string array to modify
  * @param length Pointer to current array length
  * @param target_index Index of element to remove
+ * @note Array must be NULL-terminated
  */
 static void	delete_array_element(char ***envp, int *length, int target_index)
 {
@@ -57,6 +68,14 @@ static void	delete_array_element(char ***envp, int *length, int target_index)
 	(*length)--;
 }
 
+/**
+ * @brief Gets length of environment variables array
+ *
+ * Counts elements in NULL-terminated envp array.
+ *
+ * @param envp Array of environment variables
+ * @return int Number of elements in array
+ */
 static int	get_envp_length(const char **envp)
 {
 	int	length;
@@ -69,31 +88,29 @@ static int	get_envp_length(const char **envp)
 
 /**
  * @brief Shell builtin to unset environment variables
- * 
+ *
  * Processes unset command arguments and removes matching env variables.
  * Skips invalid arguments. Currently returns 0 in all cases.
- * 
+ *
  * @param command Array containing command and arguments
  * @param envp Array of environment variables to modify
  * @return int Always returns 0
- * @note Implementation currently incomplete (commented code)
+ * @note Invalid arguments are silently skipped
  */
-int	b_unset(char **command, char **envp)
+int	b_unset(char **command, char ***envp)
 {
 	int	pos;
 	int	envp_length;
+	int	envp_position;
 
-	if (!command || !*command || !envp || !*envp)
+	if (!command || !*command || !envp || !*envp || !**envp)
 		return (0);
-	if (ft_strncmp(command[0], "unset", 5) != 0)
-		ft_putstr_fd("minishell: unset: not a unset command\n", STDERR_FILENO);
 	pos = 1;
-	envp_length = get_envp_length(envp);
+	envp_length = get_envp_length(*envp);
 	while (command[pos])
 	{
-		if (!getenv(command[pos]))
-			break ;
-		delete_array_element(&envp, &envp_length, /*get_var_pos()*/);
+		envp_position = get_var_pos(command[pos], *envp);
+		delete_array_element(envp, &envp_length, envp_position);
 		pos++;
 	}
 	return (0);
