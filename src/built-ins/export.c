@@ -6,12 +6,13 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/24 18:50:37 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/25 21:08:35 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/builtins.h"
 
-int	b_export(void)
+int	b_export(char **args, char **envp)
 {
+	
 }
