@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/24 18:36:20 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/25 20:22:48 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,20 +51,20 @@ static int	get_var_pos(char *var, const char **envp)
  */
 static void	delete_array_element(char ***envp, int *length, int target_index)
 {
-	char	**envp_copy;
+	char	**env_array;
 	int		index;
 
-	envp_copy = *envp;
-	if (!envp_copy || target_index < 0 || target_index >= *length)
+	env_array = *envp;
+	if (!env_array || target_index < 0 || target_index >= *length)
 		return ;
-	free(envp_copy[target_index]);
+	free(env_array[target_index]);
 	index = target_index;
 	while (index < *length - 1)
 	{
-		envp_copy[index] = envp_copy[index + 1];
+		env_array[index] = env_array[index + 1];
 		index++;
 	}
-	envp_copy[*length - 1] = NULL;
+	env_array[*length - 1] = NULL;
 	(*length)--;
 }
 
@@ -92,24 +92,24 @@ static int	get_envp_length(const char **envp)
  * Processes unset command arguments and removes matching env variables.
  * Skips invalid arguments. Currently returns 0 in all cases.
  *
- * @param command Array containing command and arguments
+ * @param args Array containing command and arguments
  * @param envp Array of environment variables to modify
  * @return int Always returns 0
  * @note Invalid arguments are silently skipped
  */
-int	b_unset(char **command, char ***envp)
+int	b_unset(char **args, char ***envp)
 {
 	int	pos;
 	int	envp_length;
 	int	envp_position;
 
-	if (!command || !*command || !envp || !*envp || !**envp)
+	if (!args || !*args || !envp || !*envp || !**envp)
 		return (0);
 	pos = 1;
 	envp_length = get_envp_length(*envp);
-	while (command[pos])
+	while (args[pos])
 	{
-		envp_position = get_var_pos(command[pos], *envp);
+		envp_position = get_var_pos(args[pos], *envp);
 		delete_array_element(envp, &envp_length, envp_position);
 		pos++;
 	}
