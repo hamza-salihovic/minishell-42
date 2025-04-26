@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/25 20:22:48 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/26 18:42:29 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,24 +69,6 @@ static void	delete_array_element(char ***envp, int *length, int target_index)
 }
 
 /**
- * @brief Gets length of environment variables array
- *
- * Counts elements in NULL-terminated envp array.
- *
- * @param envp Array of environment variables
- * @return int Number of elements in array
- */
-static int	get_envp_length(const char **envp)
-{
-	int	length;
-
-	length = 0;
-	while (envp && envp[length])
-		length++;
-	return (length);
-}
-
-/**
  * @brief Shell builtin to unset environment variables
  *
  * Processes unset command arguments and removes matching env variables.
@@ -106,7 +88,7 @@ int	b_unset(char **args, char ***envp)
 	if (!args || !*args || !envp || !*envp || !**envp)
 		return (0);
 	pos = 1;
-	envp_length = get_envp_length(*envp);
+	envp_length = get_array_length(*envp);
 	while (args[pos])
 	{
 		envp_position = get_var_pos(args[pos], *envp);
