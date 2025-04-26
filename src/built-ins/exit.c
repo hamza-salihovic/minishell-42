@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/22 23:32:59 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/26 17:20:00 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,21 +96,18 @@ static int	get_exit_code(int char_pos, char **args)
  * 
  * Handles shell exit command with optional status code.
  * Validates arguments and returns appropriate exit code.
- * Prints "exit" message in interactive mode.
  * 
- * @param interactive Whether shell is in interactive mode
  * @param last_exit Previous exit status to use if no args
  * @param args Command arguments array
  * @return Calculated exit status code
  * @note Exit code is masked to 8 bits (0-255 range) 
  */
-int	b_exit(bool interactive, int last_exit, char **args)
+int	b_exit(int last_exit, char **args)
 {
 	int	exit_code;
 	int	char_pos;
 
-	if (interactive)
-		ft_putstr_fd("exit\n", STDERR_FILENO);
+	ft_putstr_fd("exit\n", STDERR_FILENO);
 	exit_code = last_exit;
 	if (*args && args[1])
 	{
