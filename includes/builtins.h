@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/26 18:41:52 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/26 20:44:29 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,22 +18,24 @@
 //---------------------------UTILS---------------------------//
 //----------arrays.c----------//
 
-int	get_array_length(const void **array);
+int		get_array_length(const void **array);
+void	free_ptr_array(void **array);
+char	**duplicate_str_array(const char **array);
 
 //---------------------------PWD---------------------------//
 //----------pwd.c----------//
 
-int	b_pwd(void);
+int		b_pwd(void);
 
 //---------------------------EXIT---------------------------//
 //----------exit.c----------//
 
-int	b_exit(bool interactive, int last_exit, char **args);
+int		b_exit(bool interactive, int last_exit, char **args);
 
 //---------------------------ENV---------------------------//
 //----------env.c----------//
 
-int	b_env(char **envp);
+int		b_env(char **envp);
 
 //---------------------------EXPORT---------------------------//
 //----------export.c----------//
