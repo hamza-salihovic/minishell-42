@@ -3,8 +3,8 @@
 
 int main(void)
 {
-	char *str = "-255";
-	char c = atoi(str);
-	int i = atoi(str);
-	printf("char: %i\nint: %i\n", (int)c, i);
+	char **str;
+
+	str = malloc((10 * sizeof(char *)) + 1);
+	printf("size: %lu\n", sizeof(str));
 }
