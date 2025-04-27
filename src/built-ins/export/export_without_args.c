@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:19:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/27 16:12:49 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/27 16:44:09 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,7 +106,8 @@ int	print_all(const char **envp)
 	while (envp_copy[envp_position])
 	{
 		key_len = 0;
-		while (envp_copy[envp_position][key_len] != '=')
+		while (envp_copy[envp_position][key_len]
+				&& envp_copy[envp_position][key_len] != '=')
 			key_len++;
 		printf("declare -x ");
 		printf("%.*s", key_len, envp_copy[envp_position]);
