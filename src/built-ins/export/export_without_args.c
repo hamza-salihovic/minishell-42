@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:19:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/27 12:29:42 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/27 16:12:49 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,7 @@ static int	find_smallest_index(int start_index, char **array)
  */
 static void	sort_alphabetically(char ***array_ptr)
 {
-	char	*array;
+	char	**array;
 	char	*tmp_str;
 	int		current_sort_position;
 	int		smallest_index;
@@ -96,6 +96,7 @@ int	print_all(const char **envp)
 {
 	char	**envp_copy;
 	int		envp_position;
+	int		key_len;
 
 	envp_copy = duplicate_str_array(envp);
 	if (!envp_copy)
@@ -104,8 +105,15 @@ int	print_all(const char **envp)
 	envp_position = 0;
 	while (envp_copy[envp_position])
 	{
-		printf("declare -x %s\n", envp_copy[envp_position]);
+		key_len = 0;
+		while (envp_copy[envp_position][key_len] != '=')
+			key_len++;
+		printf("declare -x ");
+		printf("%.*s", key_len, envp_copy[envp_position]);
+		if (envp_copy[envp_position][key_len] == '=')
+			printf("=\"%s\"\n", (envp_copy[envp_position] + key_len + 1));
 		envp_position++;
 	}
+	free_ptr_array((void **)envp_copy);
 	return (0);
 }
