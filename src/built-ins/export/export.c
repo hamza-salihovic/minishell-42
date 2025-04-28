@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/28 16:18:45 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/28 17:38:57 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,13 +28,15 @@ static bool	invalid_input(char **args)
 				&& !ft_isalpha(args[str_index][char_index]))
 			{
 				if (char_index == 0 || !ft_isdigit(args[str_index][char_index]))
-					return (TRUE);
+					return (true);
 			}
 			char_index++;
 		}
+		if (char_index == 0 && args[str_index][char_index] == '=')
+			return (true);
 		str_index++;
 	}
-	return (FALSE);
+	return (false);
 }
 
 int	b_export(char **args, char **envp)
@@ -46,7 +48,7 @@ int	b_export(char **args, char **envp)
 	arg = 1;
 	if (!args[arg])
 	{
-		print_all(envp);
+		print_all((const char **)envp);
 		return (0);
 	}
 	if (invalid_input(args))
@@ -61,6 +63,11 @@ int	b_export(char **args, char **envp)
 	return (0);
 }
 
-//int main(void)
+//comp: 
+//make -C libft/
+//cc src/built-ins/export/*.c src/built-ins/utils/*.c libft/libft.a
+//int main(int i, char **c, char **e)
 //{
+//	b_export(c, e);
+//	return (0);
 //}
