@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/28 14:59:13 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/28 15:05:03 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,7 +114,7 @@ int	b_unset(char **args, char ***envp)
 //	b2[0] = ft_strdup("unset");
 //	b2[1] = ft_strdup("SHLVL");
 //	b2[2] = NULL;
-	
+//
 //	char **c2 = duplicate_str_array((const char **)c);
 //	b_env(c2);
 //	b_unset(b2, &c2);
