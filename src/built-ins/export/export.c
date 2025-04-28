@@ -6,28 +6,61 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/26 18:20:28 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/28 16:18:45 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../../includes/builtins.h"
 
+static bool	invalid_input(char **args)
+{
+	int	str_index;
+	int	char_index;
+
+	str_index = 1;
+	while (args[str_index])
+	{
+		char_index = 0;
+		while (args[str_index][char_index]
+			&& args[str_index][char_index] != '=')
+		{
+			if (args[str_index][char_index] != '_'
+				&& !ft_isalpha(args[str_index][char_index]))
+			{
+				if (char_index == 0 || !ft_isdigit(args[str_index][char_index]))
+					return (TRUE);
+			}
+			char_index++;
+		}
+		str_index++;
+	}
+	return (FALSE);
+}
+
 int	b_export(char **args, char **envp)
 {
 	int	arg;
 
-	if (!args || !envp)
-	return (1);
+	if (!args || !*args || !envp)
+		return (1);
 	arg = 1;
 	if (!args[arg])
 	{
 		print_all(envp);
 		return (0);
 	}
-	//is the input correct?
+	if (invalid_input(args))
+	{
+		ft_putstr_fd("minishell: export: invalid input\n", STDERR_FILENO);
+		return (1);
+	}
 	//does the wanted variable exits?
 	//if yes, overwrite it.
 	//otherwise, create a new variable
-	//loop through all variables
+	//loop through all args
 	return (0);
 }
+
+//int main(void)
+//{
+//}
