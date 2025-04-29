@@ -6,37 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/28 15:05:03 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/29 15:16:32 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/builtins.h"
-
-/**
- * @brief Finds position of environment variable in array
- *
- * Searches envp array for variable matching var name (up to '=' character).
- *
- * @param var Variable name to search for
- * @param envp Array of environment variables to search
- * @return int Index of variable if found, -1 otherwise
- */
-static int	get_var_pos(char *var, const char **envp)
-{
-	int	pos;
-	int	var_length;
-
-	pos = 0;
-	var_length = ft_strlen(var);
-	while (envp[pos])
-	{
-		if (ft_strncmp(envp[pos], var, var_length) == 0
-			&& envp[pos][var_length] == '=')
-			return (pos);
-		pos++;
-	}
-	return (-1);
-}
 
 /**
  * @brief Removes an element from a string array

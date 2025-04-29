@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/27 16:34:23 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/29 15:16:47 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,8 +21,9 @@
 int		get_array_length(const void **array);
 void	free_ptr_array(void **array);
 char	**duplicate_str_array(const char **array);
+int		get_var_pos(char *var, const char **envp);
 
-//---------------------------PWD---------------------------//
+//---------------------------PWD---------------------------//`
 //----------pwd.c----------//
 
 int		b_pwd(void);
