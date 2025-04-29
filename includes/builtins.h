@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/29 15:16:47 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/29 19:30:58 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@ int		b_pwd(void);
 //---------------------------EXIT---------------------------//
 //----------exit.c----------//
 
-int		b_exit(bool interactive, int last_exit, char **args);
+int		b_exit(int last_exit, char **args);
 
 //---------------------------ENV---------------------------//
 //----------env.c----------//
@@ -40,8 +40,15 @@ int		b_env(char **envp);
 
 //---------------------------EXPORT---------------------------//
 //----------export.c----------//
-//----------export_without_args.c----------//
+
+int		b_export(char **args, char ***env_ptr);
+
+//----------export_without_args.c
 
 int		print_all(const char **envp);
+
+//----------export_with_args.c----------//
+
+int		set_env_var(char *arg, char ***env_ptr);
 
 #endif
