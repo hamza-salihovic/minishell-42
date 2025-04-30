@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/30 16:36:31 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/30 20:22:40 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ static int	add_to_env(char *arg, char ***env_ptr)
 	if (!new_env[str_index])
 		return (mem_error("export: export_with_args.c: Ln 49"));
 	new_env[str_index + 1] = NULL;
-	free_ptr_array(*env_ptr);
+	free_ptr_array((void **)*env_ptr);
 	*env_ptr = new_env;
 	return (0);
 }

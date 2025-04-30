@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/30 16:52:02 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/30 20:28:44 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,7 @@ int	b_export(char **args, char ***env_ptr)
 	env = *env_ptr;
 	arg = 1;
 	if (!args[arg])
-		print_all((const char **)env);
+		return (print_all((const char **)env));
 	while (args[arg])
 	{
 		if (invalid_input(args[arg]))
