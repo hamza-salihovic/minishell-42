@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/29 19:29:34 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/30 15:57:17 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,13 +22,13 @@ static int	invalid_input(char *arg)
 		if (arg[char_index] != '_' && !ft_isalpha(arg[char_index]))
 		{
 			if (char_index == 0 || !ft_isdigit(arg[char_index]))
-				return (true);
+				return (1);
 		}
 		char_index++;
 	}
 	if (char_index == 0)
-		return (true);
-	return (false);
+		return (1);
+	return (0);
 }
 
 int	b_export(char **args, char ***env_ptr)
@@ -51,11 +51,8 @@ int	b_export(char **args, char ***env_ptr)
 			ft_putstr_fd("': invalid input\n", STDERR_FILENO);
 			//move the msg to the function
 		}
-		else
-		{
-			if (set_env_var(args[arg], env_ptr))
-				return (1);
-		}
+		else if (set_env_var(args[arg], env_ptr))
+			return (1);
 		arg++;
 	}
 	return (0);
