@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/30 14:50:49 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/04/30 15:54:41 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@ static int	overwrite_var(int var_pos, char *arg, char **env)
 
 	new_env_str = ft_strdup(arg);
 	if (!new_env_str)
-		//TODO: err msg return
+		return (mem_error("export: export_with_args.c: Ln 21"));
 	free(env[var_pos]);
 	env[var_pos] = new_env_str;
 	return (0);
@@ -32,7 +32,7 @@ static int	add_to_env(char *arg, char ***env_ptr)
 	new_env = ft_calloc((get_array_length((const void **)*env_ptr) + 2),
 			sizeof(char *));
 	if (!new_env)
-		//TODO: err msg return
+		return (mem_error("export: export_with_args.c: Ln 35"));
 	str_index = 0;
 	while (*env_ptr[str_index])
 	{
@@ -40,13 +40,13 @@ static int	add_to_env(char *arg, char ***env_ptr)
 		if (!new_env[str_index])
 		{
 			free_ptr_array((void **)new_env);
-			//TODO: err msg return
+			return (mem_error("export: export_with_args.c: Ln 43"));
 		}
 		str_index++;
 	}
 	new_env[str_index] = ft_strdup((const char *)arg);
 	if (!env_ptr[str_index])
-		//TODO: err msg return
+		return (mem_error("export: export_with_args.c: Ln 49"));
 	new_env[str_index + 1] = NULL;
 	free_ptr_array(*env_ptr);
 	*env_ptr = new_env;
@@ -64,7 +64,7 @@ int	set_env_var(char *arg, char ***env_ptr)
 		return (0);
 	var = ft_substr(arg, 0, (size_t)(equal - arg));
 	if (!var)
-		//TODO: err msg return
+		return (mem_error("export: export_with_args.c: Ln 67"));
 	env_pos = get_var_pos(var, (const char **)*env_ptr);
 	if (env_pos >= 0 && overwrite_var(env_pos, arg, *env_ptr) != 0)
 		return (1);
