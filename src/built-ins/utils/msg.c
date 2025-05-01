@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 18:34:07 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 19:03:09 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ int	custom_error(char *location, char *error_msg, int return_code)
 	fd = STDERR_FILENO;
 	if (location)
 	{
-		ft_putstr_fd("minishell :", fd);
+		ft_putstr_fd("minishell: ", fd);
 		ft_putstr_fd(location, fd);
 		ft_putstr_fd(": ", fd);
 	}
@@ -72,5 +72,20 @@ int	custom_error(char *location, char *error_msg, int return_code)
 	else
 		ft_putstr_fd("error", fd);
 	ft_putstr_fd("\n", fd);
+	return (return_code);
+}
+
+int	custom_perror(char *location, char *custom_str, int return_code)
+{
+		int	fd;
+
+	fd = STDERR_FILENO;
+	if (location)
+	{
+		ft_putstr_fd("minishell: ", fd);
+		ft_putstr_fd(location, fd);
+		ft_putstr_fd(": ", fd);
+	}
+	perror(custom_str);
 	return (return_code);
 }

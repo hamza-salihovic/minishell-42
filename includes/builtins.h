@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 17:40:14 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 19:00:01 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,7 @@ typedef enum e_errors
 
 int		std_error(char *location, int error);
 int		custom_error(char *location, char *error_msg, int return_code);
+int		custom_perror(char *location, char *custom_str, int return_code);
 
 //---------------------------PWD---------------------------//`
 //----------pwd.c----------//
