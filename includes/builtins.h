@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 17:21:24 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 17:27:23 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,14 +25,15 @@ int		get_var_pos(char *var, const char **envp);
 
 //----------errors.c----------//
 
-typedef enum e_errors {
-	//failed memory allocation
+typedef enum e_errors
+{
+	// failed memory allocation
 	FAIL_MEM,
-	//too many arguments
+	// too many arguments
 	MANY_ARGS
-}	t_errors;
+}		t_errors;
 
-int		mem_error(char *location_details);
+int		std_error(char *location, int error);
 
 //---------------------------PWD---------------------------//`
 //----------pwd.c----------//
