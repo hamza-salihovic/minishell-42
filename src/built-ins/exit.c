@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/26 17:20:00 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 18:17:08 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,9 +42,7 @@ static long	ft_atol(bool *error, const char *str)
 		if ((is_minus && result >= LONG_MAX) || result > LONG_MAX)
 		{
 			*error = true;
-			ft_putstr_fd("minishell: exit: not in range of Long\n",
-				STDERR_FILENO);
-			return (0);
+			return (custom_error("exit", "not in range of Long", 0));
 		}
 	}
 	if (is_minus)
@@ -70,17 +68,9 @@ static int	get_exit_code(int char_pos, char **args)
 	bool	error;
 
 	if ((char)args[1][char_pos] != '\0')
-	{
-		ft_putstr_fd("minishell: exit: numeric argument required\n",
-			STDERR_FILENO);
-		return (2);
-	}
+		return (custom_error("exit", "numeric argument required", 2));
 	if (args[2])
-	{
-		ft_putstr_fd("minishell: exit: too many arguments\n",
-			STDERR_FILENO);
-		return (1);
-	}
+		return (std_error("exit: exit.c: Ln 79", MANY_ARGS));
 	else
 	{
 		exit_code = ft_atol(&error, (const char *)args[1]);
