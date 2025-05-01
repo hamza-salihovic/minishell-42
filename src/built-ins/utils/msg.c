@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 18:15:39 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 18:34:07 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,9 +61,9 @@ int	custom_error(char *location, char *error_msg, int return_code)
 	int	fd;
 
 	fd = STDERR_FILENO;
-	ft_putstr_fd("minishell :", fd);
 	if (location)
 	{
+		ft_putstr_fd("minishell :", fd);
 		ft_putstr_fd(location, fd);
 		ft_putstr_fd(": ", fd);
 	}

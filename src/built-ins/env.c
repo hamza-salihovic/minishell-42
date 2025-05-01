@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 19:20:20 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/22 23:39:02 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 18:36:04 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,10 +27,7 @@ int	b_env(char **envp)
 	int	pos;
 
 	if (!envp)
-	{
-		ft_putstr_fd("minishell: env: missing envp\n", STDERR_FILENO);
-		return (1);
-	}
+		return (custom_error("env: env.c/30", "missing environment", 1));
 	pos = 0;
 	while (envp[pos])
 	{
