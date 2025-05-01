@@ -6,24 +6,25 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/30 16:07:03 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 17:24:48 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../../includes/builtins.h"
 
 /**
- * @brief Prints a memory allocation error message to stderr.
+ * @brief Prints a standard error message to STDERR.
  * 
- * This function prints a standardized error message indicating a memory
- * allocation failure. It prefixes the message with "minishell: ". If
- * location is provided, it includes that information in the message.
+ * Constructs and prints an error message to the standard error stream.
+ * The format is "minishell: [location]: [error description]".
  * 
- * @param location Optional string indicating where the error occurred.
- *                         Can be NULL.
- * @return Always returns 1 to signify an error state.
+ * @param location A string indicating where the error occurred (e.g., command
+ *                 name). Can be NULL if no specific location is needed.
+ * @param error    An integer code representing the specific error type (e.g.,
+ *                 FAIL_MEM, MANY_ARGS).
+ * @return Always returns 1 to indicate an error occurred.
  */
-int	mem_error(char *location)
+int	std_error(char *location, int error)
 {
 	int	fd;
 
@@ -34,6 +35,11 @@ int	mem_error(char *location)
 		ft_putstr_fd(location, fd);
 		ft_putstr_fd(": ", fd);
 	}
-	ft_putstr_fd("memory allocation failed\n", fd);
+	if (error == FAIL_MEM)
+		ft_putstr_fd("memory allocation failed\n", fd);
+	else if (error == MANY_ARGS)
+		ft_putstr_fd("too many arguments\n", fd);
+	else
+		ft_putstr_fd("error\n", fd);
 	return (1);
 }
