@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 17:40:19 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/01 18:15:39 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,18 @@ int	std_error(char *location, int error)
 	return (1);
 }
 
+/**
+ * @brief Prints a custom error message to STDERR.
+ *
+ * Constructs and prints a custom error message to the standard error stream.
+ * The format is "minishell: [location]: [error_msg]\n". If `error_msg` is
+ * NULL, "error" is printed instead.
+ *
+ * @param location A string indicating where the error occurred. Can be NULL.
+ * @param error_msg The specific error message string. Can be NULL.
+ * @param return_code The integer value to be returned by the function.
+ * @return The value specified by `return_code`.
+ */
 int	custom_error(char *location, char *error_msg, int return_code)
 {
 	int	fd;
