@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 20:40:32 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 15:38:43 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,12 +18,13 @@
  * Handles the 'cd' built-in command. It expects exactly one argument,
  * which is the path to the directory to change to.
  * Errors are reported for incorrect argument counts or if chdir fails.
+ * Updates PWD and OLDPWD environment variables on success.
  *
  * @param args Array of strings where args[0] is "cd" and args[1] is the
  *             target directory path.
  * @param env_ptr Pointer to the environment variables array
  * @return 0 on success, non-zero on failure (e.g., invalid arguments,
- *         chdir error).
+ *         chdir error)
  */
 int	b_cd(char **args, char ***env_ptr)
 {
