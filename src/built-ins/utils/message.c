@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   msg.c                                              :+:      :+:    :+:   */
+/*   message.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/02 13:45:17 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/02 14:12:37 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
  * @param location A string indicating where the error occurred (e.g., command
  *                 name). Can be NULL if no specific location is needed.
  * @param error    An integer code representing the specific error type (e.g.,
- *                 FAIL_MEM, MANY_ARGS).
+ *                 FAIL_MEM, MANY_ARGS, FEW_ARGS).
  * @return Always returns 1 to indicate an error occurred.
  */
 int	std_error(char *location, int error)
@@ -77,6 +77,19 @@ int	custom_error(char *location, char *error_msg, int return_code)
 	return (return_code);
 }
 
+/**
+ * @brief Prints a custom error message using perror to STDERR.
+ * 
+ * Constructs a prefix "minishell: [location]: " and prints it to STDERR
+ * if `location` is not NULL. Then calls `perror` with `custom_str`,
+ * appending the system error message corresponding to the current `errno`.
+ * 
+ * @param location A string indicating where the error occurred. Can be NULL.
+ * @param custom_str The custom string to pass to `perror`.
+ * @param return_code The integer value to be returned by the function.
+ * @return The value specified by `return_code`.
+ * @note The output depends on the current value of `errno`.
+ */
 int	custom_perror(char *location, char *custom_str, int return_code)
 {
 		int	fd;
