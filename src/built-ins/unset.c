@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 19:29:12 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 15:36:16 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,20 +18,21 @@
  * Deletes the element at target_index and shifts remaining elements left.
  * Updates the array length. Does nothing if invalid indices or NULL array.
  *
- * @param envp Triple pointer to string array to modify
+ * @param env_ptr Triple pointer to string array to modify
  * @param length Pointer to current array length
  * @param target_index Index of element to remove
  * @note Array must be NULL-terminated
  */
-static void	delete_array_element(char ***envp, int *length, int target_index)
+static void	delete_array_element(char ***env_ptr, int *length, int target_index)
 {
 	char	**env_array;
 	int		index;
 
-	env_array = *envp;
+	env_array = *env_ptr;
 	if (!env_array || target_index < 0 || target_index >= *length)
 		return ;
-	free(env_array[target_index]);
+	if (env_array[target_index])
+		free(env_array[target_index]);
 	index = target_index;
 	while (index < *length - 1)
 	{
@@ -49,24 +50,24 @@ static void	delete_array_element(char ***envp, int *length, int target_index)
  * Skips invalid arguments. Currently returns 0 in all cases.
  *
  * @param args Array containing command and arguments
- * @param envp Array of environment variables to modify
+ * @param env_ptr Array of environment variables to modify
  * @return int Always returns 0
  * @note Invalid arguments are silently skipped
  */
-int	b_unset(char **args, char ***envp)
+int	b_unset(char **args, char ***env_ptr)
 {
 	int	pos;
 	int	envp_length;
 	int	envp_position;
 
-	if (!args || !*args || !envp || !*envp || !**envp)
+	if (!args || !*args || !env_ptr || !*env_ptr || !**env_ptr)
 		return (0);
 	pos = 1;
-	envp_length = get_array_length((const void **)*envp);
+	envp_length = get_array_length((const void **)*env_ptr);
 	while (args[pos])
 	{
-		envp_position = env_var_pos(args[pos], (const char **)*envp);
-		delete_array_element(envp, &envp_length, envp_position);
+		envp_position = get_var_pos(args[pos], (const char **)*env_ptr);
+		delete_array_element(env_ptr, &envp_length, envp_position);
 		pos++;
 	}
 	return (0);
