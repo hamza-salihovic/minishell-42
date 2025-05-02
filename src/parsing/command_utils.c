@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/01 16:27:39 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 12:07:11 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,6 +42,28 @@ static int	count_command_args(t_token *start)
 		current = current->next;
 	}
 	return (count);
+}
+t_command	*init_command(t_token *start)
+{
+	t_command	*cmd;
+	int			arg_count;
+	t_token		*current;
+
+	current = start;
+	cmd = ft_calloc(1, sizeof(t_command));
+	if (!cmd)
+		return (NULL);
+	arg_count = count_command_args(current);
+	cmd->args = ft_calloc(arg_count + 1, sizeof(char *));
+	if (!cmd->args)
+	{
+		free(cmd);
+		return (NULL);
+	}
+	cmd->args[arg_count] = NULL;
+	cmd->redirects = NULL;
+	cmd->next = NULL;
+	return (cmd);
 }
 
 t_command	*create_command(t_token *start)
@@ -116,4 +138,79 @@ int		create_command_and_add(t_command **cmd_list, t_token **tokens)
 		*tokens = current->next;
 	}
 	return (0);
+}
+
+void	free_redir(t_redir **redir)
+{
+	t_redir	*current;
+	t_redir	*next_redir;
+
+	if (!redir || !*redir)
+		return ;
+	current = *redir;
+	while (current)
+	{
+		next_redir = current->next;
+		if(current->filename)
+			free(current->filename);
+		free(current);
+		current = next_redir;
+	}
+	*redir = NULL;
+}
+
+void	free_token(t_token **token)
+{
+	t_token	*current;
+	t_token	*next_token;
+
+	if (!token || !*token)
+		return ;
+	current = *token;
+	while (current)
+	{
+		next_token = current->next;
+		free(current->value);
+		free(current);
+		current = next_token;
+	}
+	*token = NULL;
+}
+
+void	free_string_array(char **array)
+{
+	int	i;
+
+	if (!array)
+		return ;
+	i = 0;
+	while (array[i])
+	{
+		free(array[i]);
+		i++;
+	}
+	free(array);
+	array = NULL;
+}
+
+void	free_commands(t_command **cmd)
+{
+	t_command	*current;
+	t_command	*next_cmd;
+	int		i;
+
+	if (!cmd || !*cmd)
+		return ;
+	current = *cmd;
+	while (current)
+	{
+		next_cmd = current->next;
+		if(current->redirects)
+			free_redir(&current->redirects);
+		if(current->args)
+			free_string_array(current->args);
+		free(current);
+		current = next_cmd;
+	}
+	cmd = NULL;
 }

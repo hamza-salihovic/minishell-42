@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/01 16:08:00 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 12:07:39 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -111,10 +111,12 @@ void				free_token_list(t_token **token_lst);
 
 // command parser
 t_command			*parse_command(t_token **tokens);
-void				free_command(t_command **cmd);
+t_command			*init_command(t_token *start);
+void				free_commands(t_command **cmd);
 void				free_redir(t_redir **redir);
 void				free_token(t_token **token);
 bool 				is_redirection(t_token_type type);
+void				add_command(t_command **cmd_list, t_command *new_cmd);
 
 // handler tokens
 int					handle_operator(t_token **token_list, char **input_ptr);
