@@ -6,25 +6,18 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 19:53:23 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/02 13:48:25 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../../includes/builtins.h"
 
-static int	validate_input(char **args)
-{
-	if (!args || !args[0])
-		return (1);
-	if (args[1] && args[2])
-		return (std_error("cd", MANY_ARGS));
-	return (0);
-}
-
 int	b_cd(char **args, char ***env_ptr)
 {
-	if (validate_input(args))
-		return (1);
+	if (!args || !args[0] || !args[1])
+		return (std_error("cd", FEW_ARGS));
+	if (args[2])
+		return (std_error("cd", MANY_ARGS));
 	if (chdir((const char *)args[1]) != 0)
 		return (custom_perror("cd", args[1], 1));
 	return (0);
