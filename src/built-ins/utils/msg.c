@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 19:03:09 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/02 13:45:17 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,8 @@ int	std_error(char *location, int error)
 		ft_putstr_fd("memory allocation failed\n", fd);
 	else if (error == MANY_ARGS)
 		ft_putstr_fd("too many arguments\n", fd);
+	else if (error == FEW_ARGS)
+		ft_putstr_fd("not enough arguments\n", fd);
 	else
 		ft_putstr_fd("error\n", fd);
 	return (1);

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 19:00:01 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/02 13:43:03 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,9 @@ typedef enum e_errors
 	// failed memory allocation
 	FAIL_MEM,
 	// too many arguments
-	MANY_ARGS
+	MANY_ARGS,
+	// too few arguments
+	FEW_ARGS
 }		t_errors;
 
 int		std_error(char *location, int error);
