@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:19:07 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 16:32:38 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,6 +107,7 @@ int					create_token_and_lstadd_back(char *content,
 t_token_type		identify_token_operator(char **str);
 
 // cleanup tokens
+void				free_string_array(char **array);
 void				free_token_list(t_token **token_lst);
 
 // command parser

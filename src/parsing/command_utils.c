@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:18:59 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 16:30:35 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -157,8 +157,6 @@ void	free_redir(t_redir **redir)
 	*redir = NULL;
 }
 
-// Removed duplicate definition of free_token to resolve multiple definition conflict.
-
 void	free_string_array(char **array)
 {
 	int	i;
@@ -172,27 +170,6 @@ void	free_string_array(char **array)
 		i++;
 	}
 	free(array);
-	//array = NULL;
-}
-
-void	backup_free_commands(t_command **cmd)
-{
-	int i;
-
-	if (!cmd)
-		return;
-	
-	i = 0;
-	while (cmd[i])
-	{
-		if(cmd[i]->redirects)
-			free_redir(&cmd[i]->redirects);
-		if(cmd[i]->args)
-			free_string_array(cmd[i]->args);
-		free(cmd[i]);
-		i++;
-	}
-	free(cmd);
 }
 
 void	free_commands(t_command *cmd)
@@ -201,84 +178,19 @@ void	free_commands(t_command *cmd)
 	t_command	*next_cmd;
 
 	if (!cmd)
-	{
-		printf("DEBUG: free_commands called with NULL pointer\n");
 		return;
-	}
 	
-	printf("DEBUG: Starting to free command list\n");
 	current = cmd;
 	while (current)
 	{
-		printf("DEBUG: Freeing command at %p\n", (void*)current);
 		next_cmd = current->next;
 		
 		if(current->redirects)
-		{
-			printf("DEBUG: - Freeing redirects at %p\n", (void*)current->redirects);
 			free_redir(&current->redirects);
-		}
 		
 		if(current->args)
-		{
-			printf("DEBUG: - Freeing args array at %p\n", (void*)current->args);
-			int j = 0;
-			while (current->args[j])
-			{
-				printf("DEBUG:   - Freeing arg[%d]: '%s' at %p\n", j, current->args[j], (void*)current->args[j]);
-				j++;
-			}
 			free_string_array(current->args);
-		}
-		
-		printf("DEBUG: - Now freeing command struct\n");
 		free(current);
 		current = next_cmd;
 	}
-	
-	printf("DEBUG: free_commands completed\n");
-}
-
-void	free_commands_and_debug_print(t_command **cmd)
-{
-	int i;
-
-	if (!cmd)
-	{
-		printf("DEBUG: free_commands called with NULL pointer\n");
-		return;
-	}
-	
-	printf("DEBUG: Starting to free command array at %p\n", (void*)cmd);
-	i = 0;
-	while (cmd[i])
-	{
-		printf("DEBUG: Freeing command[%d] at %p\n", i, (void*)cmd[i]);
-		
-		if(cmd[i]->redirects)
-		{
-			printf("DEBUG: - Freeing redirects at %p\n", (void*)cmd[i]->redirects);
-			free_redir(&cmd[i]->redirects);
-		}
-		
-		if(cmd[i]->args)
-		{
-			printf("DEBUG: - Freeing args array at %p\n", (void*)cmd[i]->args);
-			int j = 0;
-			while (cmd[i]->args[j])
-			{
-				printf("DEBUG:   - Freeing arg[%d]: '%s' at %p\n", j, cmd[i]->args[j], (void*)cmd[i]->args[j]);
-				j++;
-			}
-			free_string_array(cmd[i]->args);
-		}
-		
-		printf("DEBUG: - Finished freeing command[%d], now freeing command struct\n", i);
-		free(cmd[i]);
-		i++;
-	}
-	
-	printf("DEBUG: Freeing command array itself at %p\n", (void*)cmd);
-	free(cmd);
-	printf("DEBUG: free_commands completed\n");
 }
