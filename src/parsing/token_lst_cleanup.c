@@ -6,19 +6,18 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 12:54:47 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/13 13:18:18 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 15:53:27 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
-static void	free_token(t_token *token)
-{
-	if (!token)
-		return ;
-	if (token->value)
-		free(token->value);
-	free(token);
+void free_token(t_token **token) {
+    if (!token || !*token)
+        return;
+    free((*token)->value);
+    free(*token);
+    *token = NULL;
 }
 
 void	free_token_list(t_token **token_lst)
@@ -32,8 +31,10 @@ void	free_token_list(t_token **token_lst)
 	while (current)
 	{
 		next = current->next;
-		free_token(current);
+		free(current->value);
+		free(current);
 		current = next;
 	}
 	*token_lst = NULL;
 }
+

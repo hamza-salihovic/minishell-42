@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   utils.c                                            :+:      :+:    :+:   */
+/*   token_utils.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 12:35:29 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/12 19:37:31 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 15:49:51 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ t_token	*create_token(char *content, t_token_type token_type)
 {
 	t_token	*new_token;
 
-	new_token = calloc(1, sizeof(t_token));
+	new_token = ft_calloc(1, sizeof(t_token));
 	if (!new_token)
 		return (NULL);
 	new_token->value = ft_strdup(content);

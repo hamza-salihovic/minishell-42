@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 12:19:08 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 16:20:34 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,8 +18,8 @@ t_command *parse_command(t_token **tokens)
 	t_redir		*redir;
 	t_command	*cmd;
 	t_token		*current;
-	int i;
 	
+	int i;
 	current = *tokens;
 	if (!current)
 		return NULL;
@@ -37,7 +37,7 @@ t_command *parse_command(t_token **tokens)
 			redir = create_redir(current);
 			if (!redir)
 			{
-				free_commands(&cmd);
+				free_commands(cmd);  // Changed from &cmd to cmd
 				return (NULL);
 			}
 			add_redir(&cmd->redirects, redir);
@@ -48,7 +48,7 @@ t_command *parse_command(t_token **tokens)
 			cmd->args[i] = ft_strdup(current->value);
 			if (!cmd->args[i++])
 			{
-				free_commands(&cmd);
+				free_commands(cmd);  // Changed from &cmd to cmd
 				ft_putstr_fd("Memory allocation error\n", STDERR_FILENO);
 				return (NULL);
 			}
@@ -59,23 +59,31 @@ t_command *parse_command(t_token **tokens)
 	return (cmd);
 }
 
-t_command **commandlst(t_token **tokens)
+t_command *commandlst(t_token **tokens)
 {
-	t_command	**cmd_list;
-	t_command	*cmd;
-	int			i;
+    t_command *cmd_head = NULL;
+    t_command *cmd;
+    t_token *current_token;
 
-	cmd_list = NULL;
-	while (*tokens)
-	{
-		cmd = parse_command(tokens);
-		if (!cmd)
-		{
-			free_commands(cmd_list);
-			return (NULL);
-		}
-		add_command(cmd_list, cmd);
-	}
-	return (cmd_list);
+    current_token = *tokens;
+    
+    while (current_token)
+    {
+        t_token *token_copy = current_token;
+        cmd = parse_command(&token_copy);
+        if (!cmd)
+        {
+            free_commands(cmd_head);
+            return (NULL);
+        }
+        add_command(&cmd_head, cmd);
+        
+        // Move to the next pipe token if there is one
+        if (token_copy && token_copy->type == TOKEN_PIPE)
+            current_token = token_copy->next;
+        else
+            current_token = token_copy;
+    }
+    return (cmd_head);
 }
 

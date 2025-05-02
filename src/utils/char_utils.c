@@ -6,11 +6,11 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/12 19:43:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/13 13:18:26 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 15:11:27 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 bool	is_operator(char c)
 {
