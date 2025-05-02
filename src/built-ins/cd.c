@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/02 18:18:42 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/02 18:41:04 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,9 +83,16 @@ int	b_cd(char **args, char ***env_ptr)
 	if (!old_pwd)
 		return (1);
 	if (chdir((const char *)args[1]) != 0)
+	{
+		free(old_pwd);
 		return (custom_perror("cd", args[1], 1));
+	}
 	if (update_env_var("OLDPWD=", old_pwd, env_ptr) != 0)
+	{
+		free(old_pwd);
 		return (1);
+	}
+	free(old_pwd);
 	return (update_env_var("PWD=", NULL, env_ptr));
 }
 
