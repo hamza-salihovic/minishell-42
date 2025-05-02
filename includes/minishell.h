@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:32:38 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 16:51:03 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,7 +123,7 @@ t_command			*create_command(t_token *start);
 int					create_command_and_add(t_command **cmd_list, t_token **tokens);
 
 // redirection functions
-t_redir				*create_redir(t_token *token);
+t_redir				*create_redir(t_token **token);
 void				add_redir(t_redir **redir_list, t_redir *new_redir);
 int					create_redir_and_add(t_token **tokens, t_redir **redir_list);
 //t_redir				*create_redirects(t_token **tokens);

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:30:35 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 16:52:15 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,7 +129,7 @@ int		create_command_and_add(t_command **cmd_list, t_token **tokens)
 	new_cmd = create_command(*tokens);
 	if (!new_cmd)
 		return (-1);
-	new_cmd->redirects = create_redir(*tokens);
+	new_cmd->redirects = create_redir(tokens);
 	add_command(cmd_list, new_cmd);
 	if (current)
 	{

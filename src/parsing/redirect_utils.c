@@ -6,13 +6,13 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 14:38:26 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/01 16:15:42 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 16:54:28 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
-t_redir *create_redir(t_token *token)
+t_redir *create_redir(t_token **token)
 {
 	t_redir	*redir;
 	t_token *current;
@@ -20,8 +20,8 @@ t_redir *create_redir(t_token *token)
 	redir = ft_calloc(1, sizeof(t_redir));
 	if (!redir)
 		return (NULL);
-	redir->type = token->type;
-	current = token->next;
+	redir->type = (*token)->type;
+	current = (*token)->next;
 	if (!current || current->type != TOKEN_WORD)
 	{
 		free(redir);
@@ -33,6 +33,7 @@ t_redir *create_redir(t_token *token)
 		free(redir);
 		return (NULL);
 	}
+	*token = current;
 	redir->next = NULL;
 	return (redir);
 }
@@ -64,7 +65,7 @@ int create_redir_and_add(t_token **tokens, t_redir **redir_list)
 	{
 		if(is_redirection(current->type))
 		{
-			redir = create_redir(current);
+			redir = create_redir(&current);
 			if (!redir)
 				return (-1);
 			add_redir(redir_list, redir);

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:20:34 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 16:51:23 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ t_command *parse_command(t_token **tokens)
 	{
 		if (is_redirection(current->type))
 		{
-			redir = create_redir(current);
+			redir = create_redir(&current);
 			if (!redir)
 			{
 				free_commands(cmd);  // Changed from &cmd to cmd
@@ -77,7 +77,6 @@ t_command *commandlst(t_token **tokens)
             return (NULL);
         }
         add_command(&cmd_head, cmd);
-        
         // Move to the next pipe token if there is one
         if (token_copy && token_copy->type == TOKEN_PIPE)
             current_token = token_copy->next;
