@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 16:54:49 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/02 14:34:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 20:28:19 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,16 +24,40 @@
  * @return int Returns 0 on successful printing of the directory.
  *             Returns 1 if getcwd() fails.
  */
-int	b_pwd(void)
+int	b_pwd(char ***env_ptr)
 {
 	char	*path;
+	char	*pwd_var;
+	int		result;
 
 	path = getcwd(NULL, 0);
-	if (path)
-	{
-		printf("%s\n", path);
-		free(path);
+	if (!path)
+		return (custom_perror("pwd", NULL, 1));
+	printf("%s\n", path);
+	pwd_var = ft_strjoin("PWD=", path);
+	free(path);
+	if (!pwd_var)
+		return (std_error("pwd.c/40", MEM_FAIL));
+	result = update_env_var(NULL, pwd_var, env_ptr);
+	if (result == 0)
 		return (0);
-	}
-	return (custom_perror("pwd", NULL, 1));
+	free(pwd_var);
+	return (1);
 }
+
+//cmp:
+//make -C libft/
+//cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
+/*
+fct:
+int main(int i, char **c, char **env)
+{
+	(void)i;
+	char **envc = duplicate_str_array((const char **)env);
+	b_env(envc);
+	int res = b_pwd(&envc);
+	b_env(envc);
+	free_ptr_array((void **)envc);
+	return (res);
+}
+*/
