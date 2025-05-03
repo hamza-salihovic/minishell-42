@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/29 15:16:32 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 19:29:12 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ int	b_unset(char **args, char ***envp)
 	envp_length = get_array_length((const void **)*envp);
 	while (args[pos])
 	{
-		envp_position = get_var_pos(args[pos], (const char **)*envp);
+		envp_position = env_var_pos(args[pos], (const char **)*envp);
 		delete_array_element(envp, &envp_length, envp_position);
 		pos++;
 	}

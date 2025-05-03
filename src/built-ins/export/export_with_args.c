@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 14:03:47 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 19:29:12 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,7 +97,7 @@ int	set_env_var(char *arg, char ***env_ptr)
 	var = ft_substr(arg, 0, (size_t)(equal - arg));
 	if (!var)
 		return (std_error("export: export_with_args.c/99", MEM_FAIL));
-	env_pos = get_var_pos(var, (const char **)*env_ptr);
+	env_pos = env_var_pos(var, (const char **)*env_ptr);
 	free(var);
 	if (env_pos >= 0)
 		return (overwrite_var(env_pos, arg, *env_ptr));

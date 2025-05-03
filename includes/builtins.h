@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 19:01:19 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 19:46:35 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,12 @@ typedef enum e_errors
 int		get_array_length(const void **array);
 void	free_ptr_array(void **array);
 char	**duplicate_str_array(const char **array);
-int		get_var_pos(char *var, const char **envp);
+
+//----------env.c----------//
+
+int		env_var_pos(char *var, const char **envp);
+char	*get_pwd_var(char *set_var);
+int		update_env_var(char *set_var, char *pwd_var, char ***env_ptr);
 
 //----------errors.c----------//
 
