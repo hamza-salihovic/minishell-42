@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 14:03:47 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 19:01:19 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,15 +15,7 @@
 
 # include "minishell.h"
 
-//---------------------------UTILS---------------------------//
-//----------arrays.c----------//
-
-int		get_array_length(const void **array);
-void	free_ptr_array(void **array);
-char	**duplicate_str_array(const char **array);
-int		get_var_pos(char *var, const char **envp);
-
-//----------errors.c----------//
+//---------------------------STRUCTS---------------------------//
 
 typedef enum e_errors
 {
@@ -34,6 +26,16 @@ typedef enum e_errors
 	// too few arguments
 	FEW_ARGS
 }		t_errors;
+
+//---------------------------UTILS---------------------------//
+//----------arrays.c----------//
+
+int		get_array_length(const void **array);
+void	free_ptr_array(void **array);
+char	**duplicate_str_array(const char **array);
+int		get_var_pos(char *var, const char **envp);
+
+//----------errors.c----------//
 
 int		std_error(char *location, int error);
 int		custom_error(char *location, char *error_msg, int return_code);
@@ -69,5 +71,7 @@ int		set_env_var(char *arg, char ***env_ptr);
 
 //---------------------------CD---------------------------//
 //----------cd.c----------//
+
+int		b_cd(char **args, char ***env_ptr);
 
 #endif
