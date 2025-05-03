@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 18:38:31 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 20:48:22 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ static int	get_exit_code(int char_pos, char **args)
 	if ((char)args[1][char_pos] != '\0')
 		return (custom_error("exit", "numeric argument required", 2));
 	if (args[2])
-		return (std_error("exit: exit.c/79", MANY_ARGS));
+		return (std_error("exit", MANY_ARGS));
 	else
 	{
 		exit_code = ft_atol(&error, (const char *)args[1]);

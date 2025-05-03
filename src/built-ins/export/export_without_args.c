@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:19:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 14:03:47 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 20:44:10 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,7 +100,7 @@ int	print_all(const char **envp)
 
 	envp_copy = duplicate_str_array(envp);
 	if (!envp_copy)
-		return (std_error("export: export_without_args.c/103", MEM_FAIL));
+		return (std_error("export_without_args.c/103", MEM_FAIL));
 	sort_alphabetically(&envp_copy);
 	envp_position = 0;
 	while (envp_copy[envp_position])
