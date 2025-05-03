@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/02 18:41:04 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 14:04:50 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ static char	*get_pwd_var(char *set_var)
 	free(cwd);
 	if (!pwd_var)
 	{
-		std_error("cd: cd.c/26", FAIL_MEM);
+		std_error("cd: cd.c/26", MEM_FAIL);
 		return (NULL);
 	}
 	return (pwd_var);
@@ -37,7 +37,7 @@ static int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 
 	pwd = ft_calloc(3, sizeof(char *));
 	if (!pwd)
-		return (std_error("cd: cd.c/36", FAIL_MEM));
+		return (std_error("cd: cd.c/36", MEM_FAIL));
 	pwd[0] = ft_strdup("export");
 	if (!pwd_var)
 		pwd[1] = get_pwd_var(set_var);
@@ -47,7 +47,7 @@ static int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 	if (!pwd[0])
 	{
 		free(pwd);
-		return (std_error("cd: cd.c/41", FAIL_MEM));
+		return (std_error("cd: cd.c/41", MEM_FAIL));
 	}
 	if (!pwd[1])
 	{

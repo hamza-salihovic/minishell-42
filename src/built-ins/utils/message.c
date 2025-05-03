@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/02 14:12:37 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 14:05:19 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
  * @param location A string indicating where the error occurred (e.g., command
  *                 name). Can be NULL if no specific location is needed.
  * @param error    An integer code representing the specific error type (e.g.,
- *                 FAIL_MEM, MANY_ARGS, FEW_ARGS).
+ *                 MEM_FAIL, MANY_ARGS, FEW_ARGS).
  * @return Always returns 1 to indicate an error occurred.
  */
 int	std_error(char *location, int error)
@@ -35,7 +35,7 @@ int	std_error(char *location, int error)
 		ft_putstr_fd(location, fd);
 		ft_putstr_fd(": ", fd);
 	}
-	if (error == FAIL_MEM)
+	if (error == MEM_FAIL)
 		ft_putstr_fd("memory allocation failed\n", fd);
 	else if (error == MANY_ARGS)
 		ft_putstr_fd("too many arguments\n", fd);
