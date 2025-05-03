@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 19:29:12 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 20:34:28 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,7 +75,7 @@ static int	add_to_env(char *arg, char ***env_ptr)
 }
 
 /**
- * @brief Sets an environment variable, creating it if needed or updating if exists
+ * @brief Sets an environment variable, creating if needed / updating if exists
  * 
  * Parses the input argument to extract the variable name, checks if it exists
  * in the environment, and either updates it or adds it as a new variable.

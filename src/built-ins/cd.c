@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 19:33:29 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 20:40:32 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,8 @@ int	b_cd(char **args, char ***env_ptr)
 
 //cmp:
 //make -C libft/
-//cc src/built-ins/cd.c src/built-ins/export/*.c src/built-ins/utils/*.c libft/libft.a -o minishell -g
+//cc src/built-ins/cd.c src/built-ins/export/*.c 
+//src/built-ins/utils/*.c libft/libft.a -o minishell -g
 /*
 fct:
 int main(int i, char **c, char **env)

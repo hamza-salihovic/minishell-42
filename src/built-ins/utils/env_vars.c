@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   env.c                                              :+:      :+:    :+:   */
+/*   env_vars.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/03 19:22:17 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 20:05:42 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 20:39:49 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,15 +39,17 @@ int	env_var_pos(char *var, const char **envp)
 }
 
 /**
- * @brief Creates a formatted environment variable string with current working directory.
+ * @brief Creates a formatted environment variable string
+ * with current working directory.
  *
- * Retrieves the current working directory using getcwd() and concatenates it with 
- * the provided variable prefix (like "PWD=" or "OLDPWD="). Handles memory allocation
+ * Retrieves the current working directory using getcwd()
+ * and concatenates it with the provided variable prefix
+ * (like "PWD=" or "OLDPWD="). Handles memory allocation
  * and error reporting.
  *
  * @param set_var The prefix string for the environment variable (e.g., "PWD=")
- * @return Newly allocated string with the format "set_var + current directory path",
- *         or NULL on error
+ * @return Newly allocated string with the format
+ *         "set_var + current directory path", or NULL on error
  */
 char	*get_pwd_var(char *set_var)
 {
@@ -67,10 +69,12 @@ char	*get_pwd_var(char *set_var)
 /**
  * @brief Updates an environment variable to a new value.
  *
- * Creates an argument array for the export built-in to update an environment variable
- * with the provided value. If no value is provided, it calls get_pwd_var to generate
- * one based on the current working directory. Handles memory allocation and properly
- * frees resources.
+ * Creates an argument array for the export built-in
+ * to update an environment variable
+ * with the provided value. If no value is provided, it
+ * calls get_pwd_var to generate
+ * one based on the current working directory.
+ * Handles memory allocation and properly frees resources.
  *
  * @param set_var The environment variable name with equals sign (e.g., "PWD=")
  * @param pwd_var Preformatted environment variable string or NULL

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 14:05:19 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 20:34:43 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,7 +92,7 @@ int	custom_error(char *location, char *error_msg, int return_code)
  */
 int	custom_perror(char *location, char *custom_str, int return_code)
 {
-		int	fd;
+	int	fd;
 
 	fd = STDERR_FILENO;
 	if (location)
