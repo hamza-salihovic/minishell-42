@@ -6,12 +6,23 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 18:47:57 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 18:52:56 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/builtins.h"
 
+/**
+ * @brief Creates a formatted environment variable string with current working directory.
+ *
+ * Retrieves the current working directory using getcwd() and concatenates it with 
+ * the provided variable prefix (like "PWD=" or "OLDPWD="). Handles memory allocation
+ * and error reporting.
+ *
+ * @param set_var The prefix string for the environment variable (e.g., "PWD=")
+ * @return Newly allocated string with the format "set_var + current directory path",
+ *         or NULL on error
+ */
 static char	*get_pwd_var(char *set_var)
 {
 	char	*pwd_var;
@@ -27,6 +38,19 @@ static char	*get_pwd_var(char *set_var)
 	return (pwd_var);
 }
 
+/**
+ * @brief Updates an environment variable to a new value.
+ *
+ * Creates an argument array for the export built-in to update an environment variable
+ * with the provided value. If no value is provided, it calls get_pwd_var to generate
+ * one based on the current working directory. Handles memory allocation and properly
+ * frees resources.
+ *
+ * @param set_var The environment variable name with equals sign (e.g., "PWD=")
+ * @param pwd_var Preformatted environment variable string or NULL
+ * @param env_ptr Pointer to the environment variables array
+ * @return 0 on success, non-zero on failure
+ */
 static int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 {
 	char	**pwd;
@@ -60,6 +84,7 @@ static int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
  *
  * @param args Array of strings where args[0] is "cd" and args[1] is the
  *             target directory path.
+ * @param env_ptr Pointer to the environment variables array
  * @return 0 on success, non-zero on failure (e.g., invalid arguments,
  *         chdir error).
  */
