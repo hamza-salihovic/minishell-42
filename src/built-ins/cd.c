@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 14:04:50 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/03 18:47:57 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,14 +19,11 @@ static char	*get_pwd_var(char *set_var)
 
 	cwd = getcwd(NULL, 0);
 	if (!cwd)
-		return (custom_perror("cd", NULL, 1));
+		return (custom_perror("cd", NULL, 1), NULL);
 	pwd_var = ft_strjoin(set_var, cwd);
 	free(cwd);
 	if (!pwd_var)
-	{
-		std_error("cd: cd.c/26", MEM_FAIL);
-		return (NULL);
-	}
+		return (std_error("cd: cd.c/26", MEM_FAIL), NULL);
 	return (pwd_var);
 }
 
@@ -39,21 +36,16 @@ static int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 	if (!pwd)
 		return (std_error("cd: cd.c/36", MEM_FAIL));
 	pwd[0] = ft_strdup("export");
-	if (!pwd_var)
-		pwd[1] = get_pwd_var(set_var);
-	else
-		pwd[1] = pwd_var;
-	pwd[2] = NULL;
 	if (!pwd[0])
 	{
 		free(pwd);
 		return (std_error("cd: cd.c/41", MEM_FAIL));
 	}
+	pwd[1] = pwd_var;
 	if (!pwd[1])
-	{
-		free_ptr_array((void **)pwd);
-		return (1);
-	}
+		pwd[1] = get_pwd_var(set_var);
+	if (!pwd[1])
+		return (free_ptr_array((void **)pwd), 1);
 	export_res = b_export(pwd, env_ptr);
 	free_ptr_array((void **)pwd);
 	return (export_res);
@@ -74,6 +66,7 @@ static int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 int	b_cd(char **args, char ***env_ptr)
 {
 	char	*old_pwd;
+	int		result;
 
 	if (!args || !args[0] || !args[1])
 		return (std_error("cd", FEW_ARGS));
@@ -87,23 +80,23 @@ int	b_cd(char **args, char ***env_ptr)
 		free(old_pwd);
 		return (custom_perror("cd", args[1], 1));
 	}
-	if (update_env_var("OLDPWD=", old_pwd, env_ptr) != 0)
-	{
-		free(old_pwd);
+	result = update_env_var("OLDPWD=", old_pwd, env_ptr);
+	if (result != 0)
 		return (1);
-	}
-	free(old_pwd);
 	return (update_env_var("PWD=", NULL, env_ptr));
 }
 
 //cmp:
 //make -C libft/
-//cc src/built-ins/cd/*.c src/built-ins/utils/*.c libft/libft.a -o minishell -g
+//cc src/built-ins/cd.c src/built-ins/export/*.c src/built-ins/utils/*.c libft/libft.a -o minishell -g
 /*
 fct:
-int main(int i, char **c, char **envp)
+int main(int i, char **c, char **env)
 {
 	(void)i;
-	return (b_cd(c, &envp));
+	char **envc = duplicate_str_array((const char **)env);
+	int res = b_cd(c, &envc);
+	free_ptr_array((void **)envc);
+	return (res);
 }
 */
