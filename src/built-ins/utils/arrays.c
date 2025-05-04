@@ -20,14 +20,14 @@
  * @param array The NULL-terminated array of pointers.
  * @return The number of elements in the array (excluding the NULL terminator).
  */
-int	get_array_length(const void **array)
+int	count_array_elements(const void **array)
 {
-	int	length;
+	int	element_count;
 
-	length = 0;
-	while (array && array[length])
-		length++;
-	return (length);
+	element_count = 0;
+	while (array && array[element_count])
+		element_count++;
+	return (element_count);
 }
 
 /**
@@ -40,18 +40,18 @@ int	get_array_length(const void **array)
  * @return void
  * @note Assumes each element and the array itself were dynamically allocated.
  */
-void	free_ptr_array(void **array)
+void	free_pointer_array(void **array)
 {
-	int	array_position;
+	int	array_index;
 
-	array_position = 0;
+	array_index = 0;
 	if (array)
 	{
-		while (array[array_position])
+		while (array[array_index])
 		{
-			free(array[array_position]);
-			array[array_position] = NULL;
-			array_position++;
+			free(array[array_index]);
+			array[array_index] = NULL;
+			array_index++;
 		}
 		free(array);
 		array = NULL;
@@ -68,30 +68,30 @@ void	free_ptr_array(void **array)
  * @param array The NULL-terminated string array to duplicate.
  * @return A new NULL-terminated string array, or NULL if allocation fails.
  * @note The caller is responsible for freeing the returned array using
- *       `free_ptr_array` or a similar function.
+ *       `free_pointer_array` or a similar function.
  */
-char	**duplicate_str_array(const char **array)
+char	**deep_copy_string_array(const char **array)
 {
-	char	**copy;
+	char	**duplicated_array;
 	int		array_size;
-	int		array_position;
+	int		array_index;
 
 	if (!array)
 		return (NULL);
-	array_size = get_array_length((const void **)array);
-	copy = ft_calloc(array_size + 1, sizeof(char *));
-	if (!copy)
+	array_size = count_array_elements((const void **)array);
+	duplicated_array = ft_calloc(array_size + 1, sizeof(char *));
+	if (!duplicated_array)
 		return (NULL);
-	array_position = 0;
-	while (array[array_position])
+	array_index = 0;
+	while (array[array_index])
 	{
-		copy[array_position] = ft_strdup(array[array_position]);
-		if (!copy[array_position])
+		duplicated_array[array_index] = ft_strdup(array[array_index]);
+		if (!duplicated_array[array_index])
 		{
-			free_ptr_array((void **)copy);
+			free_pointer_array((void **)duplicated_array);
 			return (NULL);
 		}
-		array_position++;
+		array_index++;
 	}
-	return (copy);
+	return (duplicated_array);
 }

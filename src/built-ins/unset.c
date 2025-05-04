@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 16:06:28 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:33:17 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,21 +23,21 @@
  * @param target_index Index of element to remove
  * @note Array must be NULL-terminated
  */
-static void	delete_array_element(char ***env_ptr, int *length, int target_index)
+static void	remove_env_entry(char ***env_ptr, int *length, int target_index)
 {
 	char	**env_array;
-	int		index;
+	int		shift_index;
 
 	env_array = *env_ptr;
 	if (!env_array || target_index < 0 || target_index >= *length)
 		return ;
 	if (env_array[target_index])
 		free(env_array[target_index]);
-	index = target_index;
-	while (index < *length - 1)
+	shift_index = target_index;
+	while (shift_index < *length - 1)
 	{
-		env_array[index] = env_array[index + 1];
-		index++;
+		env_array[shift_index] = env_array[shift_index + 1];
+		shift_index++;
 	}
 	env_array[*length - 1] = NULL;
 	(*length)--;
@@ -56,19 +56,19 @@ static void	delete_array_element(char ***env_ptr, int *length, int target_index)
  */
 int	b_unset(char **args, char ***env_ptr)
 {
-	int	pos;
-	int	envp_length;
-	int	envp_position;
+	int	arg_index;
+	int	env_array_len;
+	int	env_var_index;
 
 	if (!args || !*args || !env_ptr || !*env_ptr || !**env_ptr)
 		return (0);
-	pos = 1;
-	envp_length = get_array_length((const void **)*env_ptr);
-	while (args[pos])
+	arg_index = 1;
+	env_array_len = count_array_elements((const void **)*env_ptr);
+	while (args[arg_index])
 	{
-		envp_position = env_var_pos(args[pos], (const char **)*env_ptr);
-		delete_array_element(env_ptr, &envp_length, envp_position);
-		pos++;
+		env_var_index = env_var_pos(args[arg_index], (const char **)*env_ptr);
+		remove_env_entry(env_ptr, &env_array_len, env_var_index);
+		arg_index++;
 	}
 	return (0);
 }
@@ -87,12 +87,12 @@ int main(int a, char **b, char **c)
 	b2[1] = ft_strdup("SHLVL");
 	b2[2] = NULL;
 	
-	char **c2 = duplicate_str_array((const char **)c);
+	char **c2 = deep_copy_string_array((const char **)c);
 	b_env(c2);
 	b_unset(b2, &c2);
 	b_env(c2);
-	free_ptr_array((void **)b2);
-	free_ptr_array((void **)c2);
+	free_pointer_array((void **)b2);
+	free_pointer_array((void **)c2);
 	return (0);
 }
 */

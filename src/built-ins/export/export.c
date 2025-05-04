@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 16:19:03 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:07:21 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,21 +24,21 @@
  * @return int Returns 1 if the identifier part of the argument is invalid,
  *             0 otherwise.
  */
-static int	invalid_input(char *arg)
+static int	is_invalid_identifier(char *arg)
 {
-	int	char_index;
+	int	arg_pos;
 
-	char_index = 0;
-	while (arg[char_index] && arg[char_index] != '=')
+	arg_pos = 0;
+	while (arg[arg_pos] && arg[arg_pos] != '=')
 	{
-		if (arg[char_index] != '_' && !ft_isalpha(arg[char_index]))
+		if (arg[arg_pos] != '_' && !ft_isalpha(arg[arg_pos]))
 		{
-			if (char_index == 0 || !ft_isdigit(arg[char_index]))
+			if (arg_pos == 0 || !ft_isdigit(arg[arg_pos]))
 				return (1);
 		}
-		char_index++;
+		arg_pos++;
 	}
-	if (char_index == 0)
+	if (arg_pos == 0)
 		return (1);
 	return (0);
 }
@@ -64,25 +64,25 @@ static int	invalid_input(char *arg)
 int	b_export(char **args, char ***env_ptr)
 {
 	char	**env;
-	int		arg;
+	int		arg_index;
 
 	if (!args || !*args || !env_ptr || !*env_ptr)
 		return (1);
 	env = *env_ptr;
-	arg = 1;
-	if (!args[arg])
-		return (print_all((const char **)env));
-	while (args[arg])
+	arg_index = 1;
+	if (!args[arg_index])
+		return (print_sorted_env_vars((const char **)env));
+	while (args[arg_index])
 	{
-		if (invalid_input(args[arg]))
+		if (is_invalid_identifier(args[arg_index]))
 		{
 			ft_putstr_fd("minishell: export: '", STDERR_FILENO);
-			ft_putstr_fd(args[arg], STDERR_FILENO);
+			ft_putstr_fd(args[arg_index], STDERR_FILENO);
 			ft_putstr_fd("': invalid input\n", STDERR_FILENO);
 		}
-		else if (set_env_var(args[arg], env_ptr))
+		else if (set_env_var(args[arg_index], env_ptr))
 			return (1);
-		arg++;
+		arg_index++;
 	}
 	return (0);
 }
@@ -94,9 +94,9 @@ int	b_export(char **args, char ***env_ptr)
 fct:
 int main(int i, char **c, char **e)
 {
-	char **ec = duplicate_str_array((const char **)e);
-	b_export(c, &ec);
-	free_ptr_array((void **)ec);
+	char **ec = deep_copy_string_array((const char **)e);
+	builtin_export(c, &ec);
+	free_pointer_array((void **)ec);
 	return (0);
 }
 */

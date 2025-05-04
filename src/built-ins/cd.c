@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 15:38:43 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:18:48 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@
 int	b_cd(char **args, char ***env_ptr)
 {
 	char	*old_pwd;
-	int		result;
+	int		updated_var;
 
 	if (!args || !args[0] || !args[1])
 		return (std_error("cd", FEW_ARGS));
@@ -43,8 +43,8 @@ int	b_cd(char **args, char ***env_ptr)
 		free(old_pwd);
 		return (custom_perror("cd", args[1], 1));
 	}
-	result = update_env_var("OLDPWD=", old_pwd, env_ptr);
-	if (result != 0)
+	updated_var = update_env_var("OLDPWD=", old_pwd, env_ptr);
+	if (updated_var != 0)
 		return (1);
 	return (update_env_var("PWD=", NULL, env_ptr));
 }
@@ -58,9 +58,9 @@ fct:
 int main(int i, char **c, char **env)
 {
 	(void)i;
-	char **envc = duplicate_str_array((const char **)env);
+	char **envc = deep_copy_string_array((const char **)env);
 	int res = b_cd(c, &envc);
-	free_ptr_array((void **)envc);
+	free_pointer_array((void **)envc);
 	return (res);
 }
 */

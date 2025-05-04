@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 16:54:49 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 15:58:26 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:26:58 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,22 +26,22 @@
  */
 int	b_pwd(char ***env_ptr)
 {
-	char	*path;
-	char	*pwd_var;
-	int		result;
+	char	*current_dir;
+	char	*pwd_env_string;
+	int		update_status;
 
-	path = getcwd(NULL, 0);
-	if (!path)
+	current_dir = getcwd(NULL, 0);
+	if (!current_dir)
 		return (custom_perror("pwd", NULL, 1));
-	printf("%s\n", path);
-	pwd_var = ft_strjoin("PWD=", path);
-	free(path);
-	if (!pwd_var)
+	printf("%s\n", current_dir);
+	pwd_env_string = ft_strjoin("PWD=", current_dir);
+	free(current_dir);
+	if (!pwd_env_string)
 		return (std_error("pwd.c/40", MEM_FAIL));
-	result = update_env_var(NULL, pwd_var, env_ptr);
-	if (result == 0)
+	update_status = update_env_var(NULL, pwd_env_string, env_ptr);
+	if (update_status == 0)
 		return (0);
-	free(pwd_var);
+	free(pwd_env_string);
 	return (1);
 }
 
@@ -53,11 +53,11 @@ fct:
 int main(int i, char **c, char **env)
 {
 	(void)i;
-	char **envc = duplicate_str_array((const char **)env);
+	char **envc = deep_copy_string_array((const char **)env);
 	//b_env(envc);
 	int res = b_pwd(&envc);
 	//b_env(envc);
-	free_ptr_array((void **)envc);
+	free_pointer_array((void **)envc);
 	return (res);
 }
 */

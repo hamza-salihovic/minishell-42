@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 19:20:20 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/01 18:36:04 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:21:23 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,29 +16,29 @@
  * @brief Prints all environment variables to stdout.
  * 
  * Iterates through the environment variables array and prints each one on a
- * new line. If envp is NULL, prints an error message to stderr.
+ * new line. If env is NULL, prints an error message to stderr.
  * 
- * @param envp Array of environment variable strings (NULL-terminated)
- * @return int 0 on success, 1 if envp is NULL
+ * @param env Array of environment variable strings (NULL-terminated)
+ * @return int 0 on success, 1 if env is NULL
  * @note Uses printf for output, which may be buffered
  */
-int	b_env(char **envp)
+int	b_env(char **env)
 {
-	int	pos;
+	int	current_env_var;
 
-	if (!envp)
+	if (!env)
 		return (custom_error("env: env.c/30", "missing environment", 1));
-	pos = 0;
-	while (envp[pos])
+	current_env_var = 0;
+	while (env[current_env_var])
 	{
-		printf("%s\n", envp[pos]);
-		pos++;
+		printf("%s\n", env[current_env_var]);
+		current_env_var++;
 	}
 	return (0);
 }
 
-//int	main(int s, char **sa, char **envp)
+//int	main(int s, char **sa, char **env)
 //{
-//	b_env(envp);
+//	b_env(env);
 //	return (0);
 //}

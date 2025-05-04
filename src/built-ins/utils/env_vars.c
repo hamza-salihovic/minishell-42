@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/03 19:22:17 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 20:39:49 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:20:51 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,23 +15,23 @@
 /**
  * @brief Finds position of environment variable in array
  *
- * Searches envp array for variable matching var name (up to '=' character).
+ * Searches env array for variable matching var name (up to '=' character).
  *
  * @param var Variable name to search for
- * @param envp Array of environment variables to search
+ * @param env Array of environment variables to search
  * @return int Index of variable if found, -1 otherwise
  */
-int	env_var_pos(char *var, const char **envp)
+int	env_var_pos(char *var, const char **env)
 {
 	int	pos;
 	int	var_length;
 
 	pos = 0;
 	var_length = ft_strlen(var);
-	while (envp[pos])
+	while (env[pos])
 	{
-		if (ft_strncmp(envp[pos], var, var_length) == 0
-			&& envp[pos][var_length] == '=')
+		if (ft_strncmp(env[pos], var, var_length) == 0
+			&& env[pos][var_length] == '=')
 			return (pos);
 		pos++;
 	}
@@ -99,8 +99,8 @@ int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 	if (!pwd[1])
 		pwd[1] = get_pwd_var(set_var);
 	if (!pwd[1])
-		return (free_ptr_array((void **)pwd), 1);
+		return (free_pointer_array((void **)pwd), 1);
 	export_res = b_export(pwd, env_ptr);
-	free_ptr_array((void **)pwd);
+	free_pointer_array((void **)pwd);
 	return (export_res);
 }

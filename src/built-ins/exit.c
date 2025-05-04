@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 20:48:22 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:24:25 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,9 +27,9 @@
 static long	ft_atol(bool *error, const char *str)
 {
 	bool		is_minus;
-	long long	result;
+	long long	extracted_int;
 
-	result = 0;
+	extracted_int = 0;
 	is_minus = false;
 	*error = false;
 	if (*str == '-')
@@ -38,16 +38,16 @@ static long	ft_atol(bool *error, const char *str)
 		str++;
 	while (ft_isdigit(*str))
 	{
-		result = result * 10 + (*str++ - '0');
-		if ((is_minus && result >= LONG_MAX) || result > LONG_MAX)
+		extracted_int = extracted_int * 10 + (*str++ - '0');
+		if ((is_minus && extracted_int >= LONG_MAX) || extracted_int > LONG_MAX)
 		{
 			*error = true;
 			return (custom_error("exit", "not in range of Long", 0));
 		}
 	}
 	if (is_minus)
-		result = -result;
-	return ((long)result);
+		extracted_int = -extracted_int;
+	return ((long)extracted_int);
 }
 
 /**
@@ -65,7 +65,7 @@ static long	ft_atol(bool *error, const char *str)
 static int	get_exit_code(int char_pos, char **args)
 {
 	long	exit_code;
-	bool	error;
+	bool	error_flag;
 
 	if ((char)args[1][char_pos] != '\0')
 		return (custom_error("exit", "numeric argument required", 2));
@@ -73,8 +73,8 @@ static int	get_exit_code(int char_pos, char **args)
 		return (std_error("exit", MANY_ARGS));
 	else
 	{
-		exit_code = ft_atol(&error, (const char *)args[1]);
-		if (error)
+		exit_code = ft_atol(&error_flag, (const char *)args[1]);
+		if (error_flag)
 			return (2);
 		exit_code = exit_code & 255;
 	}

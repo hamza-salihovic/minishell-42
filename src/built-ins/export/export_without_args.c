@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:19:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 20:44:10 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:07:21 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@ static int	find_smallest_index(int start_index, char **array)
 {
 	int		smallest_index;
 	int		current_index;
-	size_t	longest_str;
+	size_t	comparison_length;
 	size_t	smallest_index_len;
 
 	smallest_index = start_index;
@@ -35,11 +35,11 @@ static int	find_smallest_index(int start_index, char **array)
 	smallest_index_len = ft_strlen(array[smallest_index]);
 	while (array[current_index])
 	{
-		longest_str = ft_strlen(array[current_index]);
-		if (longest_str < smallest_index_len)
-			longest_str = smallest_index_len;
+		comparison_length = ft_strlen(array[current_index]);
+		if (comparison_length < smallest_index_len)
+			comparison_length = smallest_index_len;
 		if (ft_strncmp(array[current_index], array[smallest_index],
-				longest_str) < 0)
+				comparison_length) < 0)
 		{
 			smallest_index = current_index;
 			smallest_index_len = ft_strlen(array[smallest_index]);
@@ -62,7 +62,7 @@ static int	find_smallest_index(int start_index, char **array)
 static void	sort_alphabetically(char ***array_ptr)
 {
 	char	**array;
-	char	*tmp_str;
+	char	*swap_buffer;
 	int		current_sort_position;
 	int		smallest_index;
 
@@ -73,9 +73,9 @@ static void	sort_alphabetically(char ***array_ptr)
 		smallest_index = find_smallest_index(current_sort_position, array);
 		if (smallest_index > current_sort_position)
 		{
-			tmp_str = array[smallest_index];
+			swap_buffer = array[smallest_index];
 			array[smallest_index] = array[current_sort_position];
-			array[current_sort_position] = tmp_str;
+			array[current_sort_position] = swap_buffer;
 		}
 		current_sort_position++;
 	}
@@ -87,34 +87,34 @@ static void	sort_alphabetically(char ***array_ptr)
  * Duplicates the environment variable array, sorts the copy alphabetically,
  * and then prints each variable prefixed with "declare -x ".
  *
- * @param envp The array of environment variable strings (e.g., "KEY=VALUE").
+ * @param env The array of environment variable strings (e.g., "KEY=VALUE").
  * @return 0 on success, 1 if memory allocation for the copy fails.
- * @note The function relies on `duplicate_str_array` to create a modifiable
- *       copy of the environment variables. The original `envp` is not modified.
+ * @note The function relies on `deep_copy_string_array` to create a modifiable
+ *       copy of the environment variables. The original `env` is not modified.
  */
-int	print_all(const char **envp)
+int	print_sorted_env_vars(const char **env)
 {
-	char	**envp_copy;
-	int		envp_position;
+	char	**env_copy;
+	int		env_var_index;
 	int		key_len;
 
-	envp_copy = duplicate_str_array(envp);
-	if (!envp_copy)
+	env_copy = deep_copy_string_array(env);
+	if (!env_copy)
 		return (std_error("export_without_args.c/103", MEM_FAIL));
-	sort_alphabetically(&envp_copy);
-	envp_position = 0;
-	while (envp_copy[envp_position])
+	sort_alphabetically(&env_copy);
+	env_var_index = 0;
+	while (env_copy[env_var_index])
 	{
 		key_len = 0;
-		while (envp_copy[envp_position][key_len]
-				&& envp_copy[envp_position][key_len] != '=')
+		while (env_copy[env_var_index][key_len]
+				&& env_copy[env_var_index][key_len] != '=')
 			key_len++;
 		printf("declare -x ");
-		printf("%.*s", key_len, envp_copy[envp_position]);
-		if (envp_copy[envp_position][key_len] == '=')
-			printf("=\"%s\"\n", (envp_copy[envp_position] + key_len + 1));
-		envp_position++;
+		printf("%.*s", key_len, env_copy[env_var_index]);
+		if (env_copy[env_var_index][key_len] == '=')
+			printf("=\"%s\"\n", (env_copy[env_var_index] + key_len + 1));
+		env_var_index++;
 	}
-	free_ptr_array((void **)envp_copy);
+	free_pointer_array((void **)env_copy);
 	return (0);
 }

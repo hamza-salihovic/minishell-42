@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 18:37:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 16:23:08 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 21:20:34 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,13 +30,13 @@ typedef enum e_errors
 //---------------------------UTILS---------------------------//
 //----------arrays.c----------//
 
-int		get_array_length(const void **array);
-void	free_ptr_array(void **array);
-char	**duplicate_str_array(const char **array);
+int		count_array_elements(const void **array);
+void	free_pointer_array(void **array);
+char	**deep_copy_string_array(const char **array);
 
 //----------env.c----------//
 
-int		env_var_pos(char *var, const char **envp);
+int		env_var_pos(char *var, const char **env);
 char	*get_pwd_var(char *set_var);
 int		update_env_var(char *set_var, char *pwd_var, char ***env_ptr);
 
@@ -59,7 +59,7 @@ int		b_exit(int last_exit, char **args);
 //---------------------------ENV---------------------------//
 //----------env.c----------//
 
-int		b_env(char **envp);
+int		b_env(char **env);
 
 //---------------------------EXPORT---------------------------//
 //----------export.c----------//
@@ -68,7 +68,7 @@ int		b_export(char **args, char ***env_ptr);
 
 //----------export_without_args.c----------//
 
-int		print_all(const char **envp);
+int		print_sorted_env_vars(const char **env);
 
 //----------export_with_args.c----------//
 
