@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/04/30 20:28:44 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 16:19:03 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,9 +89,14 @@ int	b_export(char **args, char ***env_ptr)
 
 // comp:
 // make -C libft/
-// cc src/built-ins/export/*.c src/built-ins/utils/*.c libft/libft.a
-// int main(int i, char **c, char **e)
-//{
-//	b_export(c, e);
-//	return (0);
-//}
+//cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
+/*
+fct:
+int main(int i, char **c, char **e)
+{
+	char **ec = duplicate_str_array((const char **)e);
+	b_export(c, &ec);
+	free_ptr_array((void **)ec);
+	return (0);
+}
+*/
