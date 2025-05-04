@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 15:43:44 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 16:06:28 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,26 +75,24 @@ int	b_unset(char **args, char ***env_ptr)
 
 //compilation cmd:
 //make -C libft/
-//cc src/built-ins/utils/*.c
-//src/built-ins/env.c
-//src/built-ins/unset.c
-//libft/libft.a
-//-o minishell
-//
-//int main(int a, char **b, char **c)
-//{
-//	char **b2 = ft_calloc(3, sizeof(char *));
-//	if (!b2)
-//		return (1);
-//	b2[0] = ft_strdup("unset");
-//	b2[1] = ft_strdup("SHLVL");
-//	b2[2] = NULL;
-//
-//	char **c2 = duplicate_str_array((const char **)c);
-//	b_env(c2);
-//	b_unset(b2, &c2);
-//	b_env(c2);
-//	free_ptr_array((void **)b2);
-//	free_ptr_array((void **)c2);
-//	return (0);
-//}
+//cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
+/*
+fct:
+int main(int a, char **b, char **c)
+{
+	char **b2 = ft_calloc(3, sizeof(char *));
+	if (!b2)
+	return (1);
+	b2[0] = ft_strdup("unset");
+	b2[1] = ft_strdup("SHLVL");
+	b2[2] = NULL;
+	
+	char **c2 = duplicate_str_array((const char **)c);
+	b_env(c2);
+	b_unset(b2, &c2);
+	b_env(c2);
+	free_ptr_array((void **)b2);
+	free_ptr_array((void **)c2);
+	return (0);
+}
+*/
