@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 16:54:49 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 20:28:19 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/04 15:58:26 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,9 +54,9 @@ int main(int i, char **c, char **env)
 {
 	(void)i;
 	char **envc = duplicate_str_array((const char **)env);
-	b_env(envc);
+	//b_env(envc);
 	int res = b_pwd(&envc);
-	b_env(envc);
+	//b_env(envc);
 	free_ptr_array((void **)envc);
 	return (res);
 }
