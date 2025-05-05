@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:51:23 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 17:26:14 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,11 @@ t_command *parse_command(t_token **tokens)
 	
 	int i;
 	current = *tokens;
+	if(validate_syntax(tokens) == false)
+	{
+		ft_putstr_fd("Syntax error\n", STDERR_FILENO);
+		return (NULL);
+	}
 	if (!current)
 		return NULL;
 	cmd = init_command(current);

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:51:03 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/02 17:02:39 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,6 +105,7 @@ void				token_lstadd_back(t_token **token_ls, t_token *new_token);
 int					create_token_and_lstadd_back(char *content,
 						t_token_type token_type, t_token **token_ls);
 t_token_type		identify_token_operator(char **str);
+bool 				validate_syntax(t_token **tokens);
 
 // cleanup tokens
 void				free_string_array(char **array);
