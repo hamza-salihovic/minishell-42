@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 17:40:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 11:23:31 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 17:19:53 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@ static void	print_token(t_token *token)
 	i = i - ft_strlen(type_str);
 	while (i-- > 0)
 		ft_printf(" ");
-	ft_printf(": '%s'\n", token->value);
+	ft_printf(": %s\n", token->value);
 }
 
 void print_line()
@@ -99,6 +99,13 @@ int	main(void)
 	run_test("   ", "Whitespace only");
 	run_test("echo 'unclosed quote", "Unclosed quote (should error)");
 	run_test("ls >out.txt", "Redirection without space");
+	run_test("echo \'hello\'world", "Single quoted string without space");
+	run_test("echo \'hello world\'", "Single quoted string with space");
+	run_test("echo \"hello\"'world'", "Mixed quoted string");
+	run_test("echo \"hello world\"'foo'", "Mixed quoted string with space");
+	run_test("echo \"hello\"world", "Double quoted string without space");
+	run_test("echo \"hello world\"", "Double quoted string with space");
+	run_test("echo hello > file1.txt > file2.txt > file3.txt > file4.txt < foo.txt | cat < input.txt | ls -l > output.txt < input.txt", "Complex command with multiple redirections and pipes");
 	print_line();
 	return (0);
 }
