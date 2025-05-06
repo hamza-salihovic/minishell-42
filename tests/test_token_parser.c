@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 17:40:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 19:04:19 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 19:18:57 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,6 +107,7 @@ int	main(void)
 	run_test("echo \"hello\"'worldfoo", "Mixed quoted string with space and open quote (should error)");
 	run_test("echo \"hello world\"'foo'", "Mixed quoted string with space");
 	run_test("echo \"hello world\" 'foo'", "Mixed quoted string with space in between");
+	run_test("echo \"hello world\"                   'foo'", "Mixed quoted string with many spaces in between");
 	run_test("echo \"hello\"world", "Double quoted string without space");
 	run_test("echo \"hello world\"", "Double quoted string with space");
 	run_test("echo hello > file1.txt > file2.txt > file3.txt > file4.txt < foo.txt | cat < input.txt | ls -l > output.txt < input.txt", "Complex command with multiple redirections and pipes");
