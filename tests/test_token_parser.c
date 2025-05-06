@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 17:40:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 17:19:53 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 19:04:19 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 
 #define GREEN "\033[0;32m"
 #define RED "\033[0;31m"
+#define CYAN "\033[0;36m"
 #define RESET "\033[0m"
 
 static void	print_token(t_token *token)
@@ -57,9 +58,10 @@ void	run_test(const char *input, const char *description)
 	t_token	*tokens;
 	t_token	*current;
 
+	static int	test_num = 0;
 	print_line();
-	ft_printf("\n%sTest: %s%s\n", GREEN, description, RESET);
-	ft_printf("Input: '%s'\n", input);
+	ft_printf("\n%sTest %d: %s%s\n", GREEN, ++test_num, description, RESET);
+	ft_printf("Input: %s%s%s\n", CYAN, input, RESET);
 	tokens = parse_input_to_tokens(input);
 	if (!tokens)
 	{
@@ -102,7 +104,9 @@ int	main(void)
 	run_test("echo \'hello\'world", "Single quoted string without space");
 	run_test("echo \'hello world\'", "Single quoted string with space");
 	run_test("echo \"hello\"'world'", "Mixed quoted string");
+	run_test("echo \"hello\"'worldfoo", "Mixed quoted string with space and open quote (should error)");
 	run_test("echo \"hello world\"'foo'", "Mixed quoted string with space");
+	run_test("echo \"hello world\" 'foo'", "Mixed quoted string with space in between");
 	run_test("echo \"hello\"world", "Double quoted string without space");
 	run_test("echo \"hello world\"", "Double quoted string with space");
 	run_test("echo hello > file1.txt > file2.txt > file3.txt > file4.txt < foo.txt | cat < input.txt | ls -l > output.txt < input.txt", "Complex command with multiple redirections and pipes");

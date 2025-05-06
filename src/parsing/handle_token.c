@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 15:14:54 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 19:15:43 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,6 +55,23 @@ int	handle_operator(t_token **token_list, char **input_ptr)
 	return (EXIT_SUCCESS);
 }
 
+char *get_quote_ptr(char *input_ptr)
+{
+	char	quote_char;
+	char	*ptr;
+
+	quote_char = *input_ptr;
+	ptr = input_ptr + 1;
+	while (*ptr && *ptr != quote_char)
+		ptr++;
+	if (*ptr != quote_char)
+	{
+		ft_putstr_fd("minishell: syntax error: unclosed quote\n", 2);
+		return (NULL);
+	}
+	return (ptr);
+}
+
 int	handle_quoted_string(t_token **token_list, char **input_ptr)
 {
 	char	quote_char;
@@ -67,19 +84,27 @@ int	handle_quoted_string(t_token **token_list, char **input_ptr)
 	if (quote_char != '\'' && quote_char != '\"')
 		return (EXIT_SUCCESS);
 	start = *input_ptr;
-	end = ft_strchr(start + 1, quote_char);
+	end = get_quote_ptr(start);
 	if (!end)
-	{
-		ft_putstr_fd("minishell: syntax error: unclosed quote\n", 2);
 		return (EXIT_FAILURE);
+	while (!is_space(*end) && !is_operator(*end) && *end)
+	{
+		end++;
+		if(is_quote(*end))
+		{
+			quote_char = *end;
+			end = get_quote_ptr(end);
+			if (!end)
+				return (EXIT_FAILURE);
+		}
 	}
-	len = (end - start) + 1;
+	len = (end - start);
 	str_content = ft_substr(start, 0, len);
 	if (!str_content)
 		return (EXIT_FAILURE);
 	if (!create_token_and_lstadd_back(str_content, TOKEN_WORD, token_list))
 		return (free(str_content), EXIT_FAILURE);
-	*input_ptr = end + 1;
+	*input_ptr = end;
 	return (free(str_content), EXIT_SUCCESS);
 }
 
