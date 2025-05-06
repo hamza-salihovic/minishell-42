@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 11:25:20 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/13 13:17:33 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 15:18:38 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,17 +32,17 @@ static bool	handle_tokenization(t_token **token_list, char **current_pos)
 			break ;
 		if (is_operator(**current_pos))
 		{
-			if (handle_operator(token_list, current_pos) < 0)
+			if (handle_operator(token_list, current_pos) != 0)
 				error_flag = true;
 		}
 		else if (is_quote(**current_pos))
 		{
-			if (handle_quoted_string(token_list, current_pos) < 0)
+			if (handle_quoted_string(token_list, current_pos) != 0)
 				error_flag = true;
 		}
 		else
 		{
-			if (handle_word(token_list, current_pos) < 0)
+			if (handle_word(token_list, current_pos) != 0)
 				error_flag = true;
 		}
 	}
