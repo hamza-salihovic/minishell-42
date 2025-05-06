@@ -6,11 +6,17 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 14:38:26 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 16:54:28 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 10:40:32 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
+
+bool is_redirection(t_token_type type)
+{
+    return (type == TOKEN_REDIR_IN || type == TOKEN_REDIR_OUT ||
+            type == TOKEN_REDIR_APPEND || type == TOKEN_REDIR_HEREDOC);
+}
 
 t_redir *create_redir(t_token **token)
 {
@@ -53,26 +59,4 @@ void add_redir(t_redir **redir_list, t_redir *new_redir)
 	while (current->next)
 		current = current->next;
 	current->next = new_redir;
-}
-
-int create_redir_and_add(t_token **tokens, t_redir **redir_list)
-{
-	t_redir	*redir;
-	t_token *current;
-
-	current = *tokens;
-	while (current && current->type != TOKEN_PIPE)
-	{
-		if(is_redirection(current->type))
-		{
-			redir = create_redir(&current);
-			if (!redir)
-				return (-1);
-			add_redir(redir_list, redir);
-			current = current->next;
-		}
-		else
-			current = current->next;
-	}
-	return (1);
 }

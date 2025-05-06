@@ -6,13 +6,12 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 17:26:14 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 10:40:11 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
-// Main parsing function example
 t_command *parse_command(t_token **tokens)
 {
 	t_redir		*redir;
@@ -42,7 +41,7 @@ t_command *parse_command(t_token **tokens)
 			redir = create_redir(&current);
 			if (!redir)
 			{
-				free_commands(cmd);  // Changed from &cmd to cmd
+				free_commands(cmd);
 				return (NULL);
 			}
 			add_redir(&cmd->redirects, redir);
@@ -53,7 +52,7 @@ t_command *parse_command(t_token **tokens)
 			cmd->args[i] = ft_strdup(current->value);
 			if (!cmd->args[i++])
 			{
-				free_commands(cmd);  // Changed from &cmd to cmd
+				free_commands(cmd);
 				ft_putstr_fd("Memory allocation error\n", STDERR_FILENO);
 				return (NULL);
 			}
@@ -64,7 +63,7 @@ t_command *parse_command(t_token **tokens)
 	return (cmd);
 }
 
-t_command *commandlst(t_token **tokens)
+t_command *create_commandlst(t_token **tokens)
 {
     t_command *cmd_head = NULL;
     t_command *cmd;
@@ -82,7 +81,6 @@ t_command *commandlst(t_token **tokens)
             return (NULL);
         }
         add_command(&cmd_head, cmd);
-        // Move to the next pipe token if there is one
         if (token_copy && token_copy->type == TOKEN_PIPE)
             current_token = token_copy->next;
         else
@@ -90,4 +88,3 @@ t_command *commandlst(t_token **tokens)
     }
     return (cmd_head);
 }
-

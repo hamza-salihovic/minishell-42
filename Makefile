@@ -6,7 +6,7 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/04/13 17:26:19 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/05/06 11:12:04 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -39,11 +39,17 @@ INCLUDES = -I$(INC_DIR) -I$(LIBFT_DIR)
 # Main target
 all: $(LIBFT) $(NAME)
 
-# Test target
-test_parser: $(LIBFT)
-	@echo "Building test_parser..."
-	$(CC) $(CFLAGS) tests/test_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c $(INCLUDES) $(LIBFT) -lreadline -o test_parser
-	@./test_parser
+# Test target for token parser
+test_token_parser: $(LIBFT) tests/test_token_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c
+	@echo "Building test_token_parser..."
+	$(CC) $(CFLAGS) tests/test_token_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c $(INCLUDES) $(LIBFT) -lreadline -o test_token_parser
+	@./test_token_parser
+
+# Test target for command parser
+test_command_parser: $(LIBFT) tests/test_command_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c
+	@echo "Building test_command_parser..."
+	$(CC) $(CFLAGS) tests/test_command_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c $(INCLUDES) $(LIBFT) -lreadline -o test_command_parser
+	@./test_command_parser
 
 # Create necessary directories
 $(OBJ_DIR):

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   test_parser.c                                      :+:      :+:    :+:   */
+/*   test_token_parser.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 17:40:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/04/13 18:44:27 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 11:23:31 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,17 +43,28 @@ static void	print_token(t_token *token)
 	ft_printf(": '%s'\n", token->value);
 }
 
+void print_line()
+{
+    int i = 100;
+	ft_printf("\n");
+    while (i-- >= 0)
+        ft_printf("-");
+    ft_printf("\n");
+}
+
 void	run_test(const char *input, const char *description)
 {
 	t_token	*tokens;
 	t_token	*current;
 
+	print_line();
 	ft_printf("\n%sTest: %s%s\n", GREEN, description, RESET);
 	ft_printf("Input: '%s'\n", input);
 	tokens = parse_input_to_tokens(input);
 	if (!tokens)
 	{
 		ft_printf("%s  ERROR: Tokenization failed%s\n", RED, RESET);
+		print_line();
 		return ;
 	}
 	ft_printf("Tokens:\n");
@@ -63,6 +74,7 @@ void	run_test(const char *input, const char *description)
 		print_token(current);
 		current = current->next;
 	}
+	print_line();
 	free_token_list(&tokens);
 }
 
@@ -87,5 +99,6 @@ int	main(void)
 	run_test("   ", "Whitespace only");
 	run_test("echo 'unclosed quote", "Unclosed quote (should error)");
 	run_test("ls >out.txt", "Redirection without space");
+	print_line();
 	return (0);
 }

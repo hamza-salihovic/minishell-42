@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 17:02:39 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/06 10:42:33 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,20 +114,18 @@ void				free_token_list(t_token **token_lst);
 // command parser
 t_command			*parse_command(t_token **tokens);
 t_command			*init_command(t_token *start);
-t_command			*commandlst(t_token **tokens);
+t_command			*create_commandlst(t_token **tokens);
 void				free_commands(t_command *cmd);
 void				free_redir(t_redir **redir);
 void				free_token(t_token **token);
 bool 				is_redirection(t_token_type type);
 void				add_command(t_command **cmd_list, t_command *new_cmd);
 t_command			*create_command(t_token *start);
-int					create_command_and_add(t_command **cmd_list, t_token **tokens);
 
 // redirection functions
 t_redir				*create_redir(t_token **token);
 void				add_redir(t_redir **redir_list, t_redir *new_redir);
-int					create_redir_and_add(t_token **tokens, t_redir **redir_list);
-//t_redir				*create_redirects(t_token **tokens);
+bool				is_redirection(t_token_type type);
 
 // handler tokens
 int					handle_operator(t_token **token_list, char **input_ptr);
