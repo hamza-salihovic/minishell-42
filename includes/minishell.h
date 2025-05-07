@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/07 11:04:37 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/07 11:51:47 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,8 @@
 # include <fcntl.h>
 
 # include "../libft/libft.h"
+# include "builtins.h"
+# include "expansion.h"
 
 # define SUCCESS 0
 # define ERROR 1
