@@ -6,12 +6,13 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/07 11:02:11 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/07 11:20:40 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/expansion.h"
 
-int	expand(t_command *commands)
+int	expand(int newest_exit, t_command *commands)
 {
+	
 }

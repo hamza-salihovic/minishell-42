@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/03/27 19:28:13 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/07 11:19:33 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,7 @@ static void	cleanup_shell(void)
 int	main(int argc, char **argv, char **envp)
 {
 	char	*input;
+	static int	newest_exit = 0;
 
 	(void)argc;
 	(void)argv;
