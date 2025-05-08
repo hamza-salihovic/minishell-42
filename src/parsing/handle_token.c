@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 19:15:43 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/07 17:42:43 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ int	handle_operator(t_token **token_list, char **input_ptr)
 	return (EXIT_SUCCESS);
 }
 
-char *get_quote_ptr(char *input_ptr)
+char	*get_quote_ptr(char *input_ptr)
 {
 	char	quote_char;
 	char	*ptr;
@@ -90,7 +90,7 @@ int	handle_quoted_string(t_token **token_list, char **input_ptr)
 	while (!is_space(*end) && !is_operator(*end) && *end)
 	{
 		end++;
-		if(is_quote(*end))
+		if (is_quote(*end))
 		{
 			quote_char = *end;
 			end = get_quote_ptr(end);

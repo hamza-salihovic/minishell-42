@@ -6,22 +6,22 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 14:38:26 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 10:40:32 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/07 17:42:10 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
-bool is_redirection(t_token_type type)
+bool	is_redirection(t_token_type type)
 {
-    return (type == TOKEN_REDIR_IN || type == TOKEN_REDIR_OUT ||
-            type == TOKEN_REDIR_APPEND || type == TOKEN_REDIR_HEREDOC);
+	return (type == TOKEN_REDIR_IN || type == TOKEN_REDIR_OUT
+		|| type == TOKEN_REDIR_APPEND || type == TOKEN_REDIR_HEREDOC);
 }
 
-t_redir *create_redir(t_token **token)
+t_redir	*create_redir(t_token **token)
 {
 	t_redir	*redir;
-	t_token *current;
+	t_token	*current;
 
 	redir = ft_calloc(1, sizeof(t_redir));
 	if (!redir)
@@ -44,7 +44,7 @@ t_redir *create_redir(t_token **token)
 	return (redir);
 }
 
-void add_redir(t_redir **redir_list, t_redir *new_redir)
+void	add_redir(t_redir **redir_list, t_redir *new_redir)
 {
 	t_redir	*current;
 

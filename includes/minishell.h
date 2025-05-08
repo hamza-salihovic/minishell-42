@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/07 11:51:47 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/07 17:53:55 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,7 +107,7 @@ void				token_lstadd_back(t_token **token_ls, t_token *new_token);
 int					create_token_and_lstadd_back(char *content,
 						t_token_type token_type, t_token **token_ls);
 t_token_type		identify_token_operator(char **str);
-bool 				validate_syntax(t_token **tokens);
+bool				validate_syntax(t_token **tokens);
 
 // cleanup tokens
 void				free_string_array(char **array);
@@ -120,7 +120,7 @@ t_command			*create_commandlst(t_token **tokens);
 void				free_commands(t_command *cmd);
 void				free_redir(t_redir **redir);
 void				free_token(t_token **token);
-bool 				is_redirection(t_token_type type);
+bool				is_redirection(t_token_type type);
 void				add_command(t_command **cmd_list, t_command *new_cmd);
 t_command			*create_command(t_token *start);
 

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   echo.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: vpoka                                      +#+  +:+       +#+        */
+/*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:20:52 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 20:33:29 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/07 17:44:29 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
  * appends a new argument to an existing string with a space between them.
  * It manages memory allocation and deallocation internally.
  * 
- * @param output_buffer Pointer to the string where the new argument will be appended
+ * @param output_buffer Pointer to the string, new argument will be appended
  * @param new_arg The string to append
  * @return int 0 on success, error code on failure
  * @note Deallocates the original string during concatenation

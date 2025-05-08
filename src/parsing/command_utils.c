@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 10:42:45 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/07 17:42:32 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ static int	count_command_args(t_token *start)
 	{
 		if (is_redirection(current->type))
 		{
-			if(!current->next || current->next->type != TOKEN_WORD)
+			if (!current->next || current->next->type != TOKEN_WORD)
 				return (-1);
 			current = current->next;
 		}
@@ -35,6 +35,7 @@ static int	count_command_args(t_token *start)
 	}
 	return (count);
 }
+
 t_command	*init_command(t_token *start)
 {
 	t_command	*cmd;
@@ -72,10 +73,7 @@ t_command	*create_command(t_token *start)
 		return (NULL);
 	cmd->args = ft_calloc(arg_count + 1, sizeof(char *));
 	if (!cmd->args)
-	{
-		free(cmd);
-		return (NULL);
-	}
+		return (free(cmd), NULL);
 	i = 0;
 	while (current && current->type != TOKEN_PIPE)
 	{
