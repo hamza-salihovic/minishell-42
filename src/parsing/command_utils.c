@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/07 17:42:32 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/14 13:35:45 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,11 +43,11 @@ t_command	*init_command(t_token *start)
 	t_token		*current;
 
 	current = start;
-	cmd = ft_calloc(1, sizeof(t_command));
+	cmd = w_calloc(1, sizeof(t_command));
 	if (!cmd)
 		return (NULL);
 	arg_count = count_command_args(current);
-	cmd->args = ft_calloc(arg_count + 1, sizeof(char *));
+	cmd->args = w_calloc(arg_count + 1, sizeof(char *));
 	if (!cmd->args)
 	{
 		free(cmd);
@@ -68,10 +68,10 @@ t_command	*create_command(t_token *start)
 
 	current = start;
 	arg_count = count_command_args(current);
-	cmd = ft_calloc(1, sizeof(t_command));
+	cmd = w_calloc(1, sizeof(t_command));
 	if (!cmd)
 		return (NULL);
-	cmd->args = ft_calloc(arg_count + 1, sizeof(char *));
+	cmd->args = w_calloc(arg_count + 1, sizeof(char *));
 	if (!cmd->args)
 		return (free(cmd), NULL);
 	i = 0;

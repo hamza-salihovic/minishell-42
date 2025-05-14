@@ -6,58 +6,64 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/07 17:39:32 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/14 13:33:37 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
+static bool	process_redirection(t_token **current, t_command *cmd)
+{
+	t_redir	*redir;
+
+	redir = create_redir(current);
+	if (!redir)
+	{
+		free_commands(cmd);
+		return (false);
+	}
+	add_redir(&cmd->redirects, redir);
+	*current = (*current)->next;
+	return (true);
+}
+
+static bool	process_argument(t_token **current, t_command *cmd, int *i)
+{
+	cmd->args[*i] = ft_strdup((*current)->value);
+	if (!cmd->args[(*i)++])
+	{
+		free_commands(cmd);
+		ft_putstr_fd("Memory allocation error\n", STDERR_FILENO);
+		return (false);
+	}
+	*current = (*current)->next;
+	return (true);
+}
+
 t_command	*parse_command(t_token **tokens)
 {
-	t_redir		*redir;
 	t_command	*cmd;
 	t_token		*current;
 	int			i;
 
 	current = *tokens;
 	if (validate_syntax(tokens) == false)
-	{
-		ft_putstr_fd("Syntax error\n", STDERR_FILENO);
-		return (NULL);
-	}
+		return (ft_putstr_fd("Syntax error\n", STDERR_FILENO), NULL);
 	if (!current)
 		return (NULL);
 	cmd = init_command(current);
 	if (!cmd)
-	{
-		ft_putstr_fd("Memory allocation error\n", STDERR_FILENO);
 		return (NULL);
-	}
 	i = 0;
 	while (current && current->type != TOKEN_PIPE)
 	{
 		if (is_redirection(current->type))
 		{
-			redir = create_redir(&current);
-			if (!redir)
-			{
-				free_commands(cmd);
+			if (!process_redirection(&current, cmd))
 				return (NULL);
-			}
-			add_redir(&cmd->redirects, redir);
-			current = current->next;
 		}
-		else
-		{
-			cmd->args[i] = ft_strdup(current->value);
-			if (!cmd->args[i++])
-			{
-				free_commands(cmd);
-				ft_putstr_fd("Memory allocation error\n", STDERR_FILENO);
-				return (NULL);
-			}
-			current = current->next;
-		}
+		else if (!process_argument(&current, cmd, &i))
+			return (NULL);
 	}
 	*tokens = current;
 	return (cmd);
