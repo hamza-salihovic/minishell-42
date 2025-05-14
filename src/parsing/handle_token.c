@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/07 17:42:43 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/14 16:39:03 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,32 +74,24 @@ char	*get_quote_ptr(char *input_ptr)
 
 int	handle_quoted_string(t_token **token_list, char **input_ptr)
 {
-	char	quote_char;
 	char	*start;
 	char	*end;
 	char	*str_content;
-	int		len;
 
-	quote_char = **input_ptr;
-	if (quote_char != '\'' && quote_char != '\"')
-		return (EXIT_SUCCESS);
 	start = *input_ptr;
 	end = get_quote_ptr(start);
 	if (!end)
 		return (EXIT_FAILURE);
-	while (!is_space(*end) && !is_operator(*end) && *end)
+	while (*end && !is_space(*end) && !is_operator(*(end++)))
 	{
-		end++;
 		if (is_quote(*end))
 		{
-			quote_char = *end;
 			end = get_quote_ptr(end);
 			if (!end)
 				return (EXIT_FAILURE);
 		}
 	}
-	len = (end - start);
-	str_content = ft_substr(start, 0, len);
+	str_content = ft_substr(start, 0, end - start);
 	if (!str_content)
 		return (EXIT_FAILURE);
 	if (!create_token_and_lstadd_back(str_content, TOKEN_WORD, token_list))

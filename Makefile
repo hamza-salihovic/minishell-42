@@ -6,7 +6,7 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/05/14 13:42:22 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/05/14 16:34:24 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -40,9 +40,9 @@ INCLUDES = -I$(INC_DIR) -I$(LIBFT_DIR)
 all: $(LIBFT) $(NAME)
 
 # Test target for token parser
-test_token_parser: $(LIBFT) tests/test_token_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c
+test_token_parser: $(LIBFT) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c)
 	@echo "Building test_token_parser..."
-	$(CC) $(CFLAGS) tests/test_token_parser.c $(wildcard src/parsing/*.c) src/utils/char_utils.c $(INCLUDES) $(LIBFT) -lreadline -o test_token_parser
+	$(CC) $(CFLAGS) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_token_parser
 	@./test_token_parser
 
 # Test target for command parser
