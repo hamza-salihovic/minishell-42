@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/14 13:35:45 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/15 16:33:37 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,40 +54,6 @@ t_command	*init_command(t_token *start)
 		return (NULL);
 	}
 	cmd->args[arg_count] = NULL;
-	cmd->redirects = NULL;
-	cmd->next = NULL;
-	return (cmd);
-}
-
-t_command	*create_command(t_token *start)
-{
-	t_command	*cmd;
-	t_token		*current;
-	int			i;
-	int			arg_count;
-
-	current = start;
-	arg_count = count_command_args(current);
-	cmd = w_calloc(1, sizeof(t_command));
-	if (!cmd)
-		return (NULL);
-	cmd->args = w_calloc(arg_count + 1, sizeof(char *));
-	if (!cmd->args)
-		return (free(cmd), NULL);
-	i = 0;
-	while (current && current->type != TOKEN_PIPE)
-	{
-		if (is_redirection(current->type))
-		{
-			if (!current->next || current->next->type != TOKEN_WORD)
-				break ;
-			current = current->next->next;
-		}
-		else if (current->type == TOKEN_WORD)
-			cmd->args[i++] = ft_strdup(current->value);
-		current = current->next;
-	}
-	cmd->args[i] = NULL;
 	cmd->redirects = NULL;
 	cmd->next = NULL;
 	return (cmd);
