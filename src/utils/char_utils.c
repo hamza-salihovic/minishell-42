@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/12 19:43:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 15:11:27 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/17 13:46:49 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,4 +31,9 @@ bool	is_space(char c)
 bool	is_space_quote_operator(char c)
 {
 	return (is_operator(c) || is_quote(c) || is_space(c));
+}
+
+bool	is_valid_variable_char(char c)
+{
+	return(ft_isalnum(c) || c == '_');
 }
