@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   export_with_args.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: vpoka                                      +#+  +:+       +#+        */
+/*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:16:13 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/21 12:04:49 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,5 +101,5 @@ int	set_env_var(char *arg, char ***env_ptr)
 	free(var_name);
 	if (env_pos >= 0)
 		return (overwrite_var(env_pos, arg, *env_ptr));
-	return (add_to_env(arg, env_ptr));
+	return (append_env_var(arg, env_ptr));
 }

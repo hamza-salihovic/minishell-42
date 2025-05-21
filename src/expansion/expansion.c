@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/21 10:02:24 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/21 13:36:22 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -130,13 +130,15 @@ char *fusion_str(char *src, char *placeholder, char *value)
 		return (ft_strdup(src));
 	if (ft_strncmp(src, placeholder, ft_strlen(src)) == 0 && ft_strlen(placeholder) <= ft_strlen(src))
 		return (ft_strdup(value));
-	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder)) + (ft_strlen(value)));
 	begin = ft_strnstr(src, placeholder, ft_strlen(src));
+	if (!begin)
+		return (ft_strdup(src));
+	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder)) + (ft_strlen(value)));
     fusion = w_malloc(size_malloc + 1);
 	fusion_begin = fusion;
-	while(*src)
+	while(src && *src)
 	{
-		if(*src == '$' && src < begin)
+		if(src < begin && *src == '$')
 			src++;
 		if(src == begin)
 		{
@@ -200,8 +202,8 @@ void expand(char *str, const char **env)
 
 void expander_loop(t_command *commands, const char **env)
 {
-	t_redir *curr_re;
-	t_command *curr;
+	t_redir		*curr_re;
+	t_command	*curr;
 	int			i;
 
 	i = 0;
@@ -220,7 +222,7 @@ void expander_loop(t_command *commands, const char **env)
 		}
 		while (curr_re)
 		{
-			if(is_dollar(curr->redirects->filename))
+			if(curr_re->type != TOKEN_REDIR_HEREDOC && is_dollar(curr->redirects->filename))
 					expand(curr->redirects->filename, env);
 			curr_re = curr_re->next;
 		}
