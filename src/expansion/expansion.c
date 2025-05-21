@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/21 06:13:31 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/21 10:02:24 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -122,20 +122,28 @@ char *fusion_str(char *src, char *placeholder, char *value)
 	char	*fusion_begin;
 	size_t	size_malloc;
 
+	if (!src)
+		return (NULL);
+    if (!value || src[0] == '\0')
+		return (ft_strdup(""));
+    if (!placeholder || placeholder[0] == '\0')
+		return (ft_strdup(src));
+	if (ft_strncmp(src, placeholder, ft_strlen(src)) == 0 && ft_strlen(placeholder) <= ft_strlen(src))
+		return (ft_strdup(value));
 	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder)) + (ft_strlen(value)));
 	begin = ft_strnstr(src, placeholder, ft_strlen(src));
-	fusion = w_malloc(size_malloc + 1);
+    fusion = w_malloc(size_malloc + 1);
 	fusion_begin = fusion;
 	while(*src)
 	{
+		if(*src == '$' && src < begin)
+			src++;
 		if(src == begin)
 		{
 			src += ft_strlen(placeholder);
-			fusion--;
-			while(*value)
-			{
-				*fusion++ = *value++;
-			}
+			if(*value)
+				ft_memcpy(fusion, value, ft_strlen(value));
+			fusion += ft_strlen(value);
 		}
 		*fusion++ = *src++;
 	}
@@ -154,6 +162,10 @@ char *update_expanded_str(char *str, char *placeholder, const char **env)
 	expanded_str = trimm_expanded_str(env[index_env]);
 	//need to trimm DONE!
 	fusion = fusion_str(str, placeholder, expanded_str);
+	if(str)
+		free(str);
+	if(placeholder)
+		free(placeholder);
 	return (fusion);
 }
 
@@ -180,23 +192,24 @@ void expand(char *str, const char **env)
 	new_value = parse_var_name(str + i);
 	if(!new_value)
 		return;
-	update_expanded_str(str, new_value, env);
 	//here a function that updates str with the new value and frees stuff
+	str = update_expanded_str(str, new_value, env);
+	// we call it again until no dollar sign left
 	expand(str, env);
 }
 
 void expander_loop(t_command *commands, const char **env)
 {
-	t_command *head;
+	t_redir *curr_re;
 	t_command *curr;
 	int			i;
 
 	i = 0;
-	head = commands;
 	curr = commands;
-
+	
 	while(curr)
 	{
+		curr_re = curr->redirects;
 		while (curr->args[i])
 		{
 			if(is_dollar(curr->args[i]))
@@ -205,6 +218,13 @@ void expander_loop(t_command *commands, const char **env)
 			}
 			i++;
 		}
+		while (curr_re)
+		{
+			if(is_dollar(curr->redirects->filename))
+					expand(curr->redirects->filename, env);
+			curr_re = curr_re->next;
+		}
+		
 		curr = curr->next;
 	}
 

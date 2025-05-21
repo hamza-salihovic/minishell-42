@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/20 18:37:51 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/20 19:25:42 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/21 09:20:12 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,7 +74,7 @@ int main() {
     // Category 3: Behavior without preceding '$' (tests how fusion-- behaves if placeholder is found)
     // If src="abcHOMEdef", placeholder="HOME", value="X", current fusion_str's fusion--
     // would cause 'c' to be overwritten. Expected: "abXdef"
-    run_test("C3.1: No dollar, placeholder in middle", "abcHOMEdef", "HOME", "X", "abXdef");
+    run_test("C3.1: No dollar, placeholder in middle", "abcHOMEdef", "HOME", "X", "abcXdef");
 
     // Category 4: Multiple occurrences (current fusion_str likely replaces first only)
     run_test("C4.1: Multiple $VAR (first only)", "$VAR $VAR", "VAR", "val", "val $VAR");
