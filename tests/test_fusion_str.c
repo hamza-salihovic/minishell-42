@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/20 18:37:51 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/21 09:20:12 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/21 16:09:11 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,10 +17,10 @@
 // Helper function to run a single test case
 void run_test(const char *test_name, const char *input_src, char *placeholder, char *value, const char *expected_output) {
     printf("Test: %s\n", test_name);
-    if (input_src) printf("  Input Src  : \"%s\"\n", input_src); else printf("  Input Src  : NULL\n");
-    printf("  Placeholder: \"%s\"\n", placeholder ? placeholder : "NULL");
-    printf("  Value      : \"%s\"\n", value ? value : "NULL");
-    if (expected_output) printf("  Expected   : \"%s\"\n", expected_output); else printf("  Expected   : NULL\n");
+    if (input_src) printf("  Input Src  : %s\n", input_src); else printf("  Input Src  : NULL\n");
+    printf("  Placeholder: %s\n", placeholder ? placeholder : "NULL");
+    printf("  Value      : %s\n", value ? value : "NULL");
+    if (expected_output) printf("  Expected   : %s\n", expected_output); else printf("  Expected   : NULL\n");
 
     char *src_copy = NULL;
     if (input_src) {
@@ -41,16 +41,16 @@ void run_test(const char *test_name, const char *input_src, char *placeholder, c
         printf("  Result     : NULL (as expected)\n");
         printf("  Status     : PASS\n\n");
     } else if (result == NULL && expected_output != NULL) {
-        printf("  Result     : NULL (FAIL - expected \"%s\")\n", expected_output);
+        printf("  Result     : NULL (FAIL - expected %s)\n", expected_output);
         printf("  Status     : FAIL\n\n");
     } else if (result != NULL && expected_output == NULL) {
-        printf("  Result     : \"%s\" (FAIL - expected NULL)\n", result);
+        printf("  Result     : %s (FAIL - expected NULL)\n", result);
         printf("  Status     : FAIL\n\n");
     } else if (ft_strlen(result) == ft_strlen(expected_output) && ft_strncmp(result, expected_output, ft_strlen(expected_output)) == 0) {
-        printf("  Result     : \"%s\"\n", result);
+        printf("  Result     : %s\n", result);
         printf("  Status     : PASS\n\n");
     } else {
-        printf("  Result     : \"%s\"\n", result);
+        printf("  Result     : %s\n", result);
         printf("  Status     : FAIL\n\n");
     }
 	
@@ -89,6 +89,17 @@ int main() {
     run_test("C5.5: Empty placeholder string (potential crash/misbehavior)", "hello", "", "test", "hello"); // Behavior depends on ft_strnstr(src, "", len) and fusion--
     run_test("C5.6: Src is exactly placeholder (no $ - potential crash with fusion--)", "HOME", "HOME", "X", "X");
     run_test("C5.7: Placeholder at very start (no $ - potential crash with fusion--)", "HOMEdef", "HOME", "X", "Xdef");
+
+
+    // Category 6: Quoting behavior
+    // No expansion in single quotes
+    run_test("C6.1: $VAR in single quotes (no expansion)",  "'hello $VAR'", "VAR", "test",  "hello $VAR");
+    run_test("C6.2: $VAR in single quotes, only $VAR",      "'$VAR'",      "VAR", "test",  "$VAR");
+    run_test("C6.3: $VAR in single quotes, mixed",           "foo '$VAR' bar", "VAR", "test",  "foo $VAR bar");
+    // Expansion in double quotes, quotes removed
+    run_test("C6.4: $VAR in double quotes (expansion, quotes removed)",  "\"hello $VAR\"", "VAR", "test",  "hello test");
+    run_test("C6.5: $VAR in double quotes, only $VAR",                "\"$VAR\"",      "VAR", "test",  "test");
+    run_test("C6.6: $VAR in double quotes, mixed",                    "foo \"$VAR\" bar", "VAR", "test",  "foo test bar");
 
 
     printf("\n--- Finished fusion_str tests ---\n");
