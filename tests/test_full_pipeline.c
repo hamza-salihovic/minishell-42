@@ -95,7 +95,7 @@ static void print_command_details(t_command *cmd, int cmd_num) {
     printf("| Arguments:                           |\n");
     if (cmd->args && cmd->args[0]) {
         for (int i = 0; cmd->args[i]; i++) {
-            printf("|   - Arg %-2d: [%-20s] |\n", i, cmd->args[i]);
+            printf("|   - Arg %-2d: [%-20s]   |\n", i, cmd->args[i]);
         }
     } else {
         printf("|   (No arguments)                     |\n");
@@ -110,7 +110,7 @@ static void print_command_details(t_command *cmd, int cmd_num) {
         printf("|   (No redirects)                     |\n");
     } else {
         while (redir) {
-            printf("|   - Redirect %-2d:                   |\n", redir_idx);
+            printf("|   - Redirect %-2d:                     |\n", redir_idx);
             printf("|     Filename: [%-20s] |\n", redir->filename ? redir->filename : "(null)");
             printf("|     Type:     %-20s |\n", get_redir_type_string(redir->type));
             redir_idx++;
@@ -238,6 +238,22 @@ int main(void) {
     const char *env1[] = {"USER=testuser", "HOME=/home/testuser", "VAR=some value", NULL};
     const char *env_empty[] = {NULL};
 
+    const char *env_expansion_adv[] = {
+        "A=$B", 
+        "B=final_value", 
+        "EMPTY_VAR=", 
+        "WITH_SPACES=word1 word2",
+        "FIRST=one",
+        "SECOND=two",
+        "ADJACENT_VAR=text",
+        "PREPIPE_CMD=cmd_one",
+        "POSTPIPE_ARG=arg_alpha",
+        "REDIR_FNAME=redir_file.txt",
+        "HD_DELIM_VAR=DELIMITER_VAL",
+        "USER=testuser", // Common variable
+        NULL
+    };
+
     ExpectedCommand expected_cmds_tc1[] = {
         { (char *[]){"echo", "hello", "world", NULL}, NULL, (t_token_type)0, false }
     };
@@ -272,6 +288,48 @@ int main(void) {
         { (char *[]){"cmd2", "/home/testuser", NULL}, NULL, (t_token_type)0, false }
     };
 
+    // TC11: Nested Variable Expansion
+    ExpectedCommand expected_cmds_tc11[] = {
+        { (char *[]){"echo", "final_value", NULL}, NULL, (t_token_type)0, false }
+    };
+
+    // TC13: Undefined Variables
+    ExpectedCommand expected_cmds_tc13[] = {
+        { (char *[]){"echo", "", "word", "", NULL}, NULL, (t_token_type)0, false }
+    };
+
+    // TC14: Variable with Spaces (unquoted, assuming no field splitting by expander changing arg count)
+    ExpectedCommand expected_cmds_tc14[] = {
+        { (char *[]){"echo", "word1 word2", NULL}, NULL, (t_token_type)0, false }
+    };
+
+    // TC15: Concatenated Variables
+    ExpectedCommand expected_cmds_tc15[] = {
+        { (char *[]){"echo", "onetwo", NULL}, NULL, (t_token_type)0, false }
+    };
+
+    // TC17: Variable in Heredoc Delimiter (NO expansion)
+    ExpectedCommand expected_cmds_tc17[] = {
+        { (char *[]){"cat", NULL}, "$HD_DELIM_VAR", TOKEN_REDIR_HEREDOC, true }
+    };
+
+    // TC18: Variable in Redirect Filename (Expansion)
+    ExpectedCommand expected_cmds_tc18[] = {
+        { (char *[]){"ls", NULL}, "redir_file.txt", TOKEN_REDIR_OUT, true }
+    };
+    
+    // TC19: Variable as Command Name before Pipe
+    ExpectedCommand expected_cmds_tc19[] = {
+        { (char *[]){"cmd_one", "arg", NULL}, NULL, (t_token_type)0, false },
+        { (char *[]){"wc", "-l", NULL}, NULL, (t_token_type)0, false }
+    };
+
+    // TC20: Variable as Argument after Pipe
+    ExpectedCommand expected_cmds_tc20[] = {
+        { (char *[]){"ls", "-la", NULL}, NULL, (t_token_type)0, false },
+        { (char *[]){"grep", "arg_alpha", NULL}, NULL, (t_token_type)0, false }
+    };
+
 
     TestCase tests[] = {
         { "TC1: Simple echo", "echo hello world", env_empty, expected_cmds_tc1, 1 },
@@ -284,7 +342,15 @@ int main(void) {
         { "TC7: Empty input", "", env_empty, NULL, 0},
         { "TC8: Only spaces", "   ", env_empty, NULL, 0},
         { "TC9: Invalid syntax (pipe at start)", "| echo hi", env_empty, NULL, 0}, // Expect no commands
-        { "TC10: Invalid syntax (redir no file)", "echo >", env_empty, NULL, 0} // Expect no commands
+        { "TC10: Invalid syntax (redir no file)", "echo >", env_empty, NULL, 0}, // Expect no commands
+        { "TC11: Nested Expansion", "echo $A", env_expansion_adv, expected_cmds_tc11, 1 },
+        { "TC13: Undefined Variables", "echo $UNDEF1 word $UNDEF2", env_expansion_adv, expected_cmds_tc13, 1 },
+        { "TC14: Variable with Spaces (unquoted)", "echo $WITH_SPACES", env_expansion_adv, expected_cmds_tc14, 1 },
+        { "TC15: Concatenated Variables", "echo $FIRST$SECOND", env_expansion_adv, expected_cmds_tc15, 1 },
+        { "TC17: Variable in Heredoc Delimiter (No Expansion)", "cat << $HD_DELIM_VAR", env_expansion_adv, expected_cmds_tc17, 1 },
+        { "TC18: Variable in Redirect Filename (Expansion)", "ls > $REDIR_FNAME", env_expansion_adv, expected_cmds_tc18, 1 },
+        { "TC19: Variable as Command Name before Pipe", "$PREPIPE_CMD arg | wc -l", env_expansion_adv, expected_cmds_tc19, 2 },
+        { "TC20: Variable as Argument after Pipe", "ls -la | grep $POSTPIPE_ARG", env_expansion_adv, expected_cmds_tc20, 2 }
     };
 
     int num_tests = sizeof(tests) / sizeof(TestCase);
@@ -313,7 +379,7 @@ int main(void) {
         // It's possible for valid empty input to result in NULL tokens.
         // Only proceed if tokens exist or if we expect 0 commands anyway.
         if (tokens && !validate_syntax(&tokens)) { // validate_syntax takes t_token**
-            printf("  SYNTAX: Invalid syntax detected.\\n");
+            printf("  SYNTAX: Invalid syntax detected.\n");
             if (tests[i].num_expected_cmds == 0) { // If we expected 0 commands due to syntax error
                  printf("    PASS (Expected no commands due to syntax error)\n");
                  passed_count++;
