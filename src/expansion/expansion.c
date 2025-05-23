@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/23 10:48:32 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/23 11:12:28 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,77 @@
 {
 	
 } */
+
+/**
+ * @brief Skips over quoted sections in a string
+ * 
+ * This function processes single and double quotes in a string and keeps track
+ * of the current quote state. It determines how many characters to skip when
+ * processing quotes.
+ * 
+ * @param quote_type Pointer to a char that tracks the current quote state
+ *                  ('\0' means not in quotes, '\'' or '\"' indicates quote type)
+ * @param str The string to process, starting at the current position
+ * @return int Number of characters to skip (length of the quoted section)
+ */
+static int    skip_quotes(char *quote_type, char *str)
+{
+    int    char_index;
+
+    char_index = 0;
+    while ((str[char_index] == '\'' || str[char_index] == '\"'))
+    {
+        if (*quote_type == '\0')
+            *quote_type = str[char_index];
+        else if (str[char_index] != *quote_type)
+            break ;
+        else
+            *quote_type = '\0';
+        char_index++;
+    }
+    return (char_index);
+}
+
+/**
+ * @brief Removes quotes from a string
+ * 
+ * This function processes a string and removes any single or double quotes
+ * while preserving the content between them. It handles nested quotes and
+ * maintains proper quoting context.
+ * 
+ * @param str_ptr Pointer to a string pointer that will be modified in-place
+ *               (memory is freed and reallocated during the process)
+ * @return void
+ * 
+ * @note The function will free the original string and allocate a new one
+ *       using ft_strdup
+ */
+void    remove_quotes(char **str_ptr)
+{
+    char    *new_delimiter;
+    char    *delimiter;
+    char    quote_type;
+    int        char_index;
+
+    if (!str_ptr || !(*str_ptr))
+        return ;
+    delimiter = *str_ptr;
+    quote_type = '\0';
+    char_index = 0;
+    while (*delimiter)
+    {
+        char_index += skip_quotes(&quote_type, delimiter + char_index);
+        if (!delimiter[char_index])
+            break ;
+        if (char_index > 0)
+            *delimiter = delimiter[char_index];
+        delimiter++;
+    }
+    *delimiter = '\0';
+    new_delimiter = ft_strdup(*str_ptr);
+    free(*str_ptr);
+    *str_ptr = new_delimiter;
+}
 
 // Simple local implementation of env_var_pos for testing purposes
 // Returns the index of the environment variable with the given name, or -1 if not found
