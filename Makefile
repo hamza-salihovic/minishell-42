@@ -6,7 +6,7 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/05/21 06:10:54 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/05/23 09:50:21 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -57,6 +57,16 @@ test_fusion_str: $(LIBFT) tests/test_fusion_str.c $(wildcard src/expansion/*.c) 
 	@echo "Building test_fusion_str..."
 	$(CC) $(CFLAGS) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_fusion_str
 	@./test_fusion_str
+
+# Add this rule to compile and run the expander_loop test
+TEST_EXPANDER_LOOP_SRC = tests/test_expander_loop.c src/expansion/expansion.c \
+	src/utils/char_utils.c src/utils/wrapper.c \
+	libft/ft_strdup.c libft/ft_strlen.c libft/ft_strncmp.c libft/ft_strchr.c libft/ft_strnstr.c libft/ft_substr.c libft/ft_isalpha.c libft/ft_memcpy.c libft/ft_calloc.c libft/ft_bzero.c libft/ft_isalnum.c libft/ft_isascii.c libft/ft_isdigit.c libft/ft_isprint.c libft/ft_tolower.c libft/ft_toupper.c libft/ft_memset.c libft/ft_memmove.c libft/ft_lstnew_bonus.c libft/ft_lstadd_back_bonus.c libft/ft_lstadd_front_bonus.c libft/ft_lstsize_bonus.c libft/ft_lstlast_bonus.c libft/ft_lstdelone_bonus.c libft/ft_lstclear_bonus.c libft/ft_lstiter_bonus.c libft/ft_lstmap_bonus.c
+
+test_expander_loop: $(TEST_EXPANDER_LOOP_SRC)
+	@echo "Building test_expander_loop..."
+	$(CC) $(CFLAGS) $(TEST_EXPANDER_LOOP_SRC) $(INCLUDES) $(LIBFT) -lreadline -o test_expander_loop
+	@./test_expander_loop
 
 # Create necessary directories
 $(OBJ_DIR):

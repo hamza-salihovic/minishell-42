@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/21 13:36:22 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/23 10:48:32 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,7 @@ int is_dollar(char *str)
     bool is_single_quoted;
 
     if (!str)
-        return (0); // Or handle error as appropriate
+        return (0);
     is_single_quoted = false;
     while (*str)
     {
@@ -147,6 +147,8 @@ char *fusion_str(char *src, char *placeholder, char *value)
 				ft_memcpy(fusion, value, ft_strlen(value));
 			fusion += ft_strlen(value);
 		}
+		if(!*src)
+			break;
 		*fusion++ = *src++;
 	}
 	*fusion = '\0';
@@ -160,44 +162,75 @@ char *update_expanded_str(char *str, char *placeholder, const char **env)
 	char *fusion;
 	
 	index_env = tmp_env_var_pos(placeholder, env);
-	//env[index_env] = USER=hamza
-	expanded_str = trimm_expanded_str(env[index_env]);
-	//need to trimm DONE!
+
+	if (index_env == -1) { // Variable not found in env
+		expanded_str = ft_strdup(""); // Expand to empty string
+		if (!expanded_str) {
+			// Malloc failure, critical. For now, returning original 'str' might be safest
+			// though it means expansion didn't fully happen.
+			// Consider proper error handling for your shell.
+			if(placeholder) free(placeholder); // Free placeholder as it's not used
+			return str; 
+		}
+	} else {
+		expanded_str = trimm_expanded_str(env[index_env]);
+		if (!expanded_str) { // trimm_expanded_str could return NULL (e.g. malloc fail, or var like "EMPTY_VAR=")
+			expanded_str = ft_strdup(""); // Default to empty string
+			if (!expanded_str) {
+				if(placeholder) free(placeholder);
+				return str; // Malloc failure
+			}
+		}
+	}
+	
+	// fusion_str does not free its inputs src, placeholder, or value.
+	// It returns a new string, or a strdup of src, or "".
 	fusion = fusion_str(str, placeholder, expanded_str);
-	if(str)
+
+	if(str) // Free the original string segment that is being replaced.
 		free(str);
-	if(placeholder)
+	if(placeholder) // Free the parsed variable name.
 		free(placeholder);
+	if(expanded_str) // Free the fetched and trimmed variable value.
+		free(expanded_str);
+		
 	return (fusion);
 }
 
-void expand(char *str, const char **env)
+char *expand(char *current_str, const char **env) // Renamed for clarity
 {
-	char *new_value;
-	int i;
-	int j;
+	char *var_name; // Changed from new_value for clarity
+	int i = 0;
 
-	i = 0;
-	j = 0;
-
-	if(!is_dollar(str))
-		return;
+	if(!current_str || !is_dollar(current_str)) // Added NULL check for current_str
+		return current_str; 
 	
-	while(str[i] && str[i] != '$')
+	while(current_str[i] && current_str[i] != '$')
 	{
 		i++;
 	}
-	if(str[i] == '\0')
-		return;
-	j = i;
-	i++;
-	new_value = parse_var_name(str + i);
-	if(!new_value)
-		return;
-	//here a function that updates str with the new value and frees stuff
-	str = update_expanded_str(str, new_value, env);
-	// we call it again until no dollar sign left
-	expand(str, env);
+
+	// No $ found or $ is at the end of the string with nothing after it.
+	if(current_str[i] == '\0' || current_str[i+1] == '\0') 
+		return current_str; 
+	
+	i++; // Move past '$' to the start of the potential variable name
+	var_name = parse_var_name(current_str + i); 
+	
+	if(!var_name) // No valid variable name found after $ (e.g., "$$"", "$=", "$ followed by space")
+	{
+		// In this case, bash often treats $ as a literal if not followed by a valid var name start.
+		// Your current parse_var_name returns NULL.
+		// Depending on desired shell behavior, you might want to just return current_str.
+		return current_str; 
+	}
+
+	// update_expanded_str frees the 'current_str' it receives and 'var_name'.
+	// It returns a newly allocated string.
+	current_str = update_expanded_str(current_str, var_name, env);
+	
+	// Recursively expand the new string, as it might contain more variables (e.g., VAR="val$OTHER_VAR")
+	return expand(current_str, env); 
 }
 
 void expander_loop(t_command *commands, const char **env)
@@ -206,24 +239,22 @@ void expander_loop(t_command *commands, const char **env)
 	t_command	*curr;
 	int			i;
 
-	i = 0;
 	curr = commands;
 	
 	while(curr)
 	{
+		i = 0; // Reset i for each command
 		curr_re = curr->redirects;
-		while (curr->args[i])
+		while (curr->args && curr->args[i]) // Check curr->args is not NULL
 		{
 			if(is_dollar(curr->args[i]))
-			{
-				expand(curr->args[i], env);
-			}
+				curr->args[i] = expand(curr->args[i], env); // Update pointer
 			i++;
 		}
 		while (curr_re)
 		{
-			if(curr_re->type != TOKEN_REDIR_HEREDOC && is_dollar(curr->redirects->filename))
-					expand(curr->redirects->filename, env);
+			if(curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename && is_dollar(curr_re->filename)) // Use curr_re->filename
+					curr_re->filename = expand(curr_re->filename, env); // Update pointer & use curr_re->filename
 			curr_re = curr_re->next;
 		}
 		
