@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/23 11:12:28 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/23 11:25:50 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -311,7 +311,6 @@ void expander_loop(t_command *commands, const char **env)
 	int			i;
 
 	curr = commands;
-	
 	while(curr)
 	{
 		i = 0; // Reset i for each command
@@ -320,17 +319,17 @@ void expander_loop(t_command *commands, const char **env)
 		{
 			if(is_dollar(curr->args[i]))
 				curr->args[i] = expand(curr->args[i], env); // Update pointer
+			remove_quotes(&curr->args[i]);
 			i++;
 		}
 		while (curr_re)
 		{
 			if(curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename && is_dollar(curr_re->filename)) // Use curr_re->filename
 					curr_re->filename = expand(curr_re->filename, env); // Update pointer & use curr_re->filename
+			if(curr_re->type != TOKEN_REDIR_HEREDOC)
+				remove_quotes(&curr_re->filename);
 			curr_re = curr_re->next;
 		}
-		
 		curr = curr->next;
 	}
-
-
 }
