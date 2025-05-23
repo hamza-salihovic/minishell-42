@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/23 11:25:50 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/23 12:44:33 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,8 +88,21 @@ void    remove_quotes(char **str_ptr)
     *str_ptr = new_delimiter;
 }
 
-// Simple local implementation of env_var_pos for testing purposes
-// Returns the index of the environment variable with the given name, or -1 if not found
+/**
+ * @brief Finds the index of an environment variable in an environment array.
+ *
+ * This function searches for an environment variable specified by `name` within
+ * the `env` array. The `env` array is expected to be a NULL-terminated array
+ * of strings, where each string is in the format "NAME=value".
+ * The comparison is done by checking if the `name` matches the part of an
+ * environment string before the '=' character.
+ *
+ * @param name The name of the environment variable to find.
+ * @param env The NULL-terminated array of environment strings.
+ * @return int Returns the index of the environment variable in the `env` array
+ *             if found. Returns -1 if the variable is not found, or if `name`
+ *             or `env` is NULL.
+ */
 static int tmp_env_var_pos(const char *name, const char **env)
 {
     int i = 0;
@@ -108,31 +121,18 @@ static int tmp_env_var_pos(const char *name, const char **env)
     return (-1);
 }
 
-int change_command_str(t_command *command, char **str)
-{
-	int i;
-
-	i = 0;
-	if(!command)
-	{
-		return (EXIT_FAILURE);
-	}
-	while (command->args[i])
-	{
-		free(command->args[i]);
-		i++;
-	}
-	free(command->args);
-	command->args = str;
-	return (EXIT_SUCCESS);
-}
-/* int *change_redirect_str(t_redir *redir)
-{
-    return (EXIT_SUCCESS);
-} */
-
-// Returns 1 if a '$' is found outside single quotes, 0 otherwise.
-// Consider returning bool if stdbool.h is used project-wide.
+/**
+ * @brief Checks if a string contains a dollar sign '$' not enclosed in single quotes.
+ *
+ * This function iterates through the input string `str` to determine if there's a
+ * dollar sign that should be considered for variable expansion. A dollar sign
+ * is considered for expansion if it is not within a single-quoted section of
+ * the string. Double quotes do not prevent expansion.
+ *
+ * @param str The string to check.
+ * @return int Returns 1 if an unquoted dollar sign is found, 0 otherwise.
+ *             Also returns 0 if the input string is NULL.
+ */
 int is_dollar(char *str)
 {
     bool is_single_quoted;
@@ -144,15 +144,15 @@ int is_dollar(char *str)
     {
         if (*str == '\'')
         {
-            is_single_quoted = !is_single_quoted; // Toggle state
+            is_single_quoted = !is_single_quoted;
         }
         else if (*str == '$' && !is_single_quoted)
         {
-            return (1); // Found '$' outside single quotes
+            return (1);
         }
         str++;
     }
-    return (0); // No '$' found outside single quotes, or string ended
+    return (0);
 }
 
 char    *parse_var_name(char *input)
