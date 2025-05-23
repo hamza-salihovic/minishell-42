@@ -125,11 +125,17 @@ static void print_command_details(t_command *cmd, int cmd_num) {
 
 // --- Test Case Definition ---
 
+// New struct for expected redirection details
+typedef struct {
+    char *filename;
+    t_token_type type;
+} ExpectedRedir;
+
+// Modified ExpectedCommand struct
 typedef struct {
     char **args; // NULL-terminated array
-    char *redir_filename; // Filename of the first redirect of this command
-    t_token_type redir_type;
-    bool expect_redir;
+    ExpectedRedir *expected_redirs; // Array of expected redirects
+    int num_expected_redirs; // Number of expected redirects
 } ExpectedCommand;
 
 typedef struct {
@@ -149,7 +155,7 @@ static bool compare_results(t_command *cmd_list, const TestCase *tc) {
 
     for (int i = 0; i < tc->num_expected_cmds; i++) {
         if (!current_cmd) {
-            printf("      FAIL: Expected command %d, but found no more commands.\n", i);
+            printf("      FAIL: Expected command %d, but found no more commands.\\n", i);
             all_match = false;
             break;
         }
@@ -162,54 +168,65 @@ static bool compare_results(t_command *cmd_list, const TestCase *tc) {
                     break; // Both ended, args match so far for this command
                 }
                 if (expected.args[j] == NULL || current_cmd->args == NULL || current_cmd->args[j] == NULL) {
-                    printf("      FAIL (Cmd %d Arg %d): Arg list length mismatch. Expected %s, Got %s\n",
+                    printf("      FAIL (Cmd %d Arg %d): Arg list length mismatch. Expected %s, Got %s\\n",
                            i, j, expected.args[j] ? expected.args[j] : "NULL", 
                            (current_cmd->args && current_cmd->args[j]) ? current_cmd->args[j] : "NULL");
                     all_match = false;
                     break;
                 }
                 if (strcmp(expected.args[j], current_cmd->args[j]) != 0) {
-                    printf("      FAIL (Cmd %d Arg %d): Expected [%s], Got [%s]\n",
+                    printf("      FAIL (Cmd %d Arg %d): Expected [%s], Got [%s]\\n",
                            i, j, expected.args[j], current_cmd->args[j]);
                     all_match = false;
                     break;
                 }
             }
         } else if (current_cmd->args && current_cmd->args[0] != NULL) {
-             printf("      FAIL (Cmd %d Args): Expected NULL args, Got non-empty args list.\n", i);
+             printf("      FAIL (Cmd %d Args): Expected NULL args, Got non-empty args list.\\n", i);
              all_match = false;
         }
         if (!all_match) break;
 
+        // Compare redirections
+        t_redir *current_redir_node = current_cmd->redirects;
+        if (expected.num_expected_redirs > 0) {
+            for (int k = 0; k < expected.num_expected_redirs; k++) {
+                ExpectedRedir expected_r = expected.expected_redirs[k];
+                if (!current_redir_node) {
+                    printf("      FAIL (Cmd %d Redir %d): Expected redirect (Filename: %s, Type: %s), but found no more actual redirects.\\n",
+                           i, k, expected_r.filename, get_redir_type_string(expected_r.type));
+                    all_match = false;
+                    break;
+                }
 
-        // Compare first redirection
-        t_redir *first_redir = current_cmd->redirects;
-        if (expected.expect_redir) {
-            if (!first_redir) {
-                printf("      FAIL (Cmd %d Redir): Expected a redirect, but found none.\n", i);
-                all_match = false;
-            } else {
-                if (expected.redir_filename) {
-                    if (!first_redir->filename || strcmp(expected.redir_filename, first_redir->filename) != 0) {
-                        printf("      FAIL (Cmd %d Redir Filename): Expected [%s], Got [%s]\n",
-                               i, expected.redir_filename, first_redir->filename ? first_redir->filename : "NULL");
+                if (expected_r.filename) {
+                    if (!current_redir_node->filename || strcmp(expected_r.filename, current_redir_node->filename) != 0) {
+                        printf("      FAIL (Cmd %d Redir %d Filename): Expected [%s], Got [%s]\\n",
+                               i, k, expected_r.filename, current_redir_node->filename ? current_redir_node->filename : "NULL");
                         all_match = false;
                     }
-                } else if (first_redir->filename != NULL) {
-                     printf("      FAIL (Cmd %d Redir Filename): Expected NULL filename, Got [%s]\n",
-                               i, first_redir->filename);
+                } else if (current_redir_node->filename != NULL) {
+                     printf("      FAIL (Cmd %d Redir %d Filename): Expected NULL filename, Got [%s]\\n",
+                               i, k, current_redir_node->filename);
                     all_match = false;
                 }
-                if (first_redir->type != expected.redir_type) {
-                    printf("      FAIL (Cmd %d Redir Type): Expected type %d, Got type %d\n",
-                           i, expected.redir_type, first_redir->type);
+
+                if (current_redir_node->type != expected_r.type) {
+                    printf("      FAIL (Cmd %d Redir %d Type): Expected type %s, Got type %s\\n",
+                           i, k, get_redir_type_string(expected_r.type), get_redir_type_string(current_redir_node->type));
                     all_match = false;
                 }
+                if (!all_match) break;
+                current_redir_node = current_redir_node->next;
             }
-        } else { // Not expecting redirect
-            if (first_redir) {
-                printf("      FAIL (Cmd %d Redir): Expected no redirect, but found one (Filename: %s, Type: %d)\n",
-                       i, first_redir->filename ? first_redir->filename : "NULL", first_redir->type);
+            if (all_match && current_redir_node != NULL) { // Still actual redirects left
+                printf("      FAIL (Cmd %d Redirs): Expected %d redirects, but found more.\\n", i, expected.num_expected_redirs);
+                all_match = false;
+            }
+        } else { // Not expecting any redirects for this command
+            if (current_cmd->redirects) { // but found some
+                printf("      FAIL (Cmd %d Redirs): Expected no redirects, but found at least one (Filename: %s, Type: %s)\\n",
+                       i, current_cmd->redirects->filename ? current_cmd->redirects->filename : "NULL", get_redir_type_string(current_cmd->redirects->type));
                 all_match = false;
             }
         }
@@ -255,13 +272,13 @@ int main(void) {
     };
 
     ExpectedCommand expected_cmds_tc1[] = {
-        { (char *[]){"echo", "hello", "world", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"echo", "hello", "world", NULL}, NULL, 0 }
     };
     ExpectedCommand expected_cmds_tc2[] = {
-        { (char *[]){"echo", "testuser", "greeting", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"echo", "testuser", "greeting", NULL}, NULL, 0 }
     };
     ExpectedCommand expected_cmds_tc3[] = {
-        { (char *[]){"echo", "some value", "$VAR", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"echo", "some value", "$VAR", NULL}, NULL, 0 }
     };
     // Assuming tokenizer produces "some value" from "$VAR" (if VAR is "some value")
     // and "$VAR" from \'$VAR\' (literal dollar var)
@@ -280,54 +297,89 @@ int main(void) {
     // This matches the behavior of `bash -c 'export VAR=content; echo "$VAR" \'$VAR\''` -> `content $VAR`
 
     ExpectedCommand expected_cmds_tc5[] = {
-        { (char *[]){"cat", NULL}, "$DELIMITER", TOKEN_REDIR_HEREDOC, true }
+        { (char *[]){"cat", NULL}, (ExpectedRedir[]){{"$DELIMITER", TOKEN_REDIR_HEREDOC}}, 1 }
     };
     
     ExpectedCommand expected_cmds_tc6[] = {
-        { (char *[]){"cmd1", "testuser", NULL}, NULL, (t_token_type)0, false },
-        { (char *[]){"cmd2", "/home/testuser", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"cmd1", "testuser", NULL}, NULL, 0 },
+        { (char *[]){"cmd2", "/home/testuser", NULL}, NULL, 0 }
     };
 
     // TC11: Nested Variable Expansion
     ExpectedCommand expected_cmds_tc11[] = {
-        { (char *[]){"echo", "final_value", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"echo", "final_value", NULL}, NULL, 0 }
     };
 
     // TC13: Undefined Variables
     ExpectedCommand expected_cmds_tc13[] = {
-        { (char *[]){"echo", "", "word", "", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"echo", "", "word", "", NULL}, NULL, 0 }
     };
 
     // TC14: Variable with Spaces (unquoted, assuming no field splitting by expander changing arg count)
     ExpectedCommand expected_cmds_tc14[] = {
-        { (char *[]){"echo", "word1 word2", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"echo", "word1 word2", NULL}, NULL, 0 }
     };
 
     // TC15: Concatenated Variables
     ExpectedCommand expected_cmds_tc15[] = {
-        { (char *[]){"echo", "onetwo", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"echo", "onetwo", NULL}, NULL, 0 }
     };
 
     // TC17: Variable in Heredoc Delimiter (NO expansion)
     ExpectedCommand expected_cmds_tc17[] = {
-        { (char *[]){"cat", NULL}, "$HD_DELIM_VAR", TOKEN_REDIR_HEREDOC, true }
+        { (char *[]){"cat", NULL}, (ExpectedRedir[]){{"$HD_DELIM_VAR", TOKEN_REDIR_HEREDOC}}, 1 }
     };
 
     // TC18: Variable in Redirect Filename (Expansion)
     ExpectedCommand expected_cmds_tc18[] = {
-        { (char *[]){"ls", NULL}, "redir_file.txt", TOKEN_REDIR_OUT, true }
+        { (char *[]){"ls", NULL}, (ExpectedRedir[]){{"redir_file.txt", TOKEN_REDIR_OUT}}, 1 }
     };
     
     // TC19: Variable as Command Name before Pipe
     ExpectedCommand expected_cmds_tc19[] = {
-        { (char *[]){"cmd_one", "arg", NULL}, NULL, (t_token_type)0, false },
-        { (char *[]){"wc", "-l", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"cmd_one", "arg", NULL}, NULL, 0 },
+        { (char *[]){"wc", "-l", NULL}, NULL, 0 }
     };
 
     // TC20: Variable as Argument after Pipe
     ExpectedCommand expected_cmds_tc20[] = {
-        { (char *[]){"ls", "-la", NULL}, NULL, (t_token_type)0, false },
-        { (char *[]){"grep", "arg_alpha", NULL}, NULL, (t_token_type)0, false }
+        { (char *[]){"ls", "-la", NULL}, NULL, 0 },
+        { (char *[]){"grep", "arg_alpha", NULL}, NULL, 0 }
+    };
+
+    // TC21: Multiple redirections, mixed order
+    ExpectedCommand expected_cmds_tc21[] = {
+        { (char *[]){"echo", "hello", NULL}, 
+          (ExpectedRedir[]){
+              {"out1", TOKEN_REDIR_OUT},
+              {"in1", TOKEN_REDIR_IN},
+              {"out2", TOKEN_REDIR_OUT},
+              {"in2", TOKEN_REDIR_IN}
+          }, 4 }
+    };
+
+    // TC22: Piped commands with multiple redirections each
+    ExpectedCommand expected_cmds_tc22[] = {
+        { (char *[]){"cmd1", "arg1", NULL}, 
+          (ExpectedRedir[]){
+              {"in_a", TOKEN_REDIR_IN},
+              {"out_a", TOKEN_REDIR_OUT}
+          }, 2 },
+        { (char *[]){"cmd2", "arg2", NULL}, 
+          (ExpectedRedir[]){
+              {"in_b", TOKEN_REDIR_IN},
+              {"out_b", TOKEN_REDIR_APPEND}
+          }, 2 }
+    };
+
+    // TC23: Variable expansion in multiple redirect filenames
+    const char *env_multi_redir_vars[] = {"FILE1=output.txt", "FILE2=input.txt", NULL};
+    ExpectedCommand expected_cmds_tc23[] = {
+        { (char *[]){"echo", "test", NULL}, 
+          (ExpectedRedir[]){
+              {"output.txt", TOKEN_REDIR_OUT},
+              {"input.txt", TOKEN_REDIR_IN}
+          }, 2 }
     };
 
 
@@ -336,7 +388,7 @@ int main(void) {
         { "TC2: Echo with var expansion", "echo $USER greeting", env1, expected_cmds_tc2, 1 },
         { "TC3: Echo with expansion and literal var", "echo \"$VAR\" '$VAR'", env1, expected_cmds_tc3, 1 },
         { "TC4: Cat with input redirection and expansion", "cat < $HOME/file.txt", env1, 
-          (ExpectedCommand[]){{ (char *[]){"cat", NULL}, "/home/testuser/file.txt", TOKEN_REDIR_IN, true }}, 1 },
+          (ExpectedCommand[]){{ (char *[]){"cat", NULL}, (ExpectedRedir[]){{"/home/testuser/file.txt", TOKEN_REDIR_IN}}, 1 }}, 1 },
         { "TC5: Heredoc (no filename expansion)", "cat << $DELIMITER", env1, expected_cmds_tc5, 1 },
         { "TC6: Piped commands with expansion", "cmd1 $USER | cmd2 $HOME", env1, expected_cmds_tc6, 2},
         { "TC7: Empty input", "", env_empty, NULL, 0},
@@ -350,7 +402,10 @@ int main(void) {
         { "TC17: Variable in Heredoc Delimiter (No Expansion)", "cat << $HD_DELIM_VAR", env_expansion_adv, expected_cmds_tc17, 1 },
         { "TC18: Variable in Redirect Filename (Expansion)", "ls > $REDIR_FNAME", env_expansion_adv, expected_cmds_tc18, 1 },
         { "TC19: Variable as Command Name before Pipe", "$PREPIPE_CMD arg | wc -l", env_expansion_adv, expected_cmds_tc19, 2 },
-        { "TC20: Variable as Argument after Pipe", "ls -la | grep $POSTPIPE_ARG", env_expansion_adv, expected_cmds_tc20, 2 }
+        { "TC20: Variable as Argument after Pipe", "ls -la | grep $POSTPIPE_ARG", env_expansion_adv, expected_cmds_tc20, 2 },
+        { "TC21: Multiple Redirections", "echo hello > out1 < in1 > out2 < in2", env_empty, expected_cmds_tc21, 1},
+        { "TC22: Pipes with Multiple Redirections", "cmd1 < in_a > out_a arg1 | cmd2 arg2 < in_b >> out_b", env_empty, expected_cmds_tc22, 2},
+        { "TC23: Vars in Multiple Redirect Filenames", "echo test > $FILE1 < $FILE2", env_multi_redir_vars, expected_cmds_tc23, 1}
     };
 
     int num_tests = sizeof(tests) / sizeof(TestCase);
