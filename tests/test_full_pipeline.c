@@ -1,0 +1,387 @@
+\
+#include "../includes/minishell.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+// Assume t_token_type enum includes:
+// TOKEN_WORD, TOKEN_PIPE, TOKEN_REDIR_IN, TOKEN_REDIR_OUT, 
+// TOKEN_REDIR_APPEND, TOKEN_REDIR_HEREDOC, TOKEN_EOF
+// Assume t_command and t_redir structures are fully defined via minishell.h
+// For example:
+/*
+typedef struct s_redir {
+    char            *filename;
+    t_token_type    type;
+    struct s_redir  *next;
+} t_redir;
+
+typedef struct s_command {
+    char                **args;
+    t_redir             *redirects;
+    struct s_command    *next;
+    // Other fields like char *path, int in_fd, int out_fd might exist
+    // but are not directly tested for expansion effects here beyond args/redirects.
+} t_command;
+*/
+
+// Forward declarations for functions that might be needed from elsewhere if not in headers
+// extern t_token *parse_input_to_tokens(const char *input); // From tokenizer.c
+// extern bool validate_syntax(t_token **tokens); // From validate_syntax_token.c
+// extern t_command *create_commandlst(t_token **tokens); // From command_parser.c
+// extern void expander_loop(t_command *commands, const char **env); // From expansion.c
+// extern void free_token_list(t_token **token_list); // From token_lst_cleanup.c
+// extern char *ft_strdup(const char *s1); // From libft
+// extern void free_commands(t_command *cmd_list); // Expected from cleanup_utils.c or similar
+
+// --- Helper Functions ---
+
+// Helper function to get a string representation of t_token_type for redirects
+static const char* get_redir_type_string(t_token_type type) {
+    switch (type) {
+        case TOKEN_REDIR_IN: return "Input Redirection (<)";
+        case TOKEN_REDIR_OUT: return "Output Redirection (>)";
+        case TOKEN_REDIR_APPEND: return "Append Output Redirection (>>)";
+        case TOKEN_REDIR_HEREDOC: return "Heredoc (<<)";
+        default: return "Unknown/Invalid Redirect Type";
+    }
+}
+
+static void free_redir_list_test(t_redir *redir_list) {
+    t_redir *current_redir, *next_redir;
+    current_redir = redir_list;
+    while (current_redir) {
+        next_redir = current_redir->next;
+        if (current_redir->filename) { // Filename might be NULL
+            free(current_redir->filename);
+        }
+        free(current_redir);
+        current_redir = next_redir;
+    }
+}
+
+static void free_command_list_test(t_command *cmd_list) {
+    t_command *current_cmd, *next_cmd;
+    current_cmd = cmd_list;
+    while (current_cmd) {
+        next_cmd = current_cmd->next;
+        if (current_cmd->args) {
+            for (int i = 0; current_cmd->args[i]; i++) {
+                free(current_cmd->args[i]);
+            }
+            free(current_cmd->args);
+        }
+        if (current_cmd->redirects) {
+            free_redir_list_test(current_cmd->redirects);
+        }
+        free(current_cmd);
+        current_cmd = next_cmd;
+    }
+}
+
+static void print_command_details(t_command *cmd, int cmd_num) {
+    printf("\n----------------------------------------\n");
+    printf("|          COMMAND %-2d DETAILS          |\n", cmd_num);
+    printf("----------------------------------------\n");
+
+    if (!cmd) {
+        printf("| Command: (null)                      |\n");
+        printf("----------------------------------------\n");
+        return;
+    }
+
+    // Print Arguments
+    printf("| Arguments:                           |\n");
+    if (cmd->args && cmd->args[0]) {
+        for (int i = 0; cmd->args[i]; i++) {
+            printf("|   - Arg %-2d: [%-20s] |\n", i, cmd->args[i]);
+        }
+    } else {
+        printf("|   (No arguments)                     |\n");
+    }
+    printf("|--------------------------------------|\n");
+
+    // Print Redirects
+    printf("| Redirects:                           |\n");
+    t_redir *redir = cmd->redirects;
+    int redir_idx = 0;
+    if (!redir) {
+        printf("|   (No redirects)                     |\n");
+    } else {
+        while (redir) {
+            printf("|   - Redirect %-2d:                   |\n", redir_idx);
+            printf("|     Filename: [%-20s] |\n", redir->filename ? redir->filename : "(null)");
+            printf("|     Type:     %-20s |\n", get_redir_type_string(redir->type));
+            redir_idx++;
+            redir = redir->next;
+            if (redir) {
+                 printf("|   .................................. |\n"); // Separator for multiple redirects
+            }
+        }
+    }
+    printf("----------------------------------------\n\n");
+}
+
+// --- Test Case Definition ---
+
+typedef struct {
+    char **args; // NULL-terminated array
+    char *redir_filename; // Filename of the first redirect of this command
+    t_token_type redir_type;
+    bool expect_redir;
+} ExpectedCommand;
+
+typedef struct {
+    const char *test_name;
+    const char *input_str;
+    const char **env; // NULL-terminated array of "KEY=VALUE" strings
+    ExpectedCommand *expected_cmds; // Array of expected commands
+    int num_expected_cmds;
+} TestCase;
+
+
+// --- Test Execution ---
+
+static bool compare_results(t_command *cmd_list, const TestCase *tc) {
+    t_command *current_cmd = cmd_list;
+    bool all_match = true;
+
+    for (int i = 0; i < tc->num_expected_cmds; i++) {
+        if (!current_cmd) {
+            printf("      FAIL: Expected command %d, but found no more commands.\n", i);
+            all_match = false;
+            break;
+        }
+        ExpectedCommand expected = tc->expected_cmds[i];
+
+        // Compare args
+        if (expected.args) {
+            for (int j = 0; ; j++) {
+                if (expected.args[j] == NULL && (current_cmd->args == NULL || current_cmd->args[j] == NULL)) {
+                    break; // Both ended, args match so far for this command
+                }
+                if (expected.args[j] == NULL || current_cmd->args == NULL || current_cmd->args[j] == NULL) {
+                    printf("      FAIL (Cmd %d Arg %d): Arg list length mismatch. Expected %s, Got %s\n",
+                           i, j, expected.args[j] ? expected.args[j] : "NULL", 
+                           (current_cmd->args && current_cmd->args[j]) ? current_cmd->args[j] : "NULL");
+                    all_match = false;
+                    break;
+                }
+                if (strcmp(expected.args[j], current_cmd->args[j]) != 0) {
+                    printf("      FAIL (Cmd %d Arg %d): Expected [%s], Got [%s]\n",
+                           i, j, expected.args[j], current_cmd->args[j]);
+                    all_match = false;
+                    break;
+                }
+            }
+        } else if (current_cmd->args && current_cmd->args[0] != NULL) {
+             printf("      FAIL (Cmd %d Args): Expected NULL args, Got non-empty args list.\n", i);
+             all_match = false;
+        }
+        if (!all_match) break;
+
+
+        // Compare first redirection
+        t_redir *first_redir = current_cmd->redirects;
+        if (expected.expect_redir) {
+            if (!first_redir) {
+                printf("      FAIL (Cmd %d Redir): Expected a redirect, but found none.\n", i);
+                all_match = false;
+            } else {
+                if (expected.redir_filename) {
+                    if (!first_redir->filename || strcmp(expected.redir_filename, first_redir->filename) != 0) {
+                        printf("      FAIL (Cmd %d Redir Filename): Expected [%s], Got [%s]\n",
+                               i, expected.redir_filename, first_redir->filename ? first_redir->filename : "NULL");
+                        all_match = false;
+                    }
+                } else if (first_redir->filename != NULL) {
+                     printf("      FAIL (Cmd %d Redir Filename): Expected NULL filename, Got [%s]\n",
+                               i, first_redir->filename);
+                    all_match = false;
+                }
+                if (first_redir->type != expected.redir_type) {
+                    printf("      FAIL (Cmd %d Redir Type): Expected type %d, Got type %d\n",
+                           i, expected.redir_type, first_redir->type);
+                    all_match = false;
+                }
+            }
+        } else { // Not expecting redirect
+            if (first_redir) {
+                printf("      FAIL (Cmd %d Redir): Expected no redirect, but found one (Filename: %s, Type: %d)\n",
+                       i, first_redir->filename ? first_redir->filename : "NULL", first_redir->type);
+                all_match = false;
+            }
+        }
+        if (!all_match) break;
+        current_cmd = current_cmd->next;
+    }
+
+    if (all_match && current_cmd != NULL) {
+        printf("      FAIL: Expected %d commands, but found more.\n", tc->num_expected_cmds);
+        all_match = false;
+    }
+    
+    if (tc->num_expected_cmds == 0 && cmd_list != NULL) {
+        printf("      FAIL: Expected 0 commands, but got some.\n");
+        all_match = false;
+    }
+
+
+    return all_match;
+}
+
+
+// --- Main Test Runner ---
+int main(void) {
+    // Define Test Cases
+    const char *env1[] = {"USER=testuser", "HOME=/home/testuser", "VAR=some value", NULL};
+    const char *env_empty[] = {NULL};
+
+    ExpectedCommand expected_cmds_tc1[] = {
+        { (char *[]){"echo", "hello", "world", NULL}, NULL, (t_token_type)0, false }
+    };
+    ExpectedCommand expected_cmds_tc2[] = {
+        { (char *[]){"echo", "testuser", "greeting", NULL}, NULL, (t_token_type)0, false }
+    };
+    ExpectedCommand expected_cmds_tc3[] = {
+        { (char *[]){"echo", "some value", "$VAR", NULL}, NULL, (t_token_type)0, false }
+    };
+    // Assuming tokenizer produces "some value" from "$VAR" (if VAR is "some value")
+    // and "$VAR" from \'$VAR\' (literal dollar var)
+    // and expander_loop expands the first, and remove_quotes cleans the second.
+    // This test case assumes that single quotes protect from expansion, and then quotes are removed.
+    // If `is_dollar` is naive, `'$VAR'` might be seen as a variable.
+    // If tokenizer gives `$VAR` for `'$VAR'`, then `expand` is called.
+    // If `expand` doesn't find `VAR` (because it's literally `$VAR`), it might return `$VAR`.
+    // Then `remove_quotes` on `$VAR` (if it had quotes) would yield `$VAR`.
+    // This behavior depends heavily on `is_dollar`, `expand`, and `remove_quotes` interaction with tokenizer output.
+    // For `'$USER'` where USER=testuser, if token is `$USER`, expand gives `testuser`.
+    // If token is `'$USER'`, and `is_dollar` is true, `expand` might fail or return `'$USER'`.
+    // Let's assume `remove_quotes` is robust.
+    // If input `echo '$VAR'`, token value is `$VAR`. `is_dollar` true. `expand` called on `$VAR`.
+    // If `expand` for `'$VAR'` (literal) returns `'$VAR'`, then `remove_quotes` makes it `$VAR`.
+    // This matches the behavior of `bash -c 'export VAR=content; echo "$VAR" \'$VAR\''` -> `content $VAR`
+
+    ExpectedCommand expected_cmds_tc5[] = {
+        { (char *[]){"cat", NULL}, "$DELIMITER", TOKEN_REDIR_HEREDOC, true }
+    };
+    
+    ExpectedCommand expected_cmds_tc6[] = {
+        { (char *[]){"cmd1", "testuser", NULL}, NULL, (t_token_type)0, false },
+        { (char *[]){"cmd2", "/home/testuser", NULL}, NULL, (t_token_type)0, false }
+    };
+
+
+    TestCase tests[] = {
+        { "TC1: Simple echo", "echo hello world", env_empty, expected_cmds_tc1, 1 },
+        { "TC2: Echo with var expansion", "echo $USER greeting", env1, expected_cmds_tc2, 1 },
+        { "TC3: Echo with expansion and literal var", "echo \"$VAR\" '$VAR'", env1, expected_cmds_tc3, 1 },
+        { "TC4: Cat with input redirection and expansion", "cat < $HOME/file.txt", env1, 
+          (ExpectedCommand[]){{ (char *[]){"cat", NULL}, "/home/testuser/file.txt", TOKEN_REDIR_IN, true }}, 1 },
+        { "TC5: Heredoc (no filename expansion)", "cat << $DELIMITER", env1, expected_cmds_tc5, 1 },
+        { "TC6: Piped commands with expansion", "cmd1 $USER | cmd2 $HOME", env1, expected_cmds_tc6, 2},
+        { "TC7: Empty input", "", env_empty, NULL, 0},
+        { "TC8: Only spaces", "   ", env_empty, NULL, 0},
+        { "TC9: Invalid syntax (pipe at start)", "| echo hi", env_empty, NULL, 0}, // Expect no commands
+        { "TC10: Invalid syntax (redir no file)", "echo >", env_empty, NULL, 0} // Expect no commands
+    };
+
+    int num_tests = sizeof(tests) / sizeof(TestCase);
+    int passed_count = 0;
+
+    for (int i = 0; i < num_tests; i++) {
+        printf("Running %s: Input=\"%s\"\n", tests[i].test_name, tests[i].input_str);
+
+        t_token *tokens = parse_input_to_tokens(tests[i].input_str);
+        t_token *original_tokens_for_freeing = tokens; // Keep original head for freeing
+
+        // Check for empty string or string with only three spaces
+        bool is_empty_or_three_spaces = (tests[i].input_str[0] == '\0') || 
+                                        (tests[i].input_str[0] == ' ' && 
+                                         tests[i].input_str[1] == ' ' && 
+                                         tests[i].input_str[2] == ' ' && 
+                                         tests[i].input_str[3] == '\0');
+
+        if (!tokens && !is_empty_or_three_spaces) { 
+            // For TC7 (empty) and TC8 (spaces), tokens might be NULL and that's okay.
+            if (tests[i].num_expected_cmds > 0) { // If we expected commands but got NULL tokens
+                printf("  PARSER: parse_input_to_tokens returned NULL unexpectedly.\n");
+            }
+        }
+        
+        // It's possible for valid empty input to result in NULL tokens.
+        // Only proceed if tokens exist or if we expect 0 commands anyway.
+        if (tokens && !validate_syntax(&tokens)) { // validate_syntax takes t_token**
+            printf("  SYNTAX: Invalid syntax detected.\\n");
+            if (tests[i].num_expected_cmds == 0) { // If we expected 0 commands due to syntax error
+                 printf("    PASS (Expected no commands due to syntax error)\n");
+                 passed_count++;
+            } else {
+                printf("    FAIL (Syntax error, but commands were expected or behavior undefined)\n");
+            }
+            if (original_tokens_for_freeing) free_token_list(&original_tokens_for_freeing);
+            // No commands to free as create_commandlst wouldn't be called or would fail.
+            printf("------------------------------------\n");
+            continue;
+        }
+        
+        // Note: validate_syntax might advance `tokens` if it were to correct/modify the list.
+        // The provided snippet doesn't show it modifying `*tokens`.
+        // `create_commandlst` definitely advances the `tokens` pointer it receives.
+        // So we pass the address of the current `tokens` pointer.
+        t_command *commands = NULL;
+        if (tokens || tests[i].num_expected_cmds == 0) { // Only try to create commands if tokens exist or if we expect 0 commands (e.g. empty input)
+             commands = create_commandlst(&tokens); // `tokens` pointer is advanced here
+        }
+
+
+        if (!commands && tests[i].num_expected_cmds > 0) {
+            printf("  PARSER: create_commandlst returned NULL unexpectedly.\n");
+            // This can happen for valid syntax but e.g. memory error, or if tokenizer returned NULL and it was passed.
+        }
+        
+        if (commands) { // Only expand if commands were successfully parsed
+            expander_loop(commands, tests[i].env);
+        }
+
+        printf("  Actual Output (after expansion):\n");
+        t_command *current_cmd_debug = commands;
+        int cmd_idx_debug = 0;
+        if (!current_cmd_debug && tests[i].num_expected_cmds == 0) {
+             printf("    (No commands - as expected for this test case)\n");
+        } else if (!current_cmd_debug) {
+             printf("    (No commands - unexpectedly)\n");
+        }
+        while(current_cmd_debug) {
+            print_command_details(current_cmd_debug, cmd_idx_debug++);
+            current_cmd_debug = current_cmd_debug->next;
+        }
+
+
+        if (compare_results(commands, &tests[i])) {
+            printf("    PASS\n");
+            passed_count++;
+        } else {
+            printf("    FAIL\n");
+        }
+
+        if (original_tokens_for_freeing) {
+            free_token_list(&original_tokens_for_freeing);
+        }
+        if (commands) {
+            free_command_list_test(commands);
+        }
+        printf("------------------------------------\n");
+    }
+
+    printf("\nTests Summary: %d / %d passed.\n", passed_count, num_tests);
+
+    return (passed_count == num_tests) ? 0 : 1;
+}
+
+// Make sure to link with:
+// - tokenizer.c, validate_syntax_token.c, command_parser.c, expansion.c
+// - All their dependencies (libft, other utils)
+// - Functions like free_token_list, is_dollar, remove_quotes etc.
+// - Actual definitions for t_command, t_redir, and t_token_type enum.

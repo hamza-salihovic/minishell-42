@@ -6,7 +6,7 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/05/23 09:50:21 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/05/23 11:35:42 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -67,6 +67,17 @@ test_expander_loop: $(TEST_EXPANDER_LOOP_SRC)
 	@echo "Building test_expander_loop..."
 	$(CC) $(CFLAGS) $(TEST_EXPANDER_LOOP_SRC) $(INCLUDES) $(LIBFT) -lreadline -o test_expander_loop
 	@./test_expander_loop
+
+# Test target for full pipeline
+TEST_FULL_PIPELINE_SRCS = tests/test_full_pipeline.c \
+	$(wildcard src/parsing/*.c) \
+	$(wildcard src/expansion/*.c) \
+	$(wildcard src/utils/*.c)
+
+test_full_pipeline: $(LIBFT) $(TEST_FULL_PIPELINE_SRCS)
+	@echo "Building test_full_pipeline..."
+	$(CC) $(CFLAGS) $(TEST_FULL_PIPELINE_SRCS) $(INCLUDES) $(LIBFT) -lreadline -o test_full_pipeline
+	@./test_full_pipeline
 
 # Create necessary directories
 $(OBJ_DIR):
