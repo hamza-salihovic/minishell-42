@@ -271,6 +271,15 @@ int main(void) {
         NULL
     };
 
+    const char *env_quotes[] = {
+        "USER=test",
+        "HOST=machine",
+        "FILE=data",
+        "EMPTY_VAR=",
+        "QUOTED_CONTENT=inner quotes",
+        NULL
+    };
+
     ExpectedCommand expected_cmds_tc1[] = {
         { (char *[]){"echo", "hello", "world", NULL}, NULL, 0 }
     };
@@ -382,6 +391,98 @@ int main(void) {
           }, 2 }
     };
 
+    // --- Quote Handling Test Cases (TC24-TC40) ---
+
+    // TC24: Simple Double Quoted Argument
+    ExpectedCommand expected_cmds_tc24[] = {
+        { (char *[]){"echo", "hello world", NULL}, NULL, 0 }
+    };
+
+    // TC25: Simple Single Quoted Argument
+    ExpectedCommand expected_cmds_tc25[] = {
+        { (char *[]){"echo", "hello world", NULL}, NULL, 0 }
+    };
+
+    // TC26: Double Quoted Argument with Variable
+    ExpectedCommand expected_cmds_tc26[] = {
+        { (char *[]){"echo", "user is test", NULL}, NULL, 0 }
+    };
+
+    // TC27: Single Quoted Argument with Variable (no expansion)
+    ExpectedCommand expected_cmds_tc27[] = {
+        { (char *[]){"echo", "user is $USER", NULL}, NULL, 0 }
+    };
+
+    // TC28: Mixed Quotes and Variable
+    ExpectedCommand expected_cmds_tc28[] = {
+        { (char *[]){"echo", "Hello 'test' from machine", NULL}, NULL, 0 }
+    };
+
+    // TC29: Quoted Redirect Filename (Double)
+    ExpectedCommand expected_cmds_tc29[] = {
+        { (char *[]){"ls", NULL}, (ExpectedRedir[]){{"output file.txt", TOKEN_REDIR_OUT}}, 1 }
+    };
+
+    // TC30: Quoted Redirect Filename (Single)
+    ExpectedCommand expected_cmds_tc30[] = {
+        { (char *[]){"cat", NULL}, (ExpectedRedir[]){{"input file.txt", TOKEN_REDIR_IN}}, 1 }
+    };
+
+    // TC31: Quoted Redirect Filename with Variable (Double)
+    ExpectedCommand expected_cmds_tc31[] = {
+        { (char *[]){"ls", NULL}, (ExpectedRedir[]){{"data.txt", TOKEN_REDIR_OUT}}, 1 }
+    };
+
+    // TC32: Quoted Redirect Filename with Variable (Single)
+    ExpectedCommand expected_cmds_tc32[] = {
+        { (char *[]){"ls", NULL}, (ExpectedRedir[]){{"$FILE.txt", TOKEN_REDIR_OUT}}, 1 }
+    };
+
+    // TC33: Heredoc with Double Quoted Delimiter (quotes retained in delimiter name)
+    ExpectedCommand expected_cmds_tc33[] = {
+        { (char *[]){"cat", NULL}, (ExpectedRedir[]){{"\"EOF\"", TOKEN_REDIR_HEREDOC}}, 1 }
+    };
+
+    // TC34: Heredoc with Single Quoted Delimiter (quotes retained in delimiter name)
+    ExpectedCommand expected_cmds_tc34[] = {
+        { (char *[]){"cat", NULL}, (ExpectedRedir[]){{"'EOF'", TOKEN_REDIR_HEREDOC}}, 1 }
+    };
+
+    // TC35: Heredoc with Unquoted Delimiter (like TC17, $HD_DELIM_VAR not expanded in delim itself)
+    // Re-using expected_cmds_tc17 for this logic if env_expansion_adv is used.
+    // If using a different env, a new one would be needed. For simplicity, let's assume
+    // the test input will be `cat << $HD_DELIM_VAR` with `env_expansion_adv`.
+    // Or, more directly for quote tests: `cat << EOF_NOEXPAND` with no such var in env.
+    ExpectedCommand expected_cmds_tc35[] = {
+        { (char *[]){"cat", NULL}, (ExpectedRedir[]){{"EOF_NOEXPAND", TOKEN_REDIR_HEREDOC}}, 1 }
+    };
+
+    // TC36: Empty string from double quotes
+    ExpectedCommand expected_cmds_tc36[] = {
+        { (char *[]){"echo", "", NULL}, NULL, 0 }
+    };
+
+    // TC37: Empty string from single quotes
+    ExpectedCommand expected_cmds_tc37[] = {
+        { (char *[]){"echo", "", NULL}, NULL, 0 }
+    };
+
+    // TC38: Command with empty string arg and other args
+    ExpectedCommand expected_cmds_tc38[] = {
+        { (char *[]){"ls", "", "-l", NULL}, NULL, 0 }
+    };
+
+    // TC39: Variable expanding to empty string inside quotes - REMOVED as per user request (unsupported ${} syntax)
+    /*
+    ExpectedCommand expected_cmds_tc39[] = {
+        { (char *[]){"echo", "prefixsuffix", NULL}, NULL, 0 }
+    };
+    */
+
+    // TC40: Unquoted heredoc delimiter that looks like a variable but shouldn't expand if the variable doesn't exist
+    ExpectedCommand expected_cmds_tc40[] = {
+        { (char *[]){"cat", NULL}, (ExpectedRedir[]){{"UNKNOWN_VAR", TOKEN_REDIR_HEREDOC}}, 1 }
+    };
 
     TestCase tests[] = {
         { "TC1: Simple echo", "echo hello world", env_empty, expected_cmds_tc1, 1 },
@@ -405,7 +506,25 @@ int main(void) {
         { "TC20: Variable as Argument after Pipe", "ls -la | grep $POSTPIPE_ARG", env_expansion_adv, expected_cmds_tc20, 2 },
         { "TC21: Multiple Redirections", "echo hello > out1 < in1 > out2 < in2", env_empty, expected_cmds_tc21, 1},
         { "TC22: Pipes with Multiple Redirections", "cmd1 < in_a > out_a arg1 | cmd2 arg2 < in_b >> out_b", env_empty, expected_cmds_tc22, 2},
-        { "TC23: Vars in Multiple Redirect Filenames", "echo test > $FILE1 < $FILE2", env_multi_redir_vars, expected_cmds_tc23, 1}
+        { "TC23: Vars in Multiple Redirect Filenames", "echo test > $FILE1 < $FILE2", env_multi_redir_vars, expected_cmds_tc23, 1},
+
+        // Quote handling tests
+        { "TC24: Simple Double Quoted Arg", "echo \"hello world\"", env_empty, expected_cmds_tc24, 1 },
+        { "TC25: Simple Single Quoted Arg", "echo 'hello world'", env_empty, expected_cmds_tc25, 1 },
+        { "TC26: Double Quoted Arg with Var", "echo \"user is $USER\"", env_quotes, expected_cmds_tc26, 1 },
+        { "TC27: Single Quoted Arg with Var", "echo 'user is $USER'", env_quotes, expected_cmds_tc27, 1 },
+        { "TC28: Mixed Quotes and Var", "echo \"Hello '$USER' from $HOST\"", env_quotes, expected_cmds_tc28, 1 },
+        { "TC29: Quoted Redirect Filename (Double)", "ls > \"output file.txt\"", env_empty, expected_cmds_tc29, 1 },
+        { "TC30: Quoted Redirect Filename (Single)", "cat < 'input file.txt'", env_empty, expected_cmds_tc30, 1 },
+        { "TC31: Quoted Redirect Filename with Var (Double)", "ls > \"$FILE.txt\"", env_quotes, expected_cmds_tc31, 1 },
+        { "TC32: Quoted Redirect Filename with Var (Single)", "ls > '$FILE.txt'", env_quotes, expected_cmds_tc32, 1 },
+        { "TC33: Heredoc with Double Quoted Delimiter", "cat << \"EOF\"", env_empty, expected_cmds_tc33, 1 },
+        { "TC34: Heredoc with Single Quoted Delimiter", "cat << 'EOF'", env_empty, expected_cmds_tc34, 1 },
+        { "TC35: Heredoc with Unquoted Delimiter (no expansion on delim)", "cat << EOF_NOEXPAND", env_empty, expected_cmds_tc35, 1 },
+        { "TC36: Empty string from double quotes", "echo \"\"", env_empty, expected_cmds_tc36, 1 },
+        { "TC37: Empty string from single quotes", "echo ''", env_empty, expected_cmds_tc37, 1 },
+        { "TC38: Command with empty string arg", "ls \"\" -l", env_empty, expected_cmds_tc38, 1 },
+        { "TC40: Heredoc with unquoted non-existent var as delim", "cat << UNKNOWN_VAR", env_quotes, expected_cmds_tc40, 1 }
     };
 
     int num_tests = sizeof(tests) / sizeof(TestCase);
