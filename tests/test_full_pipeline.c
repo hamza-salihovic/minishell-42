@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdbool.h>
 
+int g_exit_status = 0;
 // Assume t_token_type enum includes:
 // TOKEN_WORD, TOKEN_PIPE, TOKEN_REDIR_IN, TOKEN_REDIR_OUT, 
 // TOKEN_REDIR_APPEND, TOKEN_REDIR_HEREDOC, TOKEN_EOF
