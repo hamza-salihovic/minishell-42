@@ -6,28 +6,28 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/25 11:35:12 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/25 11:53:05 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
-/* int	expand(int newest_exit, t_command *commands)
-{
-	
-} */
-
 /**
- * @brief Skips over quoted sections in a string
- * 
- * This function processes single and double quotes in a string and keeps track
- * of the current quote state. It determines how many characters to skip when
- * processing quotes.
- * 
- * @param quote_type Pointer to a char that tracks the current quote state
- *                  ('\0' means not in quotes, '\'' or '\"' indicates quote type)
- * @param str The string to process, starting at the current position
- * @return int Number of characters to skip (length of the quoted section)
+ * @brief Advances string position past quote characters while tracking quote state
+ * @details Processes single and double quote transitions to maintain proper quote context.
+ *          Handles quote toggling logic where matching quotes close quote sections.
+ *
+ * @param quote_type Pointer to current quote state tracker ('\0' = no quotes, '\'' or '"' = active quote)
+ * @param str Input string starting at current processing position (must be null-terminated)
+ * @return Number of consecutive quote characters processed from current position
+ *
+ * @note Modifies quote_type state based on quote matching rules
+ * @see remove_quotes() for usage context
+ *
+ * @code
+ * char quote_state = '\0';
+ * int skipped = skip_quotes(&quote_state, "\"hello");  // Returns 1, quote_state = '"'
+ * @endcode
  */
 static int    skip_quotes(char *quote_type, char *str)
 {
@@ -48,18 +48,23 @@ static int    skip_quotes(char *quote_type, char *str)
 }
 
 /**
- * @brief Removes quotes from a string
- * 
- * This function processes a string and removes any single or double quotes
- * while preserving the content between them. It handles nested quotes and
- * maintains proper quoting context.
- * 
- * @param str_ptr Pointer to a string pointer that will be modified in-place
- *               (memory is freed and reallocated during the process)
+ * @brief Strips quote characters from string while preserving quoted content
+ * @details Performs in-place quote removal by shifting characters and reallocating memory.
+ *          Maintains quote context tracking to handle nested and mixed quote types correctly.
+ *
+ * @param str_ptr Double pointer to target string (must point to malloc'd memory or NULL)
  * @return void
- * 
- * @note The function will free the original string and allocate a new one
- *       using ft_strdup
+ *
+ * @note Original string memory is freed and replaced with new allocation
+ * @note Caller retains ownership of final string - must free when done
+ * @note Function is safe with NULL input (no-op)
+ * @see skip_quotes() for quote processing logic
+ *
+ * @code
+ * char *str = ft_strdup("'hello' \"world\"");
+ * remove_quotes(&str);  // str becomes "hello world"
+ * free(str);
+ * @endcode
  */
 void    remove_quotes(char **str_ptr)
 {
@@ -89,19 +94,22 @@ void    remove_quotes(char **str_ptr)
 }
 
 /**
- * @brief Finds the index of an environment variable in an environment array.
+ * @brief Locates environment variable position by name in environment array
+ * @details Performs linear search through NULL-terminated environment strings array.
+ *          Matches variable names using prefix comparison up to '=' delimiter.
  *
- * This function searches for an environment variable specified by `name` within
- * the `env` array. The `env` array is expected to be a NULL-terminated array
- * of strings, where each string is in the format "NAME=value".
- * The comparison is done by checking if the `name` matches the part of an
- * environment string before the '=' character.
+ * @param name Variable name to search for (must be null-terminated, no '=' suffix)
+ * @param env NULL-terminated array of "NAME=value" environment strings
+ * @return Array index of matching environment variable, or -1 if not found
  *
- * @param name The name of the environment variable to find.
- * @param env The NULL-terminated array of environment strings.
- * @return int Returns the index of the environment variable in the `env` array
- *             if found. Returns -1 if the variable is not found, or if `name`
- *             or `env` is NULL.
+ * @note Returns -1 for NULL inputs or variable not found
+ * @note Uses prefix matching - exact name length comparison prevents partial matches
+ * @see update_expanded_str() for usage context
+ *
+ * @code
+ * const char *env[] = {"HOME=/home/user", "PATH=/bin", NULL};
+ * int pos = tmp_env_var_pos("HOME", env);  // Returns 0
+ * @endcode
  */
 static int tmp_env_var_pos(const char *name, const char **env)
 {
@@ -113,7 +121,6 @@ static int tmp_env_var_pos(const char *name, const char **env)
     len = ft_strlen(name);
     while (env[i])
     {
-        // Compare up to '='
         if (ft_strncmp(env[i], name, len) == 0 && env[i][len] == '=')
             return i;
         i++;
@@ -122,16 +129,22 @@ static int tmp_env_var_pos(const char *name, const char **env)
 }
 
 /**
- * @brief Checks if a string contains a dollar sign '$' not enclosed in single quotes.
+ * @brief Detects expandable dollar signs in string based on quote context
+ * @details Scans string for '$' characters that are eligible for variable expansion.
+ *          Single quotes prevent expansion while double quotes allow it.
  *
- * This function iterates through the input string `str` to determine if there's a
- * dollar sign that should be considered for variable expansion. A dollar sign
- * is considered for expansion if it is not within a single-quoted section of
- * the string. Double quotes do not prevent expansion.
+ * @param str Input string to analyze (must be null-terminated)
+ * @return 1 if expandable '$' found, 0 if no expansion needed or NULL input
  *
- * @param str The string to check.
- * @return int Returns 1 if an unquoted dollar sign is found, 0 otherwise.
- *             Also returns 0 if the input string is NULL.
+ * @note Single-quoted sections disable expansion entirely
+ * @note Double-quoted sections preserve expansion capability
+ * @see expand() for expansion logic implementation
+ *
+ * @code
+ * is_dollar("$HOME");          // Returns 1
+ * is_dollar("'$HOME'");        // Returns 0 (single quoted)
+ * is_dollar("\"$HOME\"");      // Returns 1 (double quoted)
+ * @endcode
  */
 int is_dollar(char *str)
 {
@@ -155,6 +168,26 @@ int is_dollar(char *str)
     return (0);
 }
 
+/**
+ * @brief Extracts valid variable name from input string following shell naming rules
+ * @details Parses variable names according to POSIX shell conventions. Handles special
+ *          variables like '$?' and validates identifier character sets.
+ *
+ * @param input String starting at potential variable name (must be null-terminated)
+ * @return Newly allocated string containing variable name, or NULL if invalid
+ *
+ * @note Caller must free returned string
+ * @note Special variable '$?' returns "?" string
+ * @note Regular variables must start with letter or underscore
+ * @note Depends on is_valid_variable_char() for character validation
+ * @see expand() for variable name extraction context
+ *
+ * @code
+ * char *name = parse_var_name("HOME/path");  // Returns "HOME"
+ * char *special = parse_var_name("?");       // Returns "?"
+ * free(name); free(special);
+ * @endcode
+ */
 char    *parse_var_name(char *input)
 {
     int     length;
@@ -162,17 +195,14 @@ char    *parse_var_name(char *input)
 
     if (!input)
         return (NULL);
-    
-    // Handle special variable $?
+
     if (*input == '?')
         return (ft_strdup("?"));
-    
-    // Handle regular variables
+
     if (!ft_isalpha(*input) && *input != '_')
-        return (NULL); // Invalid start character
+        return (NULL);
 
     length = 1;
-    // Check remaining characters with your helper function
     while (is_valid_variable_char(input[length]))
         length++;
 
@@ -180,178 +210,268 @@ char    *parse_var_name(char *input)
     return (var_name);
 }
 
-char *trimm_expanded_str(const char *str) //good one
+/**
+ * @brief Extracts value portion from environment variable string
+ * @details Isolates variable value by locating '=' delimiter and returning substring.
+ *          Handles empty values and malformed environment entries gracefully.
+ *
+ * @param str Environment string in "NAME=value" format (must be null-terminated)
+ * @return Newly allocated string containing value portion, or empty string if no '='
+ *
+ * @note Caller must free returned string
+ * @note Returns empty string for variables without values (e.g., "VAR=")
+ * @note Returns NULL only on input NULL or malloc failure
+ * @see update_expanded_str() for usage in expansion pipeline
+ *
+ * @code
+ * char *value = trimm_expanded_str("HOME=/home/user");  // Returns "/home/user"
+ * char *empty = trimm_expanded_str("EMPTY=");           // Returns ""
+ * free(value); free(empty);
+ * @endcode
+ */
+char *trimm_expanded_str(const char *str)
 {
-	char *pos_of_equal;
+    char *pos_of_equal;
 
-	if (!str)  // Check if the input string is NULL
-		return (NULL);
-	pos_of_equal = ft_strchr(str, '=');
-	if(!pos_of_equal)
-	{
-		return (ft_strdup(""));
-	}
-	return (ft_strdup(pos_of_equal + 1));
+    if (!str)
+        return (NULL);
+    pos_of_equal = ft_strchr(str, '=');
+    if(!pos_of_equal)
+    {
+        return (ft_strdup(""));
+    }
+    return (ft_strdup(pos_of_equal + 1));
 }
 
+/**
+ * @brief Replaces variable placeholder with expanded value in source string
+ * @details Performs string substitution by locating placeholder and replacing with value.
+ *          Handles memory allocation and string reconstruction with proper size calculation.
+ *
+ * @param src Original string containing placeholder (must be null-terminated)
+ * @param placeholder Variable placeholder to replace (e.g., "$HOME")
+ * @param value Replacement value string (must be null-terminated)
+ * @return Newly allocated string with substitution performed
+ *
+ * @note Caller must free returned string
+ * @note Returns duplicated src if placeholder not found
+ * @note Returns empty string if value is NULL or src is empty
+ * @note Uses w_malloc() for memory allocation (wrapper function)
+ * @see update_expanded_str() for integration in expansion pipeline
+ *
+ * @code
+ * char *result = fusion_str("echo $HOME/file", "$HOME", "/home/user");
+ * // Returns "echo /home/user/file"
+ * free(result);
+ * @endcode
+ */
 char *fusion_str(char *src, char *placeholder, char *value)
 {
-	char	*begin;
-	char	*fusion;
-	char	*fusion_begin;
-	size_t	size_malloc;
+    char    *begin;
+    char    *fusion;
+    char    *fusion_begin;
+    size_t    size_malloc;
 
-	if (!src)
-		return (NULL);
+    if (!src)
+        return (NULL);
     if (!value || src[0] == '\0')
-		return (ft_strdup(""));
+        return (ft_strdup(""));
     if (!placeholder || placeholder[0] == '\0')
-		return (ft_strdup(src));
-	if (ft_strncmp(src, placeholder, ft_strlen(src)) == 0 && ft_strlen(placeholder) <= ft_strlen(src))
-		return (ft_strdup(value));
-	begin = ft_strnstr(src, placeholder, ft_strlen(src));
-	if (!begin)
-		return (ft_strdup(src));
-	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder)) + (ft_strlen(value)));
+        return (ft_strdup(src));
+    if (ft_strncmp(src, placeholder, ft_strlen(src)) == 0 && ft_strlen(placeholder) <= ft_strlen(src))
+        return (ft_strdup(value));
+    begin = ft_strnstr(src, placeholder, ft_strlen(src));
+    if (!begin)
+        return (ft_strdup(src));
+    size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder)) + (ft_strlen(value)));
     fusion = w_malloc(size_malloc + 1);
-	fusion_begin = fusion;
-	while(src && *src)
-	{
-		if(src < begin && *src == '$')
-			src++;
-		if(src == begin)
-		{
-			src += ft_strlen(placeholder);
-			if(*value)
-				ft_memcpy(fusion, value, ft_strlen(value));
-			fusion += ft_strlen(value);
-		}
-		if(!*src)
-			break;
-		*fusion++ = *src++;
-	}
-	*fusion = '\0';
-	return (fusion_begin);
+    fusion_begin = fusion;
+    while(src && *src)
+    {
+        if(src < begin && *src == '$')
+            src++;
+        if(src == begin)
+        {
+            src += ft_strlen(placeholder);
+            if(*value)
+                ft_memcpy(fusion, value, ft_strlen(value));
+            fusion += ft_strlen(value);
+        }
+        if(!*src)
+            break;
+        *fusion++ = *src++;
+    }
+    *fusion = '\0';
+    return (fusion_begin);
 }
 
+/**
+ * @brief Resolves variable placeholder to expanded value using environment lookup
+ * @details Orchestrates variable expansion by handling special variables and environment
+ *          lookups. Manages memory allocation and cleanup for expansion pipeline.
+ *
+ * @param str Original string segment containing variable (will be freed)
+ * @param placeholder Variable name to expand (will be freed)
+ * @param env NULL-terminated environment strings array
+ * @return Newly allocated string with variable expanded, or original on failure
+ *
+ * @note Frees input str and placeholder parameters automatically
+ * @note Special variable "?" expands to global exit status (g_exit_status)
+ * @note Missing variables expand to empty string (POSIX behavior)
+ * @note Returns original str on malloc failures (graceful degradation)
+ * @see expand() for recursive expansion context
+ *
+ * @code
+ * char *result = update_expanded_str(ft_strdup("$HOME"), ft_strdup("HOME"), env);
+ * // Returns expanded path, original strings freed automatically
+ * @endcode
+ */
 char *update_expanded_str(char *str, char *placeholder, const char **env)
 {
-int index_env;
-char *expanded_str;
-char *fusion;
+    int index_env;
+    char *expanded_str;
+    char *fusion;
 
-// Handle special variable $?
-if (ft_strncmp(placeholder, "?", 1) == 0)
-{
-    expanded_str = ft_itoa(g_exit_status);
-    if (!expanded_str)
+    if (ft_strncmp(placeholder, "?", 1) == 0)
     {
-        if(placeholder) 
-            free(placeholder);
-        return str; // Malloc failure
-    }
-}
-else
-{
-    index_env = tmp_env_var_pos(placeholder, env);
-
-    if (index_env == -1) { // Variable not found in env
-        expanded_str = ft_strdup(""); // Expand to empty string
-        if (!expanded_str) {
-            // Malloc failure, critical. For now, returning original 'str' might be safest
-            // though it means expansion didn't fully happen.
-            // Consider proper error handling for your shell.
-            if(placeholder) free(placeholder); // Free placeholder as it's not used
-            return str; 
+        expanded_str = ft_itoa(g_exit_status);
+        if (!expanded_str)
+        {
+            if(placeholder) 
+                free(placeholder);
+            return str;
         }
-    } else {
-        expanded_str = trimm_expanded_str(env[index_env]);
-        if (!expanded_str) { // trimm_expanded_str could return NULL (e.g. malloc fail, or var like "EMPTY_VAR=")
-            expanded_str = ft_strdup(""); // Default to empty string
+    }
+    else
+    {
+        index_env = tmp_env_var_pos(placeholder, env);
+
+        if (index_env == -1) {
+            expanded_str = ft_strdup("");
             if (!expanded_str) {
                 if(placeholder) free(placeholder);
-                return str; // Malloc failure
+                return str; 
+            }
+        } else {
+            expanded_str = trimm_expanded_str(env[index_env]);
+            if (!expanded_str) {
+                expanded_str = ft_strdup("");
+                if (!expanded_str) {
+                    if(placeholder) free(placeholder);
+                    return str;
+                }
             }
         }
     }
+
+    fusion = fusion_str(str, placeholder, expanded_str);
+
+    if(str)
+        free(str);
+    if(placeholder)
+        free(placeholder);
+    if(expanded_str)
+        free(expanded_str);
+
+    return (fusion);
 }
 
-// fusion_str does not free its inputs src, placeholder, or value.
-// It returns a new string, or a strdup of src, or "".
-fusion = fusion_str(str, placeholder, expanded_str);
-
-if(str) // Free the original string segment that is being replaced.
-free(str);
-if(placeholder) // Free the parsed variable name.
-free(placeholder);
-if(expanded_str) // Free the fetched and trimmed variable value.
-free(expanded_str);
-
-return (fusion);
-}
-
-char *expand(char *current_str, const char **env) // Renamed for clarity
+/**
+ * @brief Recursively expands environment variables in string
+ * @details Implements complete variable expansion by locating '$' tokens and resolving
+ *          them through environment lookups. Uses recursive processing for nested expansions.
+ *
+ * @param current_str String to process for variable expansion (ownership transferred)
+ * @param env NULL-terminated environment strings array
+ * @return Newly allocated string with all variables expanded
+ *
+ * @note Input string ownership transfers to function (may be freed internally)
+ * @note Recursive design handles nested variable references
+ * @note Returns original string if no expansion needed or on parse errors
+ * @note Depends on parse_var_name() and update_expanded_str() for processing
+ * @see expander_loop() for command-level expansion coordination
+ *
+ * @code
+ * char *result = expand(ft_strdup("$HOME/$USER"), env);
+ * // Returns "/home/john/john" (assuming appropriate env values)
+ * free(result);
+ * @endcode
+ */
+char *expand(char *current_str, const char **env)
 {
-	char *var_name; // Changed from new_value for clarity
-	int i = 0;
+    char *var_name;
+    int i = 0;
 
-	if(!current_str || !is_dollar(current_str)) // Added NULL check for current_str
-		return current_str; 
-	
-	while(current_str[i] && current_str[i] != '$')
-	{
-		i++;
-	}
+    if(!current_str || !is_dollar(current_str))
+        return current_str; 
 
-	// No $ found or $ is at the end of the string with nothing after it.
-	if(current_str[i] == '\0' || current_str[i+1] == '\0') 
-		return current_str; 
-	
-	i++; // Move past '$' to the start of the potential variable name
-	var_name = parse_var_name(current_str + i); 
-	
-	if(!var_name) // No valid variable name found after $ (e.g., "$$"", "$=", "$ followed by space")
-	{
-		// In this case, bash often treats $ as a literal if not followed by a valid var name start.
-		// Your current parse_var_name returns NULL.
-		// Depending on desired shell behavior, you might want to just return current_str.
-		return current_str; 
-	}
+    while(current_str[i] && current_str[i] != '$')
+    {
+        i++;
+    }
 
-	// update_expanded_str frees the 'current_str' it receives and 'var_name'.
-	// It returns a newly allocated string.
-	current_str = update_expanded_str(current_str, var_name, env);
-	
-	// Recursively expand the new string, as it might contain more variables (e.g., VAR="val$OTHER_VAR")
-	return expand(current_str, env); 
+    if(current_str[i] == '\0' || current_str[i+1] == '\0') 
+        return current_str; 
+
+    i++;
+    var_name = parse_var_name(current_str + i); 
+
+    if(!var_name)
+    {
+        return current_str; 
+    }
+
+    current_str = update_expanded_str(current_str, var_name, env);
+
+    return expand(current_str, env); 
 }
 
+/**
+ * @brief Applies variable expansion and quote removal to command pipeline
+ * @details Traverses command list and processes all arguments and redirections for
+ *          variable expansion. Handles heredoc exclusions and maintains command structure.
+ *
+ * @param commands Linked list of parsed commands (modified in-place)
+ * @param env NULL-terminated environment strings array
+ * @return void
+ *
+ * @note Modifies command arguments and redirection filenames in-place
+ * @note Skips expansion in heredoc contexts (TOKEN_REDIR_HEREDOC)
+ * @note Applies both expansion and quote removal sequentially
+ * @note Handles NULL argument arrays safely
+ * @see expand() and remove_quotes() for individual string processing
+ *
+ * @code
+ * expander_loop(parsed_commands, environ);
+ * // All $VAR references expanded, quotes removed from arguments
+ * @endcode
+ */
 void expander_loop(t_command *commands, const char **env)
 {
-	t_redir *curr_re;
-	t_command *curr;
-	int i;
+    t_redir *curr_re;
+    t_command *curr;
+    int i;
 
-	curr = commands;
-	while(curr)
-	{
-		i = 0; // Reset i for each command
-		curr_re = curr->redirects;
-		while (curr->args && curr->args[i]) // Check curr->args is not NULL
-		{
-			if(is_dollar(curr->args[i]))
-				curr->args[i] = expand(curr->args[i], env); // Update pointer
-			remove_quotes(&curr->args[i]);
-			i++;
-		}
-		while (curr_re)
-		{
-			if(curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename && is_dollar(curr_re->filename)) // Use curr_re->filename
-				curr_re->filename = expand(curr_re->filename, env); // Update pointer & use curr_re->filename
-			if(curr_re->type != TOKEN_REDIR_HEREDOC)
-				remove_quotes(&curr_re->filename);
-			curr_re = curr_re->next;
-		}
-		curr = curr->next;
-	}
+    curr = commands;
+    while(curr)
+    {
+        i = 0;
+        curr_re = curr->redirects;
+        while (curr->args && curr->args[i])
+        {
+            if(is_dollar(curr->args[i]))
+                curr->args[i] = expand(curr->args[i], env);
+            remove_quotes(&curr->args[i]);
+            i++;
+        }
+        while (curr_re)
+        {
+            if(curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename && is_dollar(curr_re->filename))
+                curr_re->filename = expand(curr_re->filename, env);
+            if(curr_re->type != TOKEN_REDIR_HEREDOC)
+                remove_quotes(&curr_re->filename);
+            curr_re = curr_re->next;
+        }
+        curr = curr->next;
+    }
 }
