@@ -6,7 +6,7 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/05/23 11:35:42 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/05/28 14:42:49 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -40,7 +40,9 @@ INCLUDES = -I$(INC_DIR) -I$(LIBFT_DIR)
 all: $(LIBFT) $(NAME)
 
 # Test target for token parser
-test_token_parser: $(LIBFT) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c)
+test_token_parser: $(LIBFT) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) \
+$(wildcard src/built-ins/utils/*.c) \
+$(wildcard src/built-ins/export/*.c)
 	@echo "Building test_token_parser..."
 	$(CC) $(CFLAGS) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_token_parser
 	@./test_token_parser
@@ -72,7 +74,9 @@ test_expander_loop: $(TEST_EXPANDER_LOOP_SRC)
 TEST_FULL_PIPELINE_SRCS = tests/test_full_pipeline.c \
 	$(wildcard src/parsing/*.c) \
 	$(wildcard src/expansion/*.c) \
-	$(wildcard src/utils/*.c)
+	$(wildcard src/utils/*.c) \
+	$(wildcard src/built-ins/utils/*.c) \
+	$(wildcard src/built-ins/export/*.c)
 
 test_full_pipeline: $(LIBFT) $(TEST_FULL_PIPELINE_SRCS)
 	@echo "Building test_full_pipeline..."

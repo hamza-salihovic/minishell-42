@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 14:20:16 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 14:38:30 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,45 +99,6 @@ void	remove_quotes(char **str_ptr)
 	new_delimiter = ft_strdup(*str_ptr);
 	free(*str_ptr);
 	*str_ptr = new_delimiter;
-}
-
-/**
- * @brief Locates environment variable position by name in environment array
- * @details Performs linear search through NULL-terminated environment strings
- *          array. Matches variable names using prefix comparison up to '='
- *          delimiter.
- *
- * @param name Variable name to search for (must be null-terminated, no '='
- *             suffix)
- * @param env NULL-terminated array of "NAME=value" environment strings
- * @return Array index of matching environment variable, or -1 if not found
- *
- * @note Returns -1 for NULL inputs or variable not found
- * @note Uses prefix matching - exact name length comparison prevents partial
- *       matches
- * @see update_expanded_str() for usage context
- *
- * @code
- * const char *env[] = {"HOME=/home/user", "PATH=/bin", NULL};
- * int pos = tmp_env_var_pos("HOME", env);  // Returns 0
- * @endcode
- */
-static int	tmp_env_var_pos(const char *name, const char **env)
-{
-	int		i;
-	size_t	len;
-
-	i = 0;
-	if (!name || !env)
-		return (-1);
-	len = ft_strlen(name);
-	while (env[i])
-	{
-		if (ft_strncmp(env[i], name, len) == 0 && env[i][len] == '=')
-			return (i);
-		i++;
-	}
-	return (-1);
 }
 
 /**
@@ -326,7 +287,7 @@ char	*update_expanded_str(char *str, char *placeholder, const char **env)
 	}
 	else
 	{
-		index_env = tmp_env_var_pos(placeholder, env);
+		index_env = env_var_pos(placeholder, env);
 		if (index_env == -1)
 		{
 			expanded_str = ft_strdup("");
