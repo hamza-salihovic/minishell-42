@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/28 14:24:15 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 14:48:57 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,47 @@ int	is_dollar(char *str)
 		str++;
 	}
 	return (0);
+}
+
+/**
+ * @brief Extracts valid variable name from input string following shell
+ *        naming rules
+ * @details Parses variable names according to POSIX shell conventions.
+ *          Handles special variables like '$?' and validates identifier
+ *          character sets.
+ *
+ * @param input String starting at potential variable name (must be
+ *              null-terminated)
+ * @return Newly allocated string containing variable name, or NULL if invalid
+ *
+ * @note Caller must free returned string
+ * @note Special variable '$?' returns "?" string
+ * @note Regular variables must start with letter or underscore
+ * @note Depends on is_valid_variable_char() for character validation
+ * @see expand() for variable name extraction context
+ *
+ * @code
+ * char *name = parse_var_name("HOME/path");  // Returns "HOME"
+ * char *special = parse_var_name("?");       // Returns "?"
+ * free(name); free(special);
+ * @endcode
+ */
+char	*parse_var_name(char *input)
+{
+	int		length;
+	char	*var_name;
+
+	if (!input)
+		return (NULL);
+	if (*input == '?')
+		return (ft_strdup("?"));
+	if (!ft_isalpha(*input) && *input != '_')
+		return (NULL);
+	length = 1;
+	while (is_valid_variable_char(input[length]))
+		length++;
+	var_name = ft_substr(input, 0, length);
+	return (var_name);
 }
 
 int	is_re_valid_for_expansion(t_redir *curr_re)
