@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/28 14:29:18 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 14:35:26 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,9 +45,6 @@
 # include <fcntl.h>
 
 # include "../libft/libft.h"
-# include "builtins.h"
-# include "expansion.h"
-# include "utils.h"
 
 # define SUCCESS 0
 # define ERROR 1
@@ -145,7 +142,8 @@ bool				is_space_quote_operator(char c);
 // Global variable for exit status
 extern int			g_exit_status;
 
-// Function prototypes
-/* void	setup_signal_handlers(void);
-void	cleanup_shell(void); */
+# include "builtins.h"
+# include "expansion.h"
+# include "utils.h"
+
 #endif
