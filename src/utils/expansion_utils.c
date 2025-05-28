@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/28 14:48:57 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 14:58:12 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,4 +98,41 @@ int	is_re_valid_for_expansion(t_redir *curr_re)
 {
 	return ((curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename
 			&& is_dollar(curr_re->filename)));
+}
+
+/**
+ * @brief Extracts value portion from environment variable string
+ * @details Isolates variable value by locating '=' delimiter and returning
+ *          substring. Handles empty values and malformed environment entries
+ *          gracefully.
+ *
+ * @param str Environment string in "NAME=value" format (must be
+ *            null-terminated)
+ * @return Newly allocated string containing value portion, or empty string
+ *         if no '='
+ *
+ * @note Caller must free returned string
+ * @note Returns empty string for variables without values (e.g., "VAR=")
+ * @note Returns NULL only on input NULL or malloc failure
+ * @see update_expanded_str() for usage in expansion pipeline
+ *
+ * @code
+ * char *value = trimm_expanded_str("HOME=/home/user");
+ * // Returns "/home/user"
+ * char *empty = trimm_expanded_str("EMPTY=");  // Returns ""
+ * free(value); free(empty);
+ * @endcode
+ */
+char	*trimm_expanded_str(const char *str)
+{
+	char	*pos_of_equal;
+
+	if (!str)
+		return (NULL);
+	pos_of_equal = ft_strchr(str, '=');
+	if (!pos_of_equal)
+	{
+		return (ft_strdup(""));
+	}
+	return (ft_strdup(pos_of_equal + 1));
 }

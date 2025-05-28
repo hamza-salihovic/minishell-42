@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 13:27:40 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/28 14:55:22 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 14:59:19 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@ void	remove_quotes(char **str_ptr);
 
 //expansion utils
 int		is_dollar(char *str);
+char	*trimm_expanded_str(const char *str);
 bool	is_valid_variable_char(char c);
 int		is_re_valid_for_expansion(t_redir *curr_re);
 char	*parse_var_name(char *input);
