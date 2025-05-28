@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 14:57:48 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 17:05:38 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -112,11 +112,8 @@ char	*update_expanded_str(char *str, char *placeholder, const char **env)
 	{
 		expanded_str = ft_itoa(g_exit_status);
 		if (!expanded_str)
-		{
-			if (placeholder)
-				free(placeholder);
-			return (str);
-		}
+			return (cleanup_expansion_and_str_return(str, placeholder, NULL));
+
 	}
 	else
 	{
@@ -125,11 +122,7 @@ char	*update_expanded_str(char *str, char *placeholder, const char **env)
 		{
 			expanded_str = ft_strdup("");
 			if (!expanded_str)
-			{
-				if (placeholder)
-					free(placeholder);
-				return (str);
-			}
+				return (cleanup_expansion_and_str_return(str, placeholder, NULL));
 		}
 		else
 		{
@@ -138,21 +131,12 @@ char	*update_expanded_str(char *str, char *placeholder, const char **env)
 			{
 				expanded_str = ft_strdup("");
 				if (!expanded_str)
-				{
-					if (placeholder)
-						free(placeholder);
-					return (str);
-				}
+					return (cleanup_expansion_and_str_return(str, placeholder, NULL));
 			}
 		}
 	}
 	fusion = fusion_str(str, placeholder, expanded_str);
-	if (str)
-		free(str);
-	if (placeholder)
-		free(placeholder);
-	if (expanded_str)
-		free(expanded_str);
+	cleanup_string_expansion(str, placeholder, expanded_str);
 	return (fusion);
 }
 
