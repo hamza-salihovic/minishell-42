@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/25 14:58:31 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/25 11:53:05 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -236,7 +236,7 @@ char *trimm_expanded_str(const char *str)
     if (!str)
         return (NULL);
     pos_of_equal = ft_strchr(str, '=');
-    if (!pos_of_equal)
+    if(!pos_of_equal)
     {
         return (ft_strdup(""));
     }
