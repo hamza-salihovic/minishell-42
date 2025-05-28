@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 13:56:33 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 14:20:16 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -141,47 +141,6 @@ static int	tmp_env_var_pos(const char *name, const char **env)
 }
 
 /**
- * @brief Detects expandable dollar signs in string based on quote context
- * @details Scans string for '$' characters that are eligible for variable
- *          expansion. Single quotes prevent expansion while double quotes
- *          allow it.
- *
- * @param str Input string to analyze (must be null-terminated)
- * @return 1 if expandable '$' found, 0 if no expansion needed or NULL input
- *
- * @note Single-quoted sections disable expansion entirely
- * @note Double-quoted sections preserve expansion capability
- * @see expand() for expansion logic implementation
- *
- * @code
- * is_dollar("$HOME");          // Returns 1
- * is_dollar("'$HOME'");        // Returns 0 (single quoted)
- * is_dollar("\"$HOME\"");      // Returns 1 (double quoted)
- * @endcode
- */
-int	is_dollar(char *str)
-{
-	bool	is_single_quoted;
-
-	if (!str)
-		return (0);
-	is_single_quoted = false;
-	while (*str)
-	{
-		if (*str == '\'')
-		{
-			is_single_quoted = !is_single_quoted;
-		}
-		else if (*str == '$' && !is_single_quoted)
-		{
-			return (1);
-		}
-		str++;
-	}
-	return (0);
-}
-
-/**
  * @brief Extracts valid variable name from input string following shell
  *        naming rules
  * @details Parses variable names according to POSIX shell conventions.
@@ -295,14 +254,14 @@ char	*fusion_str(char *src, char *placeholder, char *value)
 		return (ft_strdup(""));
 	if (!placeholder || placeholder[0] == '\0')
 		return (ft_strdup(src));
-	if (ft_strncmp(src, placeholder, ft_strlen(src)) == 0 &&
-		ft_strlen(placeholder) <= ft_strlen(src))
+	if (ft_strncmp(src, placeholder, ft_strlen(src)) == 0
+		&& ft_strlen(placeholder) <= ft_strlen(src))
 		return (ft_strdup(value));
 	begin = ft_strnstr(src, placeholder, ft_strlen(src));
 	if (!begin)
 		return (ft_strdup(src));
-	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder)) +
-		(ft_strlen(value)));
+	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder))
+			+ (ft_strlen(value)));
 	fusion = w_malloc(size_malloc + 1);
 	fusion_begin = fusion;
 	while (src && *src)
@@ -486,13 +445,11 @@ void	expander_loop(t_command *commands, const char **env)
 		{
 			if (is_dollar(curr->args[i]))
 				curr->args[i] = expand(curr->args[i], env);
-			remove_quotes(&curr->args[i]);
-			i++;
+			remove_quotes(&curr->args[i++]);
 		}
 		while (curr_re)
 		{
-			if (curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename &&
-				is_dollar(curr_re->filename))
+			if (is_re_valid_for_expansion(curr_re))
 				curr_re->filename = expand(curr_re->filename, env);
 			if (curr_re->type != TOKEN_REDIR_HEREDOC)
 				remove_quotes(&curr_re->filename);
