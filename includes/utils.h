@@ -6,9 +6,12 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 13:27:40 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 09:11:11 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 10:37:21 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+#ifndef UTILS_H
+# define UTILS_H
 
 # include "minishell.h"
 
@@ -16,7 +19,7 @@
 void	*w_malloc(size_t size);
 void	*w_calloc(size_t count, size_t size);
 
-//remove quotes
+//remove quotesˇ
 void	remove_quotes(char **str_ptr);
 
 //expansion utils
@@ -26,3 +29,5 @@ bool	is_valid_variable_char(char c);
 char	*parse_var_name(char *input);
 char	*resolve_special_variable(char *placeholder);
 char	*resolve_env_variable(char *placeholder, const char **env);
+
+#endif
