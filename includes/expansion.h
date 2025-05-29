@@ -6,14 +6,16 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:58:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 10:42:27 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:33:49 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef EXPANSION_H
 # define EXPANSION_H
 
-# include "minishell.h"
+# include "../libft/libft.h"
+
+struct	s_command;
 
 typedef struct s_fusion_data
 {
@@ -29,7 +31,7 @@ typedef struct s_fusion_data
 char	*perform_fusion(char *str, char *placeholder,
 			char *expanded_value);
 char	*parse_var_name(char *input);
-void	expander_loop(t_command *commands, const char **env);
+void	expander_loop(struct s_command *commands, const char **env);
 
 //expansion_cleanup
 void	cleanup_string_expansion(char *str, char *placeholder,

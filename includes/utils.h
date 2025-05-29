@@ -6,14 +6,14 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 13:27:40 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 10:37:21 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:25:58 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef UTILS_H
 # define UTILS_H
 
-# include "minishell.h"
+# include "../libft/libft.h"
 
 //wrapper
 void	*w_malloc(size_t size);
