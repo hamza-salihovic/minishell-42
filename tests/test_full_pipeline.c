@@ -156,7 +156,7 @@ static bool compare_results(t_command *cmd_list, const TestCase *tc) {
 
     for (int i = 0; i < tc->num_expected_cmds; i++) {
         if (!current_cmd) {
-            printf("      FAIL: Expected command %d, but found no more commands.\\n", i);
+            printf("      FAIL: Expected command %d, but found no more commands.\n", i);
             all_match = false;
             break;
         }
@@ -169,21 +169,21 @@ static bool compare_results(t_command *cmd_list, const TestCase *tc) {
                     break; // Both ended, args match so far for this command
                 }
                 if (expected.args[j] == NULL || current_cmd->args == NULL || current_cmd->args[j] == NULL) {
-                    printf("      FAIL (Cmd %d Arg %d): Arg list length mismatch. Expected %s, Got %s\\n",
+                    printf("      FAIL (Cmd %d Arg %d): Arg list length mismatch. Expected %s, Got %s\n",
                            i, j, expected.args[j] ? expected.args[j] : "NULL", 
                            (current_cmd->args && current_cmd->args[j]) ? current_cmd->args[j] : "NULL");
                     all_match = false;
                     break;
                 }
                 if (strcmp(expected.args[j], current_cmd->args[j]) != 0) {
-                    printf("      FAIL (Cmd %d Arg %d): Expected [%s], Got [%s]\\n",
+                    printf("      FAIL (Cmd %d Arg %d): Expected [%s], Got [%s]\n",
                            i, j, expected.args[j], current_cmd->args[j]);
                     all_match = false;
                     break;
                 }
             }
         } else if (current_cmd->args && current_cmd->args[0] != NULL) {
-             printf("      FAIL (Cmd %d Args): Expected NULL args, Got non-empty args list.\\n", i);
+             printf("      FAIL (Cmd %d Args): Expected NULL args, Got non-empty args list.\n", i);
              all_match = false;
         }
         if (!all_match) break;
@@ -194,7 +194,7 @@ static bool compare_results(t_command *cmd_list, const TestCase *tc) {
             for (int k = 0; k < expected.num_expected_redirs; k++) {
                 ExpectedRedir expected_r = expected.expected_redirs[k];
                 if (!current_redir_node) {
-                    printf("      FAIL (Cmd %d Redir %d): Expected redirect (Filename: %s, Type: %s), but found no more actual redirects.\\n",
+                    printf("      FAIL (Cmd %d Redir %d): Expected redirect (Filename: %s, Type: %s), but found no more actual redirects.\n",
                            i, k, expected_r.filename, get_redir_type_string(expected_r.type));
                     all_match = false;
                     break;
@@ -202,18 +202,18 @@ static bool compare_results(t_command *cmd_list, const TestCase *tc) {
 
                 if (expected_r.filename) {
                     if (!current_redir_node->filename || strcmp(expected_r.filename, current_redir_node->filename) != 0) {
-                        printf("      FAIL (Cmd %d Redir %d Filename): Expected [%s], Got [%s]\\n",
+                        printf("      FAIL (Cmd %d Redir %d Filename): Expected [%s], Got [%s]\n",
                                i, k, expected_r.filename, current_redir_node->filename ? current_redir_node->filename : "NULL");
                         all_match = false;
                     }
                 } else if (current_redir_node->filename != NULL) {
-                     printf("      FAIL (Cmd %d Redir %d Filename): Expected NULL filename, Got [%s]\\n",
+                     printf("      FAIL (Cmd %d Redir %d Filename): Expected NULL filename, Got [%s]\n",
                                i, k, current_redir_node->filename);
                     all_match = false;
                 }
 
                 if (current_redir_node->type != expected_r.type) {
-                    printf("      FAIL (Cmd %d Redir %d Type): Expected type %s, Got type %s\\n",
+                    printf("      FAIL (Cmd %d Redir %d Type): Expected type %s, Got type %s\n",
                            i, k, get_redir_type_string(expected_r.type), get_redir_type_string(current_redir_node->type));
                     all_match = false;
                 }
@@ -221,12 +221,12 @@ static bool compare_results(t_command *cmd_list, const TestCase *tc) {
                 current_redir_node = current_redir_node->next;
             }
             if (all_match && current_redir_node != NULL) { // Still actual redirects left
-                printf("      FAIL (Cmd %d Redirs): Expected %d redirects, but found more.\\n", i, expected.num_expected_redirs);
+                printf("      FAIL (Cmd %d Redirs): Expected %d redirects, but found more.\n", i, expected.num_expected_redirs);
                 all_match = false;
             }
         } else { // Not expecting any redirects for this command
             if (current_cmd->redirects) { // but found some
-                printf("      FAIL (Cmd %d Redirs): Expected no redirects, but found at least one (Filename: %s, Type: %s)\\n",
+                printf("      FAIL (Cmd %d Redirs): Expected no redirects, but found at least one (Filename: %s, Type: %s)\n",
                        i, current_cmd->redirects->filename ? current_cmd->redirects->filename : "NULL", get_redir_type_string(current_cmd->redirects->type));
                 all_match = false;
             }
@@ -505,6 +505,31 @@ int main(void) {
         { (char *[]){"echo", "$? ", NULL}, NULL, 0 } // Added trailing space
     };
 
+    // TC45: Variable expansion concatenated with text (no space)
+    ExpectedCommand expected_cmds_tc45[] = {
+        { (char *[]){"echo", "/home/testuserhey", NULL}, NULL, 0 }
+    };
+
+    // TC46: Variable expansion with space after
+    ExpectedCommand expected_cmds_tc46[] = {
+        { (char *[]){"echo", "/home/testuser", "hey", NULL}, NULL, 0 }
+    };
+
+    // TC47: Variable expansion concatenated with same variable
+    ExpectedCommand expected_cmds_tc47[] = {
+        { (char *[]){"echo", "/home/testuser/home/testuser", NULL}, NULL, 0 }
+    };
+
+    // TC48: Mixed variable expansion with space
+    ExpectedCommand expected_cmds_tc48[] = {
+        { (char *[]){"echo", "testuser", "/home/testuser", NULL}, NULL, 0 }
+    };
+
+    // TC49: Variable expansion with single quoted variable
+    ExpectedCommand expected_cmds_tc49[] = {
+        { (char *[]){"echo", "/home/testuser$HOME", NULL}, NULL, 0 }
+    };
+
     TestCase tests[] = {
         { "TC1: Simple echo", "echo hello world", env_empty, expected_cmds_tc1, 1 },
         { "TC2: Echo with var expansion", "echo $USER greeting", env1, expected_cmds_tc2, 1 },
@@ -550,7 +575,13 @@ int main(void) {
         { "TC41: Expand $?", "echo $?", env_empty, expected_cmds_tc41, 1 },
         { "TC42: Expand $? with other var", "echo $? $USER", env_quotes, expected_cmds_tc42, 1 },
         { "TC43: Expand $? in double quotes", "echo \"$? \"", env_empty, expected_cmds_tc43, 1 },
-        { "TC44: Expand $? in single quotes", "echo \'$? \'", env_empty, expected_cmds_tc44, 1 }
+        { "TC44: Expand $? in single quotes", "echo \'$? \'", env_empty, expected_cmds_tc44, 1 },
+        // Additional variable expansion tests
+        { "TC45: $HOME concatenated with text", "echo \"$HOME\"hey", env1, expected_cmds_tc45, 1 },
+        { "TC46: $HOME with space after", "echo \"$HOME\" hey", env1, expected_cmds_tc46, 1 },
+        { "TC47: $HOME concatenated with $HOME", "echo \"$HOME\"$HOME", env1, expected_cmds_tc47, 1 },
+        { "TC48: $USER with space before $HOME", "echo \"$USER\" $HOME", env1, expected_cmds_tc48, 1 },
+        { "TC49: $HOME with single quoted $HOME", "echo \"$HOME\"'$HOME'", env1, expected_cmds_tc49, 1 }
     };
 
     int num_tests = sizeof(tests) / sizeof(TestCase);
