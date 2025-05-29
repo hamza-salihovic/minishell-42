@@ -6,7 +6,7 @@
 #    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/05/28 14:42:49 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/05/29 08:52:36 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -54,10 +54,10 @@ test_command_parser: $(LIBFT) tests/test_command_parser.c $(wildcard src/parsing
 	@./test_command_parser
 
 # Test target for fusion_str
-# Only include expansion and utils (not all built-ins or export)
-test_fusion_str: $(LIBFT) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c)
+# Include expansion, utils, and required built-ins components
+test_fusion_str: $(LIBFT) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c)
 	@echo "Building test_fusion_str..."
-	$(CC) $(CFLAGS) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_fusion_str
+	$(CC) $(CFLAGS) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_fusion_str
 	@./test_fusion_str
 
 # Add this rule to compile and run the expander_loop test

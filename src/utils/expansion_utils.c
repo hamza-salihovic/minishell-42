@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 06:13:20 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 08:43:39 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -210,44 +210,4 @@ char	*resolve_env_variable(char *placeholder, const char **env)
 		}
 	}
 	return (expanded_str);
-}
-
-/**
- * @brief Performs variable substitution and handles cleanup coordination
- * @details Orchestrates the fusion_str call and manages memory cleanup
- *          for the expansion pipeline with proper error handling.
- *
- * @param str Original string containing placeholder (ownership transferred)
- * @param placeholder Variable placeholder to replace (ownership transferred)
- * @param expanded_value Replacement value (ownership transferred)
- * @return Newly allocated string with substitution performed
- *
- * @note All input parameters are freed automatically by this function
- * @note Uses fusion_str() for actual string replacement
- * @note Handles cleanup through cleanup_string_expansion()
- * @see update_expanded_str() for coordination context
- *
- * @code
- * char *result = perform_fusion(str, placeholder, value);
- * // str, placeholder, and value are freed automatically
- * @endcode
- */
-char	*perform_fusion(char *str, char *placeholder,
-								char *expanded_value)
-{
-	char	*fusion;
-
-	if (!str || !placeholder || !expanded_value)
-	{
-		if (str)
-			free(str);
-		if (placeholder)
-			free(placeholder);
-		if (expanded_value)
-			free(expanded_value);
-		return (NULL);
-	}
-	fusion = fusion_str(str, placeholder, expanded_value);
-	cleanup_string_expansion(str, placeholder, expanded_value);
-	return (fusion);
 }

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:58:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 08:32:40 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 08:45:48 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,8 +26,8 @@ typedef struct s_fusion_data
 } t_fusion_data;
 
 //----------expansion.c----------//
-
-char	*fusion_str(char *src, char *placeholder, char *value);
+char	*perform_fusion(char *str, char *placeholder,
+									char *expanded_value);
 char	*parse_var_name(char *input);
 char	*update_expanded_str(char *str, char *placeholder, const char **env);
 void	expander_loop(t_command *commands, const char **env);

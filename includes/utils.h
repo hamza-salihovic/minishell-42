@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 13:27:40 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/28 17:17:44 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 08:45:34 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,5 +27,3 @@ int		is_re_valid_for_expansion(t_redir *curr_re);
 char	*parse_var_name(char *input);
 char	*resolve_special_variable(char *placeholder);
 char	*resolve_env_variable(char *placeholder, const char **env);
-char	*perform_fusion(char *str, char *placeholder,
-									char *expanded_value);
