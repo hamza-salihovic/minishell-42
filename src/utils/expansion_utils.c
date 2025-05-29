@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 08:43:39 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 09:10:42 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,12 +92,6 @@ char	*parse_var_name(char *input)
 		length++;
 	var_name = ft_substr(input, 0, length);
 	return (var_name);
-}
-
-int	is_re_valid_for_expansion(t_redir *curr_re)
-{
-	return ((curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename
-			&& is_dollar(curr_re->filename)));
 }
 
 /**

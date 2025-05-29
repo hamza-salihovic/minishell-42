@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 08:11:20 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 09:11:24 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,6 +95,12 @@ char	*expand(char *current_str, const char **env)
 	}
 	current_str = update_expanded_str(current_str, var_name, env);
 	return (expand(current_str, env));
+}
+
+static int	is_re_valid_for_expansion(t_redir *curr_re)
+{
+	return ((curr_re->type != TOKEN_REDIR_HEREDOC && curr_re->filename
+			&& is_dollar(curr_re->filename)));
 }
 
 /**
