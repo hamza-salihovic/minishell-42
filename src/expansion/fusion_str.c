@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/29 08:09:24 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 08:14:39 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 08:38:32 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,35 +33,33 @@ static bool	is_src_same_as_place_h(char *src, char *place_h, char *value)
 			&& ft_strlen(place_h) <= ft_strlen(src)));
 }
 
-/**
- * @brief Replaces variable placeholder with expanded value in source string
- * @details Performs string substitution by locating placeholder and replacing
- *          with value. Handles memory allocation and string reconstruction
- *          with proper size calculation.
- *
- * @param src Original string containing placeholder (must be null-terminated)
- * @param placeholder Variable placeholder to replace (e.g., "$HOME")
- * @param value Replacement value string (must be null-terminated)
- * @return Newly allocated string with substitution performed
- *
- * @note Caller must free returned string
- * @note Returns duplicated src if placeholder not found
- * @note Returns empty string if value is NULL or src is empty
- * @note Uses w_malloc() for memory allocation (wrapper function)
- * @see update_expanded_str() for integration in expansion pipeline
- *
- * @code
- * char *result = fusion_str("echo $HOME/file", "$HOME", "/home/user");
- * // Returns "echo /home/user/file"
- * free(result);
- * @endcode
- */
+static void	fusion_creator(t_fusion_data *data)
+{
+	while (data->src && *data->src)
+	{
+		if (data->src < data->begin && *data->src == '$')
+			data->src++;
+		if (data->src == data->begin)
+		{
+			data->src += ft_strlen(data->placeholder);
+			if (*data->value)
+				ft_memcpy(data->fusion, data->value, ft_strlen(data->value));
+			data->fusion += ft_strlen(data->value);
+		}
+		if (!*data->src)
+			break ;
+		*data->fusion++ = *data->src++;
+	}
+	*data->fusion = '\0';
+}
+
 char	*fusion_str(char *src, char *placeholder, char *value)
 {
-	char	*begin;
-	char	*fusion;
-	char	*fusion_begin;
-	size_t	size_malloc;
+	char			*begin;
+	char			*fusion;
+	char			*fusion_begin;
+	size_t			size_malloc;
+	t_fusion_data	data;
 
 	if (is_src_same_as_place_h(src, placeholder, value))
 		return (validate_fusion(src, placeholder, value));
@@ -72,21 +70,11 @@ char	*fusion_str(char *src, char *placeholder, char *value)
 			+ (ft_strlen(value)));
 	fusion = w_malloc(size_malloc + 1);
 	fusion_begin = fusion;
-	while (src && *src)
-	{
-		if (src < begin && *src == '$')
-			src++;
-		if (src == begin)
-		{
-			src += ft_strlen(placeholder);
-			if (*value)
-				ft_memcpy(fusion, value, ft_strlen(value));
-			fusion += ft_strlen(value);
-		}
-		if (!*src)
-			break ;
-		*fusion++ = *src++;
-	}
-	*fusion = '\0';
+	data.fusion = fusion;
+	data.src = src;
+	data.begin = begin;
+	data.placeholder = placeholder;
+	data.value = value;
+	fusion_creator(&data);
 	return (fusion_begin);
 }

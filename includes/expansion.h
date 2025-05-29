@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:58:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 17:02:19 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 08:32:40 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,16 @@
 # define EXPANSION_H
 
 # include "minishell.h"
+
+typedef struct s_fusion_data
+{
+	char *fusion;
+	char *src;
+	char *begin;
+	char *placeholder;
+	char *value;
+
+} t_fusion_data;
 
 //----------expansion.c----------//
 
