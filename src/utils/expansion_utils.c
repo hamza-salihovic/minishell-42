@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/28 14:58:12 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 06:13:20 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,4 +135,119 @@ char	*trimm_expanded_str(const char *str)
 		return (ft_strdup(""));
 	}
 	return (ft_strdup(pos_of_equal + 1));
+}
+
+/**
+ * @brief Resolves special variable placeholders to their values
+ * @details Handles shell special variables like '$?' which expands to the
+ *          exit status of the last executed command.
+ *
+ * @param placeholder Variable name to check (must be null-terminated)
+ * @return Newly allocated string with special variable value, or NULL if not
+ *         special
+ *
+ * @note Caller must free returned string
+ * @note Currently only handles '$?' -> exit status conversion
+ * @see update_expanded_str() for integration in expansion pipeline
+ *
+ * @code
+ * char *result = resolve_special_variable("?");
+ * // Returns string representation of g_exit_status
+ * free(result);
+ * @endcode
+ */
+char	*resolve_special_variable(char *placeholder)
+{
+	if (!placeholder)
+		return (NULL);
+	if (ft_strncmp(placeholder, "?", 1) == 0)
+		return (ft_itoa(g_exit_status));
+	return (NULL);
+}
+
+/**
+ * @brief Resolves environment variable to its value with fallback handling
+ * @details Performs environment variable lookup and returns the value or
+ *          empty string for missing variables following POSIX behavior.
+ *
+ * @param placeholder Variable name to lookup (must be null-terminated)
+ * @param env NULL-terminated environment strings array
+ * @return Newly allocated string with variable value or empty string
+ *
+ * @note Caller must free returned string
+ * @note Missing variables return empty string (POSIX compliance)
+ * @note Uses env_var_pos() and trimm_expanded_str() for resolution
+ * @see update_expanded_str() for usage context
+ *
+ * @code
+ * char *result = resolve_env_variable("HOME", env);
+ * // Returns "/home/user" or "" if HOME not set
+ * free(result);
+ * @endcode
+ */
+char	*resolve_env_variable(char *placeholder, const char **env)
+{
+	int		index_env;
+	char	*expanded_str;
+
+	if (!placeholder || !env)
+		return (ft_strdup(""));
+	index_env = env_var_pos(placeholder, env);
+	if (index_env == -1)
+	{
+		expanded_str = ft_strdup("");
+		if (!expanded_str)
+			return (NULL);
+	}
+	else
+	{
+		expanded_str = trimm_expanded_str(env[index_env]);
+		if (!expanded_str)
+		{
+			expanded_str = ft_strdup("");
+			if (!expanded_str)
+				return (NULL);
+		}
+	}
+	return (expanded_str);
+}
+
+/**
+ * @brief Performs variable substitution and handles cleanup coordination
+ * @details Orchestrates the fusion_str call and manages memory cleanup
+ *          for the expansion pipeline with proper error handling.
+ *
+ * @param str Original string containing placeholder (ownership transferred)
+ * @param placeholder Variable placeholder to replace (ownership transferred)
+ * @param expanded_value Replacement value (ownership transferred)
+ * @return Newly allocated string with substitution performed
+ *
+ * @note All input parameters are freed automatically by this function
+ * @note Uses fusion_str() for actual string replacement
+ * @note Handles cleanup through cleanup_string_expansion()
+ * @see update_expanded_str() for coordination context
+ *
+ * @code
+ * char *result = perform_fusion(str, placeholder, value);
+ * // str, placeholder, and value are freed automatically
+ * @endcode
+ */
+char	*perform_fusion(char *str, char *placeholder,
+								char *expanded_value)
+{
+	char	*fusion;
+
+	if (!str || !placeholder || !expanded_value)
+	{
+		if (str)
+			free(str);
+		if (placeholder)
+			free(placeholder);
+		if (expanded_value)
+			free(expanded_value);
+		return (NULL);
+	}
+	fusion = fusion_str(str, placeholder, expanded_value);
+	cleanup_string_expansion(str, placeholder, expanded_value);
+	return (fusion);
 }

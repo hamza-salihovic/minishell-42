@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 17:05:38 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 17:24:23 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,11 +78,10 @@ char	*fusion_str(char *src, char *placeholder, char *value)
 }
 
 /**
- * @brief Resolves variable placeholder to expanded value using environment
- *        lookup
- * @details Orchestrates variable expansion by handling special variables and
- *          environment lookups. Manages memory allocation and cleanup for
- *          expansion pipeline.
+ * @brief Orchestrates variable expansion using specialized helper functions
+ * @details Coordinates the complete variable expansion process by delegating
+ *          to specialized functions for special variables, environment lookup,
+ *          and string substitution with proper cleanup handling.
  *
  * @param str Original string segment containing variable (will be freed)
  * @param placeholder Variable name to expand (will be freed)
@@ -91,10 +90,12 @@ char	*fusion_str(char *src, char *placeholder, char *value)
  *         failure
  *
  * @note Frees input str and placeholder parameters automatically
- * @note Special variable "?" expands to global exit status (g_exit_status)
- * @note Missing variables expand to empty string (POSIX behavior)
+ * @note Uses resolve_special_variable() for special cases like "?"
+ * @note Uses resolve_env_variable() for environment variable lookup
+ * @note Uses perform_fusion() for final string replacement and cleanup
  * @note Returns original str on malloc failures (graceful degradation)
  * @see expand() for recursive expansion context
+ * @see resolve_special_variable(), resolve_env_variable(), perform_fusion()
  *
  * @code
  * char *result = update_expanded_str(ft_strdup("$HOME"),
@@ -104,40 +105,14 @@ char	*fusion_str(char *src, char *placeholder, char *value)
  */
 char	*update_expanded_str(char *str, char *placeholder, const char **env)
 {
-	int		index_env;
 	char	*expanded_str;
-	char	*fusion;
 
-	if (ft_strncmp(placeholder, "?", 1) == 0)
-	{
-		expanded_str = ft_itoa(g_exit_status);
-		if (!expanded_str)
-			return (cleanup_expansion_and_str_return(str, placeholder, NULL));
-
-	}
-	else
-	{
-		index_env = env_var_pos(placeholder, env);
-		if (index_env == -1)
-		{
-			expanded_str = ft_strdup("");
-			if (!expanded_str)
-				return (cleanup_expansion_and_str_return(str, placeholder, NULL));
-		}
-		else
-		{
-			expanded_str = trimm_expanded_str(env[index_env]);
-			if (!expanded_str)
-			{
-				expanded_str = ft_strdup("");
-				if (!expanded_str)
-					return (cleanup_expansion_and_str_return(str, placeholder, NULL));
-			}
-		}
-	}
-	fusion = fusion_str(str, placeholder, expanded_str);
-	cleanup_string_expansion(str, placeholder, expanded_str);
-	return (fusion);
+	expanded_str = resolve_special_variable(placeholder);
+	if (!expanded_str)
+		expanded_str = resolve_env_variable(placeholder, env);
+	if (!expanded_str)
+		return (cleanup_expansion_and_str_return(str, placeholder, NULL));
+	return (perform_fusion(str, placeholder, expanded_str));
 }
 
 /**
