@@ -6,12 +6,23 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 11:25:20 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 15:18:38 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:52:49 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
+/**
+ * @brief Advances input pointer past consecutive whitespace characters
+ * @details Skips spaces, tabs, and other whitespace until non-whitespace
+ *          character or end of string encountered
+ *
+ * @param input Double pointer to input string (advanced past whitespace)
+ * @return void
+ *
+ * @note Uses is_space() to identify whitespace characters
+ * @see is_space(), handle_tokenization()
+ */
 static void	skip_whitespace(char **input)
 {
 	while (**input && is_space(**input))
@@ -20,6 +31,20 @@ static void	skip_whitespace(char **input)
 	}
 }
 
+/**
+ * @brief Main tokenization loop processing input character by character
+ * @details Iterates through input, identifies token types, delegates to
+ *          appropriate handlers, accumulates error status
+ *
+ * @param token_list Double pointer to token list for appending
+ * @param current_pos Double pointer to current input position (advanced)
+ * @return true if any tokenization error occurred, false on success
+ *
+ * @note Skips whitespace between tokens automatically
+ * @note Stops processing on first tokenization error
+ * @note Delegates to specialized handlers based on character type
+ * @see skip_whitespace(), handle_operator(), handle_quoted_string()
+ */
 static bool	handle_tokenization(t_token **token_list, char **current_pos)
 {
 	bool	error_flag;
@@ -49,6 +74,24 @@ static bool	handle_tokenization(t_token **token_list, char **current_pos)
 	return (error_flag);
 }
 
+/**
+ * @brief Converts input string into linked list of tokens
+ * @details Creates working copy of input, tokenizes into list,
+ *          handles cleanup on errors, returns complete token list
+ *
+ * @param input Null-terminated input string to tokenize
+ * @return Head of token linked list, or NULL on error or empty input
+ *
+ * @note Creates temporary copy of input for safe processing
+ * @note Frees all allocated memory on tokenization errors
+ * @note Returns NULL for NULL input or allocation failures
+ * @see handle_tokenization(), free_token_list(), strdup()
+ *
+ * @code
+ * t_token *tokens = parse_input_to_tokens("ls -la | grep .txt");
+ * if (tokens) process_tokens(tokens);
+ * @endcode
+ */
 t_token	*parse_input_to_tokens(const char *input)
 {
 	t_token	*token_list;

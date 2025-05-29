@@ -6,12 +6,24 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/14 16:39:03 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:47:19 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
+/**
+ * @brief Converts token type enumeration to corresponding string literal
+ * @details Maps redirection and pipe token types to their shell operator
+ *          string representations for token creation
+ *
+ * @param type Token type enumeration value
+ * @return Newly allocated string containing operator, or NULL on error
+ *
+ * @note Returns NULL for unrecognized or word token types
+ * @note Caller must free returned string
+ * @see ft_strdup(), handle_operator()
+ */
 static char	*convert_token_type_to_string(t_token_type type)
 {
 	char	*str;
@@ -33,6 +45,20 @@ static char	*convert_token_type_to_string(t_token_type type)
 	return (str);
 }
 
+/**
+ * @brief Processes shell operator at input position and creates token
+ * @details Identifies operator type, advances input pointer, creates token
+ *          with appropriate type and string value
+ *
+ * @param token_list Double pointer to token list for appending
+ * @param input_ptr Double pointer to current input position (advanced)
+ * @return EXIT_SUCCESS on successful processing, EXIT_FAILURE on error
+ *
+ * @note Returns success immediately if at end of input
+ * @note Advances input_ptr past processed operator
+ * @note Frees temporary string after token creation
+ * @see identify_token_operator(), create_token(), token_lstadd_back()
+ */
 int	handle_operator(t_token **token_list, char **input_ptr)
 {
 	t_token_type	type;
@@ -55,6 +81,18 @@ int	handle_operator(t_token **token_list, char **input_ptr)
 	return (EXIT_SUCCESS);
 }
 
+/**
+ * @brief Finds closing quote matching opening quote at input position
+ * @details Advances through input until matching quote character found,
+ *          handling quote pairing validation
+ *
+ * @param input_ptr Pointer to opening quote character
+ * @return Pointer to closing quote, or NULL if unclosed
+ *
+ * @note Prints syntax error message for unclosed quotes
+ * @note Assumes input_ptr points to valid quote character
+ * @see handle_quoted_string(), is_quote()
+ */
 char	*get_quote_ptr(char *input_ptr)
 {
 	char	quote_char;
@@ -72,6 +110,20 @@ char	*get_quote_ptr(char *input_ptr)
 	return (ptr);
 }
 
+/**
+ * @brief Processes quoted string and adjacent unquoted content as token
+ * @details Handles quote pairing, extends token to include adjacent
+ *          non-whitespace content, creates single word token
+ *
+ * @param token_list Double pointer to token list for appending
+ * @param input_ptr Double pointer to current input position (advanced)
+ * @return EXIT_SUCCESS on successful processing, EXIT_FAILURE on error
+ *
+ * @note Extends token beyond quotes to include adjacent content
+ * @note Handles nested quote pairs within extended token
+ * @note Advances input_ptr past entire processed token
+ * @see get_quote_ptr(), create_token_and_lstadd_back()
+ */
 int	handle_quoted_string(t_token **token_list, char **input_ptr)
 {
 	char	*start;
@@ -100,6 +152,20 @@ int	handle_quoted_string(t_token **token_list, char **input_ptr)
 	return (free(str_content), EXIT_SUCCESS);
 }
 
+/**
+ * @brief Processes unquoted word token from input stream
+ * @details Advances through input until whitespace, quote, or operator
+ *          encountered, creating word token from collected characters
+ *
+ * @param token_list Double pointer to token list for appending
+ * @param input_ptr Double pointer to current input position (advanced)
+ * @return EXIT_SUCCESS on successful processing, EXIT_FAILURE on error
+ *
+ * @note Stops at first whitespace, quote, or operator character
+ * @note Creates TOKEN_WORD type for all unquoted sequences
+ * @note Advances input_ptr past processed word
+ * @see is_space_quote_operator(), create_token_and_lstadd_back()
+ */
 int	handle_word(t_token **token_list, char **input_ptr)
 {
 	char	*start;

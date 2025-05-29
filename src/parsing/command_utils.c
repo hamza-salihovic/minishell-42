@@ -6,12 +6,24 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/15 16:33:37 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:46:10 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
+/**
+ * @brief Counts word tokens in command sequence for argument allocation
+ * @details Traverses token list until pipe, counting word tokens while
+ *          skipping redirection operators and their filenames
+ *
+ * @param start First token of command sequence
+ * @return Number of word tokens, or -1 on malformed redirection
+ *
+ * @note Returns -1 if redirection lacks filename token
+ * @note Stops counting at pipe token or end of list
+ * @see init_command(), is_redirection()
+ */
 static int	count_command_args(t_token *start)
 {
 	int		count;
@@ -36,6 +48,24 @@ static int	count_command_args(t_token *start)
 	return (count);
 }
 
+/**
+ * @brief Initializes command structure with pre-allocated argument array
+ * @details Counts arguments in token sequence, allocates command structure
+ *          with appropriately sized NULL-terminated argument array
+ *
+ * @param start First token of command sequence
+ * @return Newly allocated command structure, or NULL on allocation failure
+ *
+ * @note Uses w_calloc() wrapper for memory allocation
+ * @note Argument array is NULL-terminated for safe iteration
+ * @note Caller must free returned structure with free_commands()
+ * @see count_command_args(), w_calloc(), free_commands()
+ *
+ * @code
+ * t_token *tokens = tokenize("ls -la file.txt");
+ * t_command *cmd = init_command(tokens);
+ * @endcode
+ */
 t_command	*init_command(t_token *start)
 {
 	t_command	*cmd;
@@ -59,6 +89,20 @@ t_command	*init_command(t_token *start)
 	return (cmd);
 }
 
+/**
+ * @brief Appends command to end of command linked list
+ * @details Traverses to list tail and links new command, or sets as head
+ *          if list is empty
+ *
+ * @param cmd_list Double pointer to command list head
+ * @param new_cmd Command to append to list
+ * @return void
+ *
+ * @note Safe with NULL inputs (no-op)
+ * @note Sets new command as head if list is empty
+ * @note Maintains linked list integrity during insertion
+ * @see init_command(), create_commandlst()
+ */
 void	add_command(t_command **cmd_list, t_command *new_cmd)
 {
 	t_command	*current;

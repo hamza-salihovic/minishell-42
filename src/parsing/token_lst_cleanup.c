@@ -6,12 +6,24 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 12:54:47 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/07 17:40:14 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:49:44 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
+/**
+ * @brief Deallocates single token and resets pointer to NULL
+ * @details Frees token's value string and token structure, then sets
+ *          original pointer to NULL for safety
+ *
+ * @param token Double pointer to token (modified to NULL)
+ * @return void
+ *
+ * @note Resets pointer to NULL after deallocation
+ * @note Safe with NULL input or empty token
+ * @see free_token_list(), create_token()
+ */
 void	free_token(t_token **token)
 {
 	if (!token || !*token)
@@ -21,6 +33,19 @@ void	free_token(t_token **token)
 	*token = NULL;
 }
 
+/**
+ * @brief Deallocates entire token linked list and resets pointer
+ * @details Traverses token list, frees value strings and token structures,
+ *          then sets original pointer to NULL
+ *
+ * @param token_lst Double pointer to token list head (modified to NULL)
+ * @return void
+ *
+ * @note Resets pointer to NULL after complete deallocation
+ * @note Safe with NULL input or empty list
+ * @note Frees all token values and structures recursively
+ * @see free_token(), parse_input_to_tokens()
+ */
 void	free_token_list(t_token **token_lst)
 {
 	t_token	*current;

@@ -6,12 +6,25 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/14 13:33:37 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:45:36 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
+/**
+ * @brief Processes redirection token and adds to command structure
+ * @details Creates redirection node from current token, validates filename,
+ *          and appends to command's redirection list
+ *
+ * @param current Double pointer to current token (advanced on success)
+ * @param cmd Command structure to add redirection to
+ * @return true on successful processing, false on allocation failure
+ *
+ * @note Frees command structure on redirection creation failure
+ * @note Advances token pointer to filename token
+ * @see create_redir(), add_redir()
+ */
 static bool	process_redirection(t_token **current, t_command *cmd)
 {
 	t_redir	*redir;
@@ -27,6 +40,20 @@ static bool	process_redirection(t_token **current, t_command *cmd)
 	return (true);
 }
 
+/**
+ * @brief Processes word token as command argument
+ * @details Duplicates token value into command's argument array at
+ *          specified index, then advances token and index pointers
+ *
+ * @param current Double pointer to current token (advanced on success)
+ * @param cmd Command structure to add argument to
+ * @param i Pointer to argument index (incremented after assignment)
+ * @return true on successful processing, false on allocation failure
+ *
+ * @note Frees command structure and prints error on malloc failure
+ * @note Caller must ensure args array has sufficient capacity
+ * @see ft_strdup(), free_commands()
+ */
 static bool	process_argument(t_token **current, t_command *cmd, int *i)
 {
 	cmd->args[*i] = ft_strdup((*current)->value);
@@ -40,6 +67,24 @@ static bool	process_argument(t_token **current, t_command *cmd, int *i)
 	return (true);
 }
 
+/**
+ * @brief Parses token sequence into single command structure
+ * @details Validates syntax, processes arguments and redirections until
+ *          pipe token or end of list, returning populated command
+ *
+ * @param tokens Double pointer to token list (advanced to next command)
+ * @return Newly allocated command structure, or NULL on error
+ *
+ * @note Prints syntax error message and returns NULL on validation failure
+ * @note Advances tokens pointer to pipe token or end of current command
+ * @note Caller must free returned command structure
+ * @see validate_syntax(), init_command(), process_redirection()
+ *
+ * @code
+ * t_token *tokens = tokenize("ls -la > output.txt");
+ * t_command *cmd = parse_command(&tokens);
+ * @endcode
+ */
 t_command	*parse_command(t_token **tokens)
 {
 	t_command	*cmd;
@@ -69,6 +114,24 @@ t_command	*parse_command(t_token **tokens)
 	return (cmd);
 }
 
+/**
+ * @brief Converts token list into linked list of command structures
+ * @details Iteratively parses commands separated by pipes, building
+ *          complete command pipeline from token sequence
+ *
+ * @param tokens Double pointer to token list head
+ * @return Head of command linked list, or NULL on parsing error
+ *
+ * @note Frees entire command list on any parsing failure
+ * @note Handles pipe-separated command sequences
+ * @note Caller must free returned command list
+ * @see parse_command(), add_command(), free_commands()
+ *
+ * @code
+ * t_token *tokens = tokenize("ls | grep txt | wc -l");
+ * t_command *pipeline = create_commandlst(&tokens);
+ * @endcode
+ */
 t_command	*create_commandlst(t_token **tokens)
 {
 	t_command	*cmd_head;

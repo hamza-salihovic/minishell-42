@@ -6,12 +6,25 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 12:35:29 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/02 15:49:51 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/29 11:51:54 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
+/**
+ * @brief Identifies shell operator type at string position and advances
+ * @details Examines characters to determine operator type, advances string
+ *          pointer past operator, returns corresponding token type
+ *
+ * @param str Double pointer to input string (advanced past operator)
+ * @return Token type enumeration, or TOKEN_NONE if no operator found
+ *
+ * @note Advances string pointer by 1 for single-char operators
+ * @note Advances string pointer by 2 for double-char operators
+ * @note Returns TOKEN_NONE for unrecognized sequences
+ * @see handle_operator(), convert_token_type_to_string()
+ */
 t_token_type	identify_token_operator(char **str)
 {
 	t_token_type	type;
@@ -36,8 +49,22 @@ t_token_type	identify_token_operator(char **str)
 	return (type);
 }
 
+/**
+ * @brief Creates token with content and type, appends to token list
+ * @details Combines token creation and list insertion into single operation
+ *          for convenience and error handling
+ *
+ * @param content String content for token value
+ * @param token_type Type enumeration for token
+ * @param token_ls Double pointer to token list for appending
+ * @return 1 on success, -1 on token creation failure
+ *
+ * @note Handles both token creation and list insertion atomically
+ * @note Returns error if token creation fails
+ * @see create_token(), token_lstadd_back()
+ */
 int	create_token_and_lstadd_back(char *content, t_token_type token_type,
-		t_token **token_ls)
+									t_token **token_ls)
 {
 	t_token	*token;
 
@@ -48,6 +75,19 @@ int	create_token_and_lstadd_back(char *content, t_token_type token_type,
 	return (1);
 }
 
+/**
+ * @brief Creates new token with specified content and type
+ * @details Allocates token structure, duplicates content string,
+ *          sets type and initializes next pointer to NULL
+ *
+ * @param content String content for token value
+ * @param token_type Type enumeration for token
+ * @return Newly allocated token, or NULL on allocation failure
+ *
+ * @note Caller must free returned token with free_token()
+ * @note Sets next pointer to NULL for safe list operations
+ * @see ft_calloc(), ft_strdup(), free_token()
+ */
 t_token	*create_token(char *content, t_token_type token_type)
 {
 	t_token	*new_token;
@@ -66,6 +106,16 @@ t_token	*create_token(char *content, t_token_type token_type)
 	return (new_token);
 }
 
+/**
+ * @brief Finds last token in linked list
+ * @details Traverses token list to find tail node for list operations
+ *
+ * @param tokens Head of token list to traverse
+ * @return Pointer to last token, or NULL if list is empty
+ *
+ * @note Returns NULL for empty list input
+ * @see token_lstadd_back()
+ */
 static t_token	*token_lstlast(t_token *tokens)
 {
 	if (!tokens)
@@ -75,6 +125,20 @@ static t_token	*token_lstlast(t_token *tokens)
 	return (tokens);
 }
 
+/**
+ * @brief Appends token to end of token linked list
+ * @details Traverses to list tail and links new token, or sets as head
+ *          if list is empty
+ *
+ * @param token_ls Double pointer to token list head
+ * @param new_token Token to append to list
+ * @return void
+ *
+ * @note Safe with NULL new_token input (no-op)
+ * @note Sets new token as head if list is empty
+ * @note Maintains linked list integrity during insertion
+ * @see token_lstlast(), create_token_and_lstadd_back()
+ */
 void	token_lstadd_back(t_token **token_ls, t_token *new_token)
 {
 	t_token	*last;
