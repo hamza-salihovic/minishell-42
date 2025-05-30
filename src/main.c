@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/30 13:09:29 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/30 14:47:21 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,6 @@ static void	print_token(t_token *token)
 	ft_printf(": '%s'\n", token->value);
 }
 
-int	main(int argc, char **argv, char **envp)
 static void	token_printer(t_token *tokens)
 {
 	t_token	*current;
