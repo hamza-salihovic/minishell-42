@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:19:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 13:11:12 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/31 00:12:47 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../../includes/builtins.h"
+#include "../../../includes/minishell.h"
 
 /**
  * @brief Finds the index of the lexicographically smallest string in an array.

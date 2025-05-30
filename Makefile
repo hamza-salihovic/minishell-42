@@ -6,7 +6,7 @@
 #    By: vpoka                                      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/05/29 08:52:36 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/05/31 00:28:09 by vpoka            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -61,20 +61,20 @@ all: $(LIBFT) $(NAME)
 test_token_parser: $(LIBFT) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) \
 $(wildcard src/built-ins/utils/*.c) \
 $(wildcard src/built-ins/export/*.c)
-	@echo "Building test_token_parser..."
+	@echo "$(BLUE)Building test_token_parser...$(RESET)"
 	$(CC) $(CFLAGS) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_token_parser
-	@./test_token_parser
+	@./test_token_parser 
 
 # Test target for command parser
 test_command_parser: $(LIBFT) tests/test_command_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c)
-	@echo "Building test_command_parser..."
+	@echo "$(BLUE)Building test_command_parser...$(RESET)"
 	$(CC) $(CFLAGS) tests/test_command_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_command_parser
-	@./test_command_parser
+	@./test_command_parser 
 
 # Test target for fusion_str
 # Include expansion, utils, and required built-ins components
 test_fusion_str: $(LIBFT) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c)
-	@echo "Building test_fusion_str..."
+	@echo "$(BLUE)Building test_fusion_str...$(RESET)"
 	$(CC) $(CFLAGS) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_fusion_str
 	@./test_fusion_str
 
@@ -84,22 +84,63 @@ TEST_EXPANDER_LOOP_SRC = tests/test_expander_loop.c src/expansion/expansion.c \
 	libft/ft_strdup.c libft/ft_strlen.c libft/ft_strncmp.c libft/ft_strchr.c libft/ft_strnstr.c libft/ft_substr.c libft/ft_isalpha.c libft/ft_memcpy.c libft/ft_calloc.c libft/ft_bzero.c libft/ft_isalnum.c libft/ft_isascii.c libft/ft_isdigit.c libft/ft_isprint.c libft/ft_tolower.c libft/ft_toupper.c libft/ft_memset.c libft/ft_memmove.c libft/ft_lstnew_bonus.c libft/ft_lstadd_back_bonus.c libft/ft_lstadd_front_bonus.c libft/ft_lstsize_bonus.c libft/ft_lstlast_bonus.c libft/ft_lstdelone_bonus.c libft/ft_lstclear_bonus.c libft/ft_lstiter_bonus.c libft/ft_lstmap_bonus.c
 
 test_expander_loop: $(TEST_EXPANDER_LOOP_SRC)
-	@echo "Building test_expander_loop..."
+	@echo "$(BLUE)Building test_expander_loop...$(RESET)"
 	$(CC) $(CFLAGS) $(TEST_EXPANDER_LOOP_SRC) $(INCLUDES) $(LIBFT) -lreadline -o test_expander_loop
 	@./test_expander_loop
 
 # Test target for full pipeline
-TEST_FULL_PIPELINE_SRCS = tests/test_full_pipeline.c \
-	$(wildcard src/parsing/*.c) \
-	$(wildcard src/expansion/*.c) \
-	$(wildcard src/utils/*.c) \
-	$(wildcard src/built-ins/utils/*.c) \
-	$(wildcard src/built-ins/export/*.c)
+TEST_FULL_PIPELINE_SRCS =	tests/test_full_pipeline.c \
+							$(wildcard src/parsing/*.c) \
+							$(wildcard src/expansion/*.c) \
+							$(wildcard src/utils/*.c) \
+							$(wildcard src/built-ins/utils/*.c) \
+							$(wildcard src/built-ins/export/*.c)
 
 test_full_pipeline: $(LIBFT) $(TEST_FULL_PIPELINE_SRCS)
-	@echo "Building test_full_pipeline..."
+	@echo "$(BLUE)Building test_full_pipeline...$(RESET)"
 	$(CC) $(CFLAGS) $(TEST_FULL_PIPELINE_SRCS) $(INCLUDES) $(LIBFT) -lreadline -o test_full_pipeline
 	@./test_full_pipeline
+
+# Test target for execution with Valgrind memory leak checking
+test_execute: $(LIBFT) tests/execute/test_execute.c $(wildcard src/execution/*.c) $(wildcard src/execution/*/*.c) $(wildcard src/built-ins/*.c) $(wildcard src/built-ins/*/*.c) $(wildcard src/parsing/*.c) src/utils/char_utils.c
+	@echo "$(BLUE)Building test_execute...$(RESET)"
+	$(CC) $(CFLAGS) tests/execute/test_execute.c $(wildcard src/execution/*.c) $(wildcard src/execution/*/*.c) $(wildcard src/built-ins/*.c) $(wildcard src/built-ins/*/*.c) $(wildcard src/parsing/*.c) src/utils/char_utils.c $(INCLUDES) $(LIBFT) -lreadline -lcriterion -o test_execute
+	@echo "$(CYAN)$(BOLD)->    Running tests with Valgrind memory leak checking...$(RESET)"
+	@valgrind --leak-check=full \
+		--show-leak-kinds=all \
+		--track-origins=yes \
+		--trace-children=yes \
+		--track-fds=yes \
+		--suppressions=tests/execute/minishell.supp \
+		--log-file="valgrind.log" \
+		./test_execute --verbose
+	@if grep -q "ERROR SUMMARY: 0 errors" "valgrind.log"; then \
+		echo "$(GREEN)✓ No memory leaks detected$(RESET)"; \
+	else \
+		echo "$(RED)✗ Memory issues detected: $$(grep "ERROR SUMMARY:" "valgrind.log")$(RESET)"; \
+	fi
+
+test_builtin: $(LIBFT) tests/test_builtin.c $(wildcard src/built-ins/*.c) $(wildcard src/built-ins/*/*.c)
+	@echo "$(BLUE)mBuilding test_builtin...$(RESET)"
+	$(CC) $(CFLAGS) tests/test_builtin.c $(wildcard src/built-ins/*.c) $(wildcard src/built-ins/*/*.c) libft/libft.a -o test_builtin
+	@echo "$(CYAN)$(BOLD)-> to run tests: ./test_builtin [command] [args]$(RESET)"
+
+test_quotes: $(LIBFT) tests/test_quote_removal.c src/execution/expand_quotes.c
+	@echo "$(BLUE)mBuilding test_quotes...$(RESET)"
+	$(CC) $(CFLAGS) tests/test_quote_removal.c src/execution/expand_quotes.c libft/libft.a -o test_quotes
+	@echo "$(CYAN)$(BOLD)->    Running tests...$(RESET)"
+	@./test_quotes
+
+test:
+	@make all
+	@echo "$(CYAN)$(BOLD)->    Running minishell with Valgrind memory leak checking...$(RESET)"
+	@valgrind --leak-check=full \
+		--show-leak-kinds=all \
+		--track-origins=yes \
+		--trace-children=yes \
+		--track-fds=yes \
+		--suppressions=tests/execute/minishell.supp \
+		./minishell
 
 # Create necessary directories
 $(OBJ_DIR):

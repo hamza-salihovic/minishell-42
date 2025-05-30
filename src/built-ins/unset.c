@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 12:58:45 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/31 00:12:42 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/builtins.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Removes an element from a string array

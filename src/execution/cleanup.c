@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 11:36:48 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 16:29:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/30 23:54:11 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/execution.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Cleans up resources and exits child process with specified code.

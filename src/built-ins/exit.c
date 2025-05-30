@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 19:06:17 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/31 00:12:38 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/builtins.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Converts string to long with error checking

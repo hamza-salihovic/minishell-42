@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 18:40:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 13:02:53 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/30 23:54:24 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/execution.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Closes all file descriptors in a pipe array.

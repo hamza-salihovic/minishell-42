@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 19:20:20 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 12:56:55 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/31 00:12:36 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/builtins.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Prints all environment variables to stdout.

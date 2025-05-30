@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/03 19:22:17 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 15:30:00 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/31 00:12:54 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../../includes/builtins.h"
+#include "../../../includes/minishell.h"
 
 /**
  * @brief Finds position of environment variable in array

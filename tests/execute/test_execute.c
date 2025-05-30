@@ -14,7 +14,6 @@
 #include <criterion/redirect.h>
 #include <criterion/logging.h>
 #include "../../includes/minishell.h"
-#include "../../includes/execution.h"
 #include <unistd.h>
 
 extern char **environ; // External declaration for environment variables

@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:33:41 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 19:44:25 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/31 00:12:52 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../../includes/builtins.h"
+#include "../../../includes/minishell.h"
 
 /**
  * @brief Calculates the length of a NULL-terminated array.

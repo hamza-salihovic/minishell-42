@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:05:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 19:11:26 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/30 23:54:21 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/execution.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Sets up the execution environment for commands.

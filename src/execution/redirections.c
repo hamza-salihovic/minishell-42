@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 18:45:28 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/27 16:45:20 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/30 23:54:26 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/execution.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Replaces input or output file descriptors based on redirection type.

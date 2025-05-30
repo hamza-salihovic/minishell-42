@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/13 14:12:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/27 16:14:33 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/30 23:54:17 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/execution.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Builds a full path to an executable command.

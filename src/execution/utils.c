@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 12:10:39 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/27 16:46:37 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/30 23:54:28 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../includes/execution.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Identifies if a command is one of the shell's builtin commands.
