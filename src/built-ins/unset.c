@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:33:17 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/28 12:58:45 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ static void	remove_env_entry(char ***env_ptr, int *length, int target_index)
  *
  * @param args Array containing command and arguments
  * @param env_ptr Array of environment variables to modify
- * @return int Always returns 0
+ * @return always SUCCESS
  * @note Invalid arguments are silently skipped
  */
 int	b_unset(char **args, char ***env_ptr)
@@ -61,7 +61,7 @@ int	b_unset(char **args, char ***env_ptr)
 	int	env_var_index;
 
 	if (!args || !*args || !env_ptr || !*env_ptr || !**env_ptr)
-		return (0);
+		return (SUCCESS);
 	arg_index = 1;
 	env_array_len = count_array_elements((const void **)*env_ptr);
 	while (args[arg_index])
@@ -70,7 +70,7 @@ int	b_unset(char **args, char ***env_ptr)
 		remove_env_entry(env_ptr, &env_array_len, env_var_index);
 		arg_index++;
 	}
-	return (0);
+	return (SUCCESS);
 }
 
 //compilation cmd:

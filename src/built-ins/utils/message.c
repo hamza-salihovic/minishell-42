@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 20:34:43 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/25 12:36:37 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,6 +101,12 @@ int	custom_perror(char *location, char *custom_str, int return_code)
 		ft_putstr_fd(location, fd);
 		ft_putstr_fd(": ", fd);
 	}
-	perror(custom_str);
+	if (custom_str)
+	{
+		ft_putstr_fd(custom_str, fd);
+		ft_putstr_fd(": ", fd);
+	}
+	ft_putstr_fd(strerror(errno), fd);
+	ft_putstr_fd("\n", fd);
 	return (return_code);
 }

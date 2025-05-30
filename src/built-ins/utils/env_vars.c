@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/03 19:22:17 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:20:51 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/28 15:30:00 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,11 +58,11 @@ char	*get_pwd_var(char *set_var)
 
 	cwd = getcwd(NULL, 0);
 	if (!cwd)
-		return (custom_perror("env.c/59", NULL, 1), NULL);
+		return (custom_perror("env_vars.c/59", NULL, ERROR), NULL);
 	pwd_var = ft_strjoin(set_var, cwd);
 	free(cwd);
 	if (!pwd_var)
-		return (std_error("env.c/63", MEM_FAIL), NULL);
+		return (std_error("env_vars.c/63", MEM_FAIL), NULL);
 	return (pwd_var);
 }
 
@@ -79,7 +79,7 @@ char	*get_pwd_var(char *set_var)
  * @param set_var The environment variable name with equals sign (e.g., "PWD=")
  * @param pwd_var Preformatted environment variable string or NULL
  * @param env_ptr Pointer to the environment variables array
- * @return 0 on success, non-zero on failure
+ * @return SUCCESS, or ERROR on failure
  */
 int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 {
@@ -88,18 +88,18 @@ int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 
 	pwd = ft_calloc(3, sizeof(char *));
 	if (!pwd)
-		return (std_error("env.c/87", MEM_FAIL));
+		return (std_error("env_vars.c/91", MEM_FAIL));
 	pwd[0] = ft_strdup("export");
 	if (!pwd[0])
 	{
 		free(pwd);
-		return (std_error("env.c/92", MEM_FAIL));
+		return (std_error("env_vars.c/96", MEM_FAIL));
 	}
 	pwd[1] = pwd_var;
 	if (!pwd[1])
 		pwd[1] = get_pwd_var(set_var);
 	if (!pwd[1])
-		return (free_pointer_array((void **)pwd), 1);
+		return (free_pointer_array((void **)pwd), ERROR);
 	export_res = b_export(pwd, env_ptr);
 	free_pointer_array((void **)pwd);
 	return (export_res);

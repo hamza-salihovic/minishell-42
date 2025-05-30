@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:07:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/28 13:08:00 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,10 +21,10 @@
  * An empty identifier part is also considered invalid.
  *
  * @param arg The string argument to validate (e.g., "VAR=value" or "VAR").
- * @return int Returns 1 if the identifier part of the argument is invalid,
- *             0 otherwise.
+ * @return true if the identifier part of the argument is invalid,
+ *             false otherwise.
  */
-static int	is_invalid_identifier(char *arg)
+static bool	is_invalid_identifier(char *arg)
 {
 	int	arg_pos;
 
@@ -34,13 +34,13 @@ static int	is_invalid_identifier(char *arg)
 		if (arg[arg_pos] != '_' && !ft_isalpha(arg[arg_pos]))
 		{
 			if (arg_pos == 0 || !ft_isdigit(arg[arg_pos]))
-				return (1);
+				return (true);
 		}
 		arg_pos++;
 	}
 	if (arg_pos == 0)
-		return (1);
-	return (0);
+		return (true);
+	return (false);
 }
 
 /**
@@ -55,7 +55,7 @@ static int	is_invalid_identifier(char *arg)
  *             arguments. args[0] is "export".
  * @param env_ptr Pointer to the environment variables array (char **). This
  *                allows the function to modify the environment.
- * @return int Returns 0 on success. Returns 1 if memory allocation fails
+ * @return int SUCCESS, or ERROR if memory allocation fails
  *             during environment modification or if essential pointers are NULL.
  *             Prints error messages to STDERR for invalid identifiers but
  *             continues processing other arguments.
@@ -67,7 +67,7 @@ int	b_export(char **args, char ***env_ptr)
 	int		arg_index;
 
 	if (!args || !*args || !env_ptr || !*env_ptr)
-		return (1);
+		return (ERROR);
 	env = *env_ptr;
 	arg_index = 1;
 	if (!args[arg_index])
@@ -81,10 +81,10 @@ int	b_export(char **args, char ***env_ptr)
 			ft_putstr_fd("': invalid input\n", STDERR_FILENO);
 		}
 		else if (set_env_var(args[arg_index], env_ptr))
-			return (1);
+			return (ERROR);
 		arg_index++;
 	}
-	return (0);
+	return (SUCCESS);
 }
 
 // comp:

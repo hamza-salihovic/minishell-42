@@ -1,0 +1,157 @@
+# Suppressions for readline
+{
+   readline_history_leak
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:add_history
+   ...
+}
+{
+   readline_completion_leak
+   Memcheck:Leak
+   match-leak-kinds: reachable
+   ...
+   fun:readline
+   ...
+}
+
+# Suppressions for Criterion testing framework
+{
+   criterion_event_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:criterion_internal_test_setup
+   ...
+}
+{
+   criterion_test_register_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:criterion_register_test
+   ...
+}
+{
+   criterion_logger_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:criterion_initialize
+   ...
+}
+
+# Additional suppressions for Criterion
+{
+   criterion_run_test_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:criterion_run_test_child
+   ...
+}
+{
+   criterion_worker_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:workers_*
+   ...
+}
+{
+   criterion_report_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:report_*
+   ...
+}
+
+# Suppressions for libgit2 used by Criterion
+{
+   libgit2_init_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:git_libgit2_init
+   ...
+}
+{
+   pthread_once_for_git_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:__pthread_once_slow
+   ...
+   fun:git_libgit2_init
+   ...
+}
+
+# Suppressions for mbedtls crypto and x509 libraries
+{
+   mbedtls_x509_crt_parse_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_x509_crt_parse
+   ...
+}
+{
+   mbedtls_x509_crt_parse_file_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_x509_crt_parse_file
+   ...
+}
+{
+   mbedtls_x509_get_name_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_x509_get_name
+   ...
+}
+
+# Suppressions for mbedtls crypto operations
+{
+   mbedtls_pk_parse_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_pk_parse_subpubkey
+   ...
+}
+{
+   mbedtls_pk_setup_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_pk_setup
+   ...
+}
+{
+   mbedtls_rsa_import_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_rsa_import_raw
+   ...
+}
+{
+   mbedtls_mpi_operations_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_mpi_grow
+   ...
+}
+{
+   mbedtls_ecp_operations_leak
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:mbedtls_ecp_point_read_binary
+   ...
+}

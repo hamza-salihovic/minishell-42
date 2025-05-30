@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:18:48 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/28 12:57:06 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@
  * @param args Array of strings where args[0] is "cd" and args[1] is the
  *             target directory path.
  * @param env_ptr Pointer to the environment variables array
- * @return 0 on success, non-zero on failure (e.g., invalid arguments,
+ * @return SUCCESS, or ERROR on failure (e.g., invalid arguments,
  *         chdir error)
  */
 int	b_cd(char **args, char ***env_ptr)
@@ -37,15 +37,15 @@ int	b_cd(char **args, char ***env_ptr)
 		return (std_error("cd", MANY_ARGS));
 	old_pwd = get_pwd_var("OLDPWD=");
 	if (!old_pwd)
-		return (1);
+		return (ERROR);
 	if (chdir((const char *)args[1]) != 0)
 	{
 		free(old_pwd);
-		return (custom_perror("cd", args[1], 1));
+		return (custom_perror("cd", args[1], ERROR));
 	}
 	updated_var = update_env_var("OLDPWD=", old_pwd, env_ptr);
-	if (updated_var != 0)
-		return (1);
+	if (updated_var != SUCCESS)
+		return (ERROR);
 	return (update_env_var("PWD=", NULL, env_ptr));
 }
 

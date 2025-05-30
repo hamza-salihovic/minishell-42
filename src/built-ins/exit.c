@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:24:25 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/29 19:06:17 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,11 +14,11 @@
 
 /**
  * @brief Converts string to long with error checking
- * 
+ *
  * Parses numeric string to long while checking for overflow.
  * Handles optional leading +/- sign. Sets error flag if
  * value exceeds LONG_MAX range.
- * 
+ *
  * @param error Pointer to bool flag for overflow errors
  * @param str String to convert to long
  * @return Converted long value (0 on error)
@@ -26,10 +26,11 @@
  */
 static long	ft_atol(bool *error, const char *str)
 {
-	bool		is_minus;
-	long long	extracted_int;
+	bool			is_minus;
+	long			result;
+	unsigned long	extracted_num;
 
-	extracted_int = 0;
+	extracted_num = 0;
 	is_minus = false;
 	*error = false;
 	if (*str == '-')
@@ -38,29 +39,31 @@ static long	ft_atol(bool *error, const char *str)
 		str++;
 	while (ft_isdigit(*str))
 	{
-		extracted_int = extracted_int * 10 + (*str++ - '0');
-		if ((is_minus && extracted_int >= LONG_MAX) || extracted_int > LONG_MAX)
+		extracted_num = extracted_num * 10 + (*str++ - '0');
+		if ((is_minus && extracted_num > (unsigned long)LONG_MAX + 1)
+			|| (!is_minus && extracted_num > LONG_MAX))
 		{
 			*error = true;
-			return (custom_error("exit", "not in range of Long", 0));
+			return (custom_error("exit", "number not in range of Long", 0));
 		}
 	}
+	result = (long)extracted_num;
 	if (is_minus)
-		extracted_int = -extracted_int;
-	return ((long)extracted_int);
+		result = -result;
+	return (result);
 }
 
 /**
  * @brief Validates and calculates exit code from args
- * 
+ *
  * Processes exit command arguments, validating numeric
  * input and checking for too many arguments. Uses ft_atol
  * for conversion with bounds checking.
- * 
+ *
  * @param char_pos Starting position in string to validate
  * @param args Command arguments array
  * @return Exit status code (1 for too many args, 2 for invalid number)
- * @note Prints appropriate error messages to STDERR 
+ * @note Prints appropriate error messages to STDERR
  */
 static int	get_exit_code(int char_pos, char **args)
 {
@@ -69,35 +72,31 @@ static int	get_exit_code(int char_pos, char **args)
 
 	if ((char)args[1][char_pos] != '\0')
 		return (custom_error("exit", "numeric argument required", 2));
+	exit_code = ft_atol(&error_flag, (const char *)args[1]);
+	if (error_flag)
+		return (2);
 	if (args[2])
 		return (std_error("exit", MANY_ARGS));
-	else
-	{
-		exit_code = ft_atol(&error_flag, (const char *)args[1]);
-		if (error_flag)
-			return (2);
-		exit_code = exit_code & 255;
-	}
+	exit_code = exit_code & 255;
 	return ((int)exit_code);
 }
 
 /**
  * @brief Implements shell exit builtin command
- * 
+ *
  * Handles shell exit command with optional status code.
  * Validates arguments and returns appropriate exit code.
- * 
- * @param last_exit Previous exit status to use if no args
+ *
+ * @param last_exit exit code of last command
  * @param args Command arguments array
  * @return Calculated exit status code
- * @note Exit code is masked to 8 bits (0-255 range) 
+ * @note Exit code is masked to 8 bits (0-255 range)
  */
 int	b_exit(int last_exit, char **args)
 {
 	int	exit_code;
 	int	char_pos;
 
-	custom_error(NULL, "exit", 0);
 	exit_code = last_exit;
 	if (*args && args[1])
 	{

@@ -3,7 +3,7 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: hasaliho                                   +#+  +:+       +#+         #
+#    By: vpoka                                      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
 #    Updated: 2025/05/29 08:52:36 by hasaliho         ###   ########.fr        #
@@ -22,8 +22,10 @@ INC_DIR = includes
 
 # Source files
 SRCS = $(SRC_DIR)/main.c \
-       $(wildcard $(SRC_DIR)/builtins/*.c) \
+       $(wildcard $(SRC_DIR)/built-ins/*.c) \
+       $(wildcard $(SRC_DIR)/built-ins/*/*.c) \
        $(wildcard $(SRC_DIR)/execution/*.c) \
+	   $(wildcard $(SRC_DIR)/execution/*/*.c) \
        $(wildcard $(SRC_DIR)/parsing/*.c) \
        $(wildcard $(SRC_DIR)/utils/*.c)
 
@@ -35,6 +37,22 @@ LIBFT = $(LIBFT_DIR)/libft.a
 
 # Include paths
 INCLUDES = -I$(INC_DIR) -I$(LIBFT_DIR)
+
+# Text styles
+RESET = \033[0m
+BOLD = \033[1m
+DIM = \033[2m
+ITALIC = \033[3m
+UNDERLINE = \033[4m
+STRIKETHROUGH = \033[9m
+
+# Color codes
+RED = \033[31m
+GREEN = \033[32m
+YELLOW = \033[33m
+BLUE = \033[34m
+MAGENTA = \033[35m
+CYAN = \033[36m
 
 # Main target
 all: $(LIBFT) $(NAME)
@@ -89,12 +107,13 @@ $(OBJ_DIR):
 
 # Compile the project
 $(NAME): $(OBJ_DIR) $(OBJS)
-	@echo "Building $(NAME)..."
+	@echo "$(BLUE)Building $(NAME)...$(RESET)"
 	$(CC) $(OBJS) $(LIBFT) -lreadline -o $(NAME)
+	@echo "$(CYAN)$(BOLD)-> to execute type: ./minishell$(RESET)"
 
 # Compile libft
 $(LIBFT):
-	@echo "Building libft..."
+	@echo "$(BLUE)Building libft...$(RESET)"
 	@make -C $(LIBFT_DIR)
 
 # Compile objects
@@ -104,17 +123,19 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 
 # Clean object files
 clean:
-	@echo "Cleaning object files..."
+	@echo "$(RED)Cleaning object files...$(RESET)"
 	@rm -rf $(OBJ_DIR)
 	@make -C $(LIBFT_DIR) clean
 
 # Clean everything
 fclean: clean
-	@echo "Cleaning everything..."
+	@echo "$(RED)Cleaning everything...$(RESET)"
 	@rm -f $(NAME)
+	@rm -f test_token_parser test_command_parser test_execute test_builtin \
+	valgrind.log test_quotes
 	@make -C $(LIBFT_DIR) fclean
 
 # Rebuild everything
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re test_token_parser test_command_parser test_execute

@@ -25,5 +25,12 @@
   "git.enabled": true,
   "files.associations": {
     "*.h": "c"
-  }
+},
+"cSpell.words": [
+	"commandlst",
+	"heredocs",
+	"minishell",
+	"putnbr",
+	"redirections"
+]
 }

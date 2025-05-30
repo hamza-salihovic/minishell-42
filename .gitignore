@@ -403,3 +403,13 @@ FodyWeavers.xsd
 .DS_Store
 .devcontainer
 .vscode
+
+# Viktor
+*.o
+*.a
+a.out
+test_builtin
+test_execute
+test_command_parser
+test_token_parser
+minishell

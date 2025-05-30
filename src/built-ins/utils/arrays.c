@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:33:41 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/03 19:29:53 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/28 19:44:25 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,23 +39,23 @@ int	count_array_elements(const void **array)
  * @param array The NULL-terminated array of pointers to free.
  * @return void
  * @note Assumes each element and the array itself were dynamically allocated.
+ * @note Does null pointer checks.
  */
 void	free_pointer_array(void **array)
 {
 	int	array_index;
 
+	if (!array)
+		return ;
 	array_index = 0;
-	if (array)
+	while (array[array_index])
 	{
-		while (array[array_index])
-		{
-			free(array[array_index]);
-			array[array_index] = NULL;
-			array_index++;
-		}
-		free(array);
-		array = NULL;
+		free(array[array_index]);
+		array[array_index] = NULL;
+		array_index++;
 	}
+	free(array);
+	array = NULL;
 }
 
 /**

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/21 12:04:49 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/05/28 13:10:41 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
  * @param env_index Position index of the variable in the env array
  * @param arg New environment variable string (format: NAME=VALUE)
  * @param env Environment array to modify
- * @return int 0 on success, error code on memory allocation failure
+ * @return int SUCCESS, or ERROR on memory allocation failure
  */
 static int	overwrite_var(int env_index, char *arg, char **env)
 {
@@ -32,7 +32,7 @@ static int	overwrite_var(int env_index, char *arg, char **env)
 		return (std_error("export_with_args.c/32", MEM_FAIL));
 	free(env[env_index]);
 	env[env_index] = new_env_var;
-	return (0);
+	return (SUCCESS);
 }
 
 /**
@@ -43,7 +43,7 @@ static int	overwrite_var(int env_index, char *arg, char **env)
  *
  * @param arg New environment variable string to add (format: NAME=VALUE)
  * @param env_ptr Pointer to the environment array
- * @return int 0 on success, error code on memory allocation failure
+ * @return int SUCCESS, or ERROR on memory allocation failure
  */
 static int	append_env_var(char *arg, char ***env_ptr)
 {
@@ -55,9 +55,9 @@ static int	append_env_var(char *arg, char ***env_ptr)
 	if (!updated_env)
 		return (std_error("export_with_args.c/56", MEM_FAIL));
 	env_var_index = 0;
-	while (env_ptr[0][env_var_index])
+	while (env_ptr && *env_ptr && (*env_ptr)[env_var_index])
 	{
-		updated_env[env_var_index] = ft_strdup(env_ptr[0][env_var_index]);
+		updated_env[env_var_index] = ft_strdup((*env_ptr)[env_var_index]);
 		if (!updated_env[env_var_index])
 		{
 			free_pointer_array((void **)updated_env);
@@ -71,7 +71,7 @@ static int	append_env_var(char *arg, char ***env_ptr)
 	updated_env[env_var_index + 1] = NULL;
 	free_pointer_array((void **)(*env_ptr));
 	(*env_ptr) = updated_env;
-	return (0);
+	return (SUCCESS);
 }
 
 /**
@@ -83,7 +83,7 @@ static int	append_env_var(char *arg, char ***env_ptr)
  *
  * @param arg Environment variable string to set (format: NAME=VALUE)
  * @param env_ptr Pointer to the environment array
- * @return int 0 on success, error code on memory allocation failure
+ * @return int SUCCESS, or ERROR on memory allocation failure
  */
 int	set_env_var(char *arg, char ***env_ptr)
 {
@@ -93,7 +93,7 @@ int	set_env_var(char *arg, char ***env_ptr)
 
 	delimiter_ptr = ft_strchr(arg, '=');
 	if (!delimiter_ptr)
-		return (0);
+		return (SUCCESS);
 	var_name = ft_substr(arg, 0, (size_t)(delimiter_ptr - arg));
 	if (!var_name)
 		return (std_error("export_with_args.c/99", MEM_FAIL));

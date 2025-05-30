@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:19:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:07:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/28 13:11:12 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,7 +88,7 @@ static void	sort_alphabetically(char ***array_ptr)
  * and then prints each variable prefixed with "declare -x ".
  *
  * @param env The array of environment variable strings (e.g., "KEY=VALUE").
- * @return 0 on success, 1 if memory allocation for the copy fails.
+ * @return SUCCESS, or ERROR if memory allocation for the copy fails.
  * @note The function relies on `deep_copy_string_array` to create a modifiable
  *       copy of the environment variables. The original `env` is not modified.
  */
@@ -116,5 +116,5 @@ int	print_sorted_env_vars(const char **env)
 		env_var_index++;
 	}
 	free_pointer_array((void **)env_copy);
-	return (0);
+	return (SUCCESS);
 }

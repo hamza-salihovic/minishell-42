@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 19:20:20 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/04 21:21:23 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/05/28 12:56:55 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@
  * new line. If env is NULL, prints an error message to stderr.
  * 
  * @param env Array of environment variable strings (NULL-terminated)
- * @return int 0 on success, 1 if env is NULL
+ * @return SUCCESS, or ERROR if env is NULL
  * @note Uses printf for output, which may be buffered
  */
 int	b_env(char **env)
@@ -27,14 +27,14 @@ int	b_env(char **env)
 	int	current_env_var;
 
 	if (!env)
-		return (custom_error("env: env.c/30", "missing environment", 1));
+		return (custom_error("env: env.c/30", "missing environment", ERROR));
 	current_env_var = 0;
 	while (env[current_env_var])
 	{
 		printf("%s\n", env[current_env_var]);
 		current_env_var++;
 	}
-	return (0);
+	return (SUCCESS);
 }
 
 //int	main(int s, char **sa, char **env)
