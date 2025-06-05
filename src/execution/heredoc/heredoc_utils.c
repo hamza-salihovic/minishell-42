@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/24 16:44:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 19:41:01 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/02 21:40:53 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,6 +78,11 @@ static bool	matches_heredoc_delimiter(char *input, char *delimiter)
  */
 int	handle_heredoc_signals(char *delimiter, char *input)
 {
+	if (g_exit_status == (128 + SIGINT))
+	{
+		g_exit_status = 0;
+		return (128 + SIGINT);
+	}
 	if (!input)
 	{
 		ft_putstr_fd("minishell: here-document delimited ", STDOUT_FILENO);

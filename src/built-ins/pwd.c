@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 16:54:49 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:40 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/04 10:43:15 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@ int	b_pwd(void)
 	current_dir = getcwd(NULL, 0);
 	if (!current_dir)
 		return (custom_perror("pwd", NULL, ERROR));
-	printf("%s\n", current_dir);
+	ft_putendl_fd(current_dir, STDOUT_FILENO);
 	free(current_dir);
 	return (SUCCESS);
 }

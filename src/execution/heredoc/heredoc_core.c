@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 19:56:44 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 19:41:59 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/02 00:32:50 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,16 +42,8 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
 	while (exit_code == HEREDOC_CONTINUE)
 	{
 		input = readline("here-document> ");
-		if (g_exit_status == (128 + SIGINT))
-		{
-			g_exit_status = 0;
-			if (input)
-				free(input);
-			exit_code = 128 + SIGINT;
-			break ;
-		}
 		exit_code = handle_heredoc_signals(delimiter, input);
-		if (expand)
+		if (expand && exit_code == HEREDOC_CONTINUE)
 		{
 			input = expand_str(input);
 			if (!input)
@@ -62,6 +54,7 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
 			if (exit_code == HEREDOC_CONTINUE)
 				ft_putendl_fd(input, fd);
 			free(input);
+			input = NULL;
 		}
 	}
 	return (exit_code);
@@ -142,18 +135,20 @@ static int	heredoc_initialization(int *fd, char **delimiter, char **file_name)
  */
 int	heredoc(char **file_name_ptr, char **delimiter)
 {
-	int		exit_code; 
-	int		expand;
-	int		fd;
+	int	exit_code;
+	int	expand;
+	int	fd;
 
 	if (!delimiter || !*delimiter || !file_name_ptr)
 		return (ERROR);
 	expand = heredoc_initialization(&fd, delimiter, file_name_ptr);
 	if (expand == -1)
 		return (ERROR);
+	set_signals(true);
 	rl_on_new_line();
 	exit_code = process_heredoc_input(expand, fd, *delimiter);
 	rl_on_new_line();
+	set_signals(false);
 	better_close(&fd);
 	return (exit_code);
 }

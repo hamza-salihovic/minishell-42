@@ -6,11 +6,40 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:44 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/05 14:09:05 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../../includes/minishell.h"
+
+static char	*trim_value_spaces(char *var_name, char *delimiter_ptr)
+{
+	char	*trimmed_arg;
+	char	*value;
+	char	*key;
+
+	if (!var_name || !delimiter_ptr)
+		return (NULL);
+	value = NULL;
+	if (delimiter_ptr + 1)
+	{
+		value = ft_strtrim(delimiter_ptr + 1, " ");
+		if (!value)
+			return (NULL);
+	}
+	key = ft_strjoin(var_name, "=");
+	if (!key)
+	{
+		if (value)
+			free(value);
+		return (NULL);
+	}
+	trimmed_arg = ft_strjoin(key, value);
+	free(key);
+	if (value)
+		free(value);
+	return (trimmed_arg);
+}
 
 /**
  * @brief Overwrites an existing environment variable with a new value
@@ -88,6 +117,7 @@ static int	append_env_var(char *arg, char ***env_ptr)
 int	set_env_var(char *arg, char ***env_ptr)
 {
 	int		env_pos;
+	int		exit_code;
 	char	*var_name;
 	char	*delimiter_ptr;
 
@@ -98,8 +128,14 @@ int	set_env_var(char *arg, char ***env_ptr)
 	if (!var_name)
 		return (std_error("export_with_args.c/99", MEM_FAIL));
 	env_pos = env_var_pos(var_name, (const char **)*env_ptr);
+	arg = trim_value_spaces(var_name, delimiter_ptr);
 	free(var_name);
+	if (!arg)
+		return (ERROR);
 	if (env_pos >= 0)
-		return (overwrite_var(env_pos, arg, *env_ptr));
-	return (append_env_var(arg, env_ptr));
+		exit_code = overwrite_var(env_pos, arg, *env_ptr);
+	else
+		exit_code = append_env_var(arg, env_ptr);
+	free(arg);
+	return (exit_code);
 }

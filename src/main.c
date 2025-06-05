@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/30 14:47:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/04 14:59:29 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,45 +66,58 @@ static void	token_printer(t_token *tokens)
 }
 */
 
-void	main_cleanup(char *in, t_token **token)
+void	main_cleanup(char **input, t_token **token)
 {
-	if (in)
-		free(in);
-	free_token_list(token);
+	if (input && *input)
+	{
+		free(*input);
+		*input = NULL;
+	}
+	if (token)
+		free_token_list(token);
 }
 
 int	main(int argc, char **argv, char **envp)
 {
 	(void)argc;
 	(void)argv;
-	char		*input;
-	t_token		*token;
-	t_command	*commands;
+	char		*input = NULL;
+	t_token		*token = NULL;
+	t_command	*commands = NULL;
 	char		**env_copy = deep_copy_string_array((const char **)envp);
-	int			last_exit;
+	int			last_exit = 0;
 
-	set_up_signals();
+	set_signals(false);
 	while (1)
 	{
 		input = readline("minishell> ");
-		if (!input)
-			break ;
 		if (g_exit_status == (128 + SIGINT))
 		{
 			last_exit = g_exit_status;
 			g_exit_status = 0;
 		}
+		if (!input)
+			break ;
 		add_history(input);
 		token = parse_input_to_tokens(input);
 		commands = create_commandlst(&token);
-		main_cleanup(input, &token);
+		main_cleanup(&input, &token);
+		expander_loop(commands, (const char **)env_copy);
 		last_exit = execute(last_exit, commands, &env_copy);
 		if (single_exit_command(commands))
 			break ;
-		free_commands(commands);
+		if (commands)
+		{
+			free_commands(commands);
+			commands = NULL;
+		}
 	}
 	rl_clear_history();
-	free_commands(commands);
+	if (commands)
+	{
+		free_commands(commands);
+		commands = NULL;
+	}
 	free_pointer_array((void **)env_copy);
 	ft_putstr_fd("exit\n", STDERR_FILENO);
 	return (g_exit_status);

@@ -413,3 +413,4 @@ test_execute
 test_command_parser
 test_token_parser
 minishell
+test_quotes

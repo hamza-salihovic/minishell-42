@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 11:36:48 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/30 23:54:11 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/03 13:43:38 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,8 +24,6 @@
  * @param exit_code Integer exit status to be returned by the process.
  *                  Should be EXIT_SUCCESS (0) for successful execution or
  *                  EXIT_FAILURE (1) for errors.
- * @param command   Pointer to the command structure to be freed. Can be NULL,
- *                  in which case command cleanup is skipped.
  * @param exec      Pointer to executor structure containing resources to
  *                  clean up. Can be NULL, in which case executor cleanup
  *                  is skipped.
@@ -35,13 +33,8 @@
  * @warning This function terminates the calling process. Do not call from
  *          the main shell process unless intentional termination is desired.
  */
-void	exit_child(int exit_code, t_command *command, t_executor *exec)
+void	exit_child(int exit_code, t_executor *exec)
 {
-	if (command)
-	{
-		free_commands(command);
-		command = NULL;
-	}
 	if (exec)
 	{
 		if (exec->commands)
@@ -60,6 +53,7 @@ void	exit_child(int exit_code, t_command *command, t_executor *exec)
 			exec->pids = NULL;
 		}
 		free_pointer_array((void **)*(exec->env_ptr));
+		free_pointer_array((void **)exec->heredoc_filename);
 	}
 	exit(exit_code);
 }

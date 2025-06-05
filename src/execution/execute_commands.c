@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 11:33:48 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/30 23:54:19 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/03 13:40:49 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,16 +90,16 @@ pid_t	execute_command(t_command *command, t_executor *exec)
 	if (pid == 0)
 	{
 		if (process_redirects(command, exec) == ERROR)
-			exit_child(EXIT_FAILURE, command, exec);
+			exit_child(EXIT_FAILURE, exec);
 		if (is_builtin(command->args))
-			exit_child(execute_builtin(command->args, exec), command, exec);
+			exit_child(execute_builtin(command->args, exec), exec);
 		cmd_path = get_cmd_path(command->args, *(exec->env_ptr));
 		if (!cmd_path)
-			exit_child(EXIT_FAILURE, command, exec);
+			exit_child(EXIT_FAILURE, exec);
 		execve(cmd_path, command->args, *(exec->env_ptr));
 		free(cmd_path);
 		custom_perror("execution", (command->args)[0], 0);
-		exit_child(EXIT_FAILURE, command, exec);
+		exit_child(EXIT_FAILURE, exec);
 	}
 	return (pid);
 }

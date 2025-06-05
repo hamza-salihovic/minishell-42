@@ -6,101 +6,119 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:20:52 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:33 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/04 14:51:22 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
 /**
- * @brief Appends a new argument to a string with space separation
- * 
- * This function either initializes a new string if the target is empty or
- * appends a new argument to an existing string with a space between them.
- * It manages memory allocation and deallocation internally.
- * 
- * @param output_buffer Pointer to the string where the
- * new argument will be appended
- * @param new_arg The string to append
- * @return SUCCESS, or ERROR on failure
- * @note Deallocates the original string during concatenation
+ * @brief Validates whether a string represents a valid -n flag for echo.
+ *
+ * This function checks if the provided string is a valid -n flag that
+ * suppresses the trailing newline in echo output. A valid -n flag must
+ * start with a hyphen followed by one or more 'n' characters and nothing
+ * else (e.g., "-n", "-nn", "-nnn").
+ *
+ * @param str The string to validate as a potential -n flag. Can be NULL.
+ * @return True if the string is a valid -n flag, false otherwise.
+ * @note Returns false for NULL input or any string that doesn't match
+ *       the exact pattern of '-' followed by one or more 'n' characters.
  */
-static int	concat_with_space(char **output_buffer, char *new_arg)
+static bool	is_valid_n_flag(char *str)
 {
-	char	*joined_string;
+	int	char_index;
 
-	if (!*output_buffer)
-	{
-		*output_buffer = ft_calloc(1, 1);
-		if (!*output_buffer)
-			return (std_error("echo.c/36", MEM_FAIL));
-	}
-	else
-	{
-		joined_string = ft_strjoin(*output_buffer, " ");
-		free(*output_buffer);
-		if (!joined_string)
-			return (std_error("echo.c/43", MEM_FAIL));
-		*output_buffer = joined_string;
-	}
-	joined_string = ft_strjoin(*output_buffer, new_arg);
-	free(*output_buffer);
-	if (!joined_string)
-		return (std_error("echo.c/49", MEM_FAIL));
-	*output_buffer = joined_string;
-	return (SUCCESS);
+	char_index = 0;
+	if (!str || str[char_index] != '-')
+		return (false);
+	char_index++;
+	if (str[char_index] != 'n')
+		return (false);
+	while (str[char_index] == 'n')
+		char_index++;
+	return (str[char_index] == '\0');
 }
 
 /**
- * @brief Built-in echo command implementation
- * 
- * Simulates the behavior of the shell's echo command. Outputs the given
- * arguments to stdout and appends a newline character unless the -n flag
- * is provided. Arguments are space-separated in the output.
- * 
- * @param args Array of strings containing command and its arguments
- * @return SUCCESS, or ERROR on failure
- * @note Expects args[0] to be the command name "echo"
- * @note Supports the -n flag to suppress the trailing newline
+ * @brief Prints command-line arguments separated by single spaces.
+ *
+ * This function outputs all provided arguments to standard output,
+ * separating each argument with a single space character. The first
+ * argument is printed without a leading space, and subsequent arguments
+ * are preceded by a space.
+ *
+ * @param args Array of string arguments to print. Can be NULL or empty.
+ * @note If args is NULL or args[0] is NULL, the function returns early
+ *       without printing anything.
+ * @note Output is written directly to STDOUT_FILENO without buffering.
+ */
+static void	print_args(char **args)
+{
+	int	arg_index;
+
+	if (!args || !args[0])
+		return ;
+	ft_putstr_fd(args[0], STDOUT_FILENO);
+	arg_index = 1;
+	while (args[arg_index])
+	{
+		ft_putchar_fd(' ', STDOUT_FILENO);
+		ft_putstr_fd(args[arg_index], STDOUT_FILENO);
+		arg_index++;
+	}
+}
+
+/**
+ * @brief Implements the echo builtin command for the minishell.
+ *
+ * This function replicates the behavior of the standard echo command,
+ * including support for the -n flag which suppresses the trailing
+ * newline. It processes multiple consecutive -n flags and prints all
+ * remaining arguments separated by spaces. The function follows POSIX
+ * echo behavior where multiple -n flags are treated as a single flag.
+ *
+ * @param args Array of command arguments where args[0] is the command
+ *             name ("echo") and subsequent elements are the arguments
+ *             to echo. Must not be NULL.
+ * @return SUCCESS (0) on successful execution, or an error code from
+ *         std_error() if insufficient arguments are provided.
+ * @note The -n flag can appear multiple times consecutively (e.g.,
+ *       "-n", "-nn", "-nnn") and all will be consumed to suppress
+ *       the newline.
+ * @see print_args() for argument output implementation
+ * @see is_valid_n_flag() for -n flag validation logic
  */
 int	b_echo(char **args)
 {
-	char	*output_string;
-	int		print_newline;
-	int		current_arg_pos;
+	bool	suppress_newline;
+	int		arg_index;
 
 	if (!args || !args[0])
 		return (std_error("echo", FEW_ARGS));
-	print_newline = 1;
-	if (args[1] && ft_strncmp("-n", args[1], 3) == 0)
-		print_newline = 0;
-	current_arg_pos = 2 - print_newline;
-	output_string = NULL;
-	while (args[current_arg_pos])
-	{
-		if (concat_with_space(&output_string, args[current_arg_pos]) == ERROR)
-			return (ERROR);
-		current_arg_pos++;
-	}
-	if (output_string)
-	{
-		ft_putstr_fd(output_string, STDOUT_FILENO);
-		free(output_string);
-	}
-	if (print_newline)
+	suppress_newline = false;
+	arg_index = 1;
+	while (args[arg_index] && is_valid_n_flag(args[arg_index]))
+		arg_index++;
+	if (arg_index > 1)
+		suppress_newline = true;
+	print_args(args + arg_index);
+	if (!suppress_newline)
 		ft_putchar_fd('\n', STDOUT_FILENO);
 	return (SUCCESS);
 }
 
-//cmp:
-//make -C libft/
-//cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
+// cmp:
+// make -C libft/
+// cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
 /*
 fct:
-int main(int i, char **c)
+int	main(int i, char **c)
 {
+	int	res;
+
 	(void)i;
-	int res = b_echo(c);
+	res = b_echo(c);
 	return (res);
 }
 */

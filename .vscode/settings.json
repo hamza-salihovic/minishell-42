@@ -30,6 +30,7 @@
 	"commandlst",
 	"heredocs",
 	"minishell",
+	"putendl",
 	"putnbr",
 	"redirections"
 ]

@@ -6,7 +6,7 @@
 #    By: vpoka                                      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/05/31 00:28:09 by vpoka            ###   ########.fr        #
+#    Updated: 2025/06/04 15:00:37 by vpoka            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -26,6 +26,7 @@ SRCS = $(SRC_DIR)/main.c \
        $(wildcard $(SRC_DIR)/built-ins/*/*.c) \
        $(wildcard $(SRC_DIR)/execution/*.c) \
 	   $(wildcard $(SRC_DIR)/execution/*/*.c) \
+	   $(wildcard $(SRC_DIR)/expansion/*.c) \
        $(wildcard $(SRC_DIR)/parsing/*.c) \
        $(wildcard $(SRC_DIR)/utils/*.c)
 
@@ -125,9 +126,9 @@ test_builtin: $(LIBFT) tests/test_builtin.c $(wildcard src/built-ins/*.c) $(wild
 	$(CC) $(CFLAGS) tests/test_builtin.c $(wildcard src/built-ins/*.c) $(wildcard src/built-ins/*/*.c) libft/libft.a -o test_builtin
 	@echo "$(CYAN)$(BOLD)-> to run tests: ./test_builtin [command] [args]$(RESET)"
 
-test_quotes: $(LIBFT) tests/test_quote_removal.c src/execution/expand_quotes.c
+test_quotes: $(LIBFT) tests/test_quote_removal.c src/utils/quotes_remover.c
 	@echo "$(BLUE)mBuilding test_quotes...$(RESET)"
-	$(CC) $(CFLAGS) tests/test_quote_removal.c src/execution/expand_quotes.c libft/libft.a -o test_quotes
+	$(CC) $(CFLAGS) tests/test_quote_removal.c src/utils/quotes_remover.c libft/libft.a -o test_quotes
 	@echo "$(CYAN)$(BOLD)->    Running tests...$(RESET)"
 	@./test_quotes
 

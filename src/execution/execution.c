@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:05:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/30 23:54:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/04 15:29:46 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,11 +38,11 @@ static int	setup_execution(t_command *commands, t_executor *exec)
 	exec->heredoc_filename = setup_heredocs(commands);
 	if (!exec->heredoc_filename && count_heredocs(commands) > 0)
 		return (ERROR);
-	if (!(exec->cmd_count == 1 && is_builtin(commands->args)))
+	if (exec->cmd_count > 1 || !is_builtin(commands->args))
 	{
 		exec->pids = ft_calloc(exec->cmd_count + 1, sizeof(pid_t));
 		if (!exec->pids)
-			return (std_error("execution: execution.c/45", MEM_FAIL));
+			return (std_error("execution.c/45", MEM_FAIL));
 	}
 	if (exec->cmd_count > 1 && create_pipes(&(exec->pipes), commands) == ERROR)
 	{
@@ -117,6 +117,7 @@ int	execute(int last_exit, t_command *commands, char ***env_ptr)
 		return (0);
 	ft_memset(&exec, 0, sizeof(t_executor));
 	exec.env_ptr = env_ptr;
+	exec.commands = commands;
 	exec.last_exit = last_exit;
 	if (setup_execution(commands, &exec) == EXIT_FAILURE)
 		return (EXIT_FAILURE);
