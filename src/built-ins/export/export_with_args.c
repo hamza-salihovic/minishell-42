@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/05 15:45:45 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/15 19:22:21 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,11 +41,11 @@ static int	overwrite_var(int env_index, char *arg, char **env)
 {
 	char	*new_env_var;
 
+	if (!env[env_index])
+		return (ERROR);
 	new_env_var = ft_strdup(arg);
 	if (!new_env_var)
 		return (std_error("export_with_args.c/84", MEM_FAIL));
-	if (!env[env_index])
-		return (ERROR);
 	free(env[env_index]);
 	env[env_index] = new_env_var;
 	return (SUCCESS);
@@ -82,10 +82,10 @@ static int	append_env_var(char *arg, char ***env_ptr)
 	char	**updated_env;
 	int		env_var_index;
 
-	updated_env = ft_calloc((count_array_elements((const void **)*env_ptr) + 2),
+	updated_env = w_calloc((count_array_elements((const void **)*env_ptr) + 2),
 			sizeof(char *));
 	if (!updated_env)
-		return (std_error("export_with_args.c/120", MEM_FAIL));
+		return (ERROR);
 	env_var_index = 0;
 	while (env_ptr && *env_ptr && (*env_ptr)[env_var_index])
 	{

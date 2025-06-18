@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/01 17:07:54 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/13 12:17:51 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@
 # include "expansion.h"
 # include "execution.h"
 # include "builtins.h"
+# include "heredoc.h"
 # include "signals.h"
 # include "utils.h"
 

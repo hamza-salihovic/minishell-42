@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:50 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/13 12:32:46 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,27 +44,42 @@ static bool	is_invalid_identifier(char *arg)
 }
 
 /**
- * @brief Execute the export built-in command.
+ * @brief Implements the shell builtin export command functionality.
  *
- * If called without arguments, it prints the current environment variables,
- * sorted alphabetically, with "declare -x " prefix.
- * If called with arguments, it attempts to add or modify variables in the
- * environment. It validates each argument's format before setting it.
+ * This function handles the export builtin command, which is used to
+ * set environment variables and display them. When called without
+ * arguments, it displays all environment variables in sorted order.
+ * When called with arguments, it validates each argument as a valid
+ * variable identifier and sets the corresponding environment variable.
  *
- * @param args Null-terminated array of strings containing the command and its
- *             arguments. args[0] is "export".
- * @param env_ptr Pointer to the environment variables array (char **). This
- *                allows the function to modify the environment.
- * @return int SUCCESS, or ERROR if memory allocation fails
- *             during environment modification or if essential pointers are NULL.
- *             Prints error messages to STDERR for invalid identifiers but
- *             continues processing other arguments.
- * @note Modifies the environment pointed to by env_ptr.
+ * @param args Array of command arguments where args[0] is "export" and
+ *             args[1..n] are variable assignments in the format "VAR=value"
+ *             or just "VAR" to declare without assignment.
+ * @param env_ptr Double pointer to the environment array. This allows the
+ *                function to modify the environment by reallocating the
+ *                array if necessary when adding new variables.
+ *
+ * @return SUCCESS (0) if all operations completed successfully, or ERROR (1)
+ *         if any invalid identifiers were encountered. Returns ERROR
+ *         immediately on memory allocation failures.
+ *
+ * @note If no arguments are provided (only "export"), the function displays
+ *       all environment variables in sorted order using
+ *       print_sorted_env_vars().
+ * @note Invalid identifiers generate error messages to stderr but do not
+ *       stop processing of remaining arguments.
+ * @note The function modifies the environment array pointed to by env_ptr,
+ *       potentially reallocating it to accommodate new variables.
+ *
+ * @see is_invalid_identifier()
+ * @see set_env_var()
+ * @see print_sorted_env_vars()
  */
 int	b_export(char **args, char ***env_ptr)
 {
 	char	**env;
 	int		arg_index;
+	int		exit_code;
 
 	if (!args || !*args || !env_ptr || !*env_ptr)
 		return (ERROR);
@@ -72,6 +87,7 @@ int	b_export(char **args, char ***env_ptr)
 	arg_index = 1;
 	if (!args[arg_index])
 		return (print_sorted_env_vars((const char **)env));
+	exit_code = SUCCESS;
 	while (args[arg_index])
 	{
 		if (is_invalid_identifier(args[arg_index]))
@@ -79,22 +95,25 @@ int	b_export(char **args, char ***env_ptr)
 			ft_putstr_fd("minishell: export: '", STDERR_FILENO);
 			ft_putstr_fd(args[arg_index], STDERR_FILENO);
 			ft_putstr_fd("': invalid input\n", STDERR_FILENO);
+			exit_code = ERROR;
 		}
 		else if (set_env_var(args[arg_index], env_ptr))
 			return (ERROR);
 		arg_index++;
 	}
-	return (SUCCESS);
+	return (exit_code);
 }
 
 // comp:
 // make -C libft/
-//cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
+// cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
 /*
 fct:
-int main(int i, char **c, char **e)
+int	main(int i, char **c, char **e)
 {
-	char **ec = deep_copy_string_array((const char **)e);
+	char	**ec;
+
+	ec = deep_copy_string_array((const char **)e);
 	builtin_export(c, &ec);
 	free_pointer_array((void **)ec);
 	return (0);

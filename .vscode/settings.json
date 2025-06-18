@@ -32,6 +32,7 @@
 	"minishell",
 	"putendl",
 	"putnbr",
-	"redirections"
+	"redirections",
+	"shlvl"
 ]
 }

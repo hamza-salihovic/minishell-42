@@ -6,11 +6,13 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/29 08:09:24 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 09:20:38 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/07 10:25:29 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
+
+
 
 /**
  * @brief Validates fusion parameters and handles edge cases for string
@@ -100,18 +102,21 @@ static void	fusion_creator(t_fusion_data *data)
 {
 	while (data->src && *data->src)
 	{
-		if (data->src < data->begin && *data->src == '$')
+		if(*data->src == '$' && data->src < data->begin)
+		{
 			data->src++;
-		if (data->src == data->begin)
+		}
+		else if (data->src == data->begin)
 		{
 			data->src += ft_strlen(data->placeholder);
 			if (*data->value)
 				ft_memcpy(data->fusion, data->value, ft_strlen(data->value));
 			data->fusion += ft_strlen(data->value);
 		}
-		if (!*data->src)
-			break ;
-		*data->fusion++ = *data->src++;
+		else
+		{
+			*data->fusion++ = *data->src++;
+		}
 	}
 	*data->fusion = '\0';
 }
@@ -149,9 +154,11 @@ static char	*fusion_str(char *src, char *placeholder, char *value)
 
 	if (is_src_same_as_place_h(src, placeholder, value))
 		return (validate_fusion(src, placeholder, value));
-	begin = ft_strnstr(src, placeholder, ft_strlen(src));
+	begin = src;	//fix this :this finds the first occurrence of placeholder in src but not the valid one
 	if (!begin)
 		return (ft_strdup(src));
+	go_to_valid_dollar_pos(&begin);
+	//begin++;
 	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder))
 			+ (ft_strlen(value)));
 	fusion = w_malloc(size_malloc + 1);

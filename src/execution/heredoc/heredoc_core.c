@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 19:56:44 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/02 00:32:50 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/16 14:17:52 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,12 +38,12 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
 	char	*input;
 	int		exit_code;
 
-	exit_code = HEREDOC_CONTINUE;
-	while (exit_code == HEREDOC_CONTINUE)
+	exit_code = CONTINUE_HEREDOC;
+	while (exit_code == CONTINUE_HEREDOC)
 	{
-		input = readline("here-document> ");
+		input = w_readline(true);
 		exit_code = handle_heredoc_signals(delimiter, input);
-		if (expand && exit_code == HEREDOC_CONTINUE)
+		if (expand && exit_code == CONTINUE_HEREDOC)
 		{
 			input = expand_str(input);
 			if (!input)
@@ -51,7 +51,7 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
 		}
 		if (input)
 		{
-			if (exit_code == HEREDOC_CONTINUE)
+			if (exit_code == CONTINUE_HEREDOC)
 				ft_putendl_fd(input, fd);
 			free(input);
 			input = NULL;
@@ -91,7 +91,7 @@ static int	heredoc_initialization(int *fd, char **delimiter, char **file_name)
 	*file_name = generate_unique_heredoc_filename();
 	if (!*file_name)
 		return (-1);
-	*fd = open(*file_name, O_CREAT | O_WRONLY);
+	*fd = open(*file_name, O_CREAT | O_WRONLY, 0644);
 	if (*fd == -1)
 		return (custom_perror("execution: heredoc", NULL, -1));
 	expand = !has_quotes(*delimiter);
@@ -144,11 +144,8 @@ int	heredoc(char **file_name_ptr, char **delimiter)
 	expand = heredoc_initialization(&fd, delimiter, file_name_ptr);
 	if (expand == -1)
 		return (ERROR);
-	set_signals(true);
 	rl_on_new_line();
 	exit_code = process_heredoc_input(expand, fd, *delimiter);
-	rl_on_new_line();
-	set_signals(false);
 	better_close(&fd);
 	return (exit_code);
 }

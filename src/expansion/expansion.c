@@ -12,6 +12,33 @@
 
 #include "../../includes/minishell.h"
 
+void go_to_valid_dollar_pos(char **str)
+{
+	char 	*dollar_pos;
+	bool	is_single_quoted;
+	bool	is_double_quoted;
+	is_single_quoted = false;
+	is_double_quoted = false;
+	if (!str || !*str || !**str)
+		return ;
+	dollar_pos = *str;
+	while (dollar_pos && *dollar_pos)
+	{
+		if (*dollar_pos == '\'' && !is_double_quoted)
+			is_single_quoted = !is_single_quoted;
+		else if (*dollar_pos == '"' && !is_single_quoted)
+			is_double_quoted = !is_double_quoted;
+		else if (*dollar_pos == '$' && !is_single_quoted && (ft_isalpha(*(dollar_pos + 1)) || *(dollar_pos + 1) == '_' || *(dollar_pos + 1) == '?'))
+		{
+			dollar_pos++;
+			*str = dollar_pos;
+			return;
+		}
+		dollar_pos++;
+	}
+	*str = NULL;
+}
+
 /**
  * @brief Coordinates variable resolution and string fusion for expansion
  * @details Orchestrates the complete variable expansion process by first
@@ -74,19 +101,17 @@ static char	*update_expanded_str(char *str, char *placeholder, const char **env)
 char	*expand(char *current_str, const char **env)
 {
 	char	*var_name;
+	char	*pos_of_dollar;
 	int		i;
 
 	i = 0;
+	pos_of_dollar = current_str;
 	if (!current_str || !is_dollar(current_str))
 		return (current_str);
-	while (current_str[i] && current_str[i] != '$')
-	{
-		i++;
-	}
-	if (current_str[i] == '\0' || current_str[i + 1] == '\0')
+	go_to_valid_dollar_pos(&pos_of_dollar);
+	if (!pos_of_dollar || pos_of_dollar[i] == '\0')
 		return (current_str);
-	i++;
-	var_name = parse_var_name(current_str + i);
+	var_name = parse_var_name(pos_of_dollar);
 	if (!var_name)
 	{
 		return (current_str);

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 09:10:42 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/07 09:29:47 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,33 +16,42 @@
  * @brief Detects expandable dollar signs in string based on quote context
  * @details Scans string for '$' characters that are eligible for variable
  *          expansion. Single quotes prevent expansion while double quotes
- *          allow it.
+ *          allow it. Properly handles nested quotes.
  *
  * @param str Input string to analyze (must be null-terminated)
  * @return 1 if expandable '$' found, 0 if no expansion needed or NULL input
  *
  * @note Single-quoted sections disable expansion entirely
  * @note Double-quoted sections preserve expansion capability
+ * @note Single quotes inside double quotes are treated as literal characters
  * @see expand() for expansion logic implementation
  *
  * @code
- * is_dollar("$HOME");          // Returns 1
- * is_dollar("'$HOME'");        // Returns 0 (single quoted)
- * is_dollar("\"$HOME\"");      // Returns 1 (double quoted)
+ * is_dollar("$HOME");              // Returns 1
+ * is_dollar("'$HOME'");            // Returns 0 (single quoted)
+ * is_dollar("\"$HOME\"");          // Returns 1 (double quoted)
+ * is_dollar("\"This is '$USER'\"");
+ * // Returns 1 (single quotes inside double quotes)
  * @endcode
  */
 int	is_dollar(char *str)
 {
 	bool	is_single_quoted;
+	bool	is_double_quoted;
 
 	if (!str)
 		return (0);
 	is_single_quoted = false;
+	is_double_quoted = false;
 	while (*str)
 	{
-		if (*str == '\'')
+		if (*str == '\'' && !is_double_quoted)
 		{
 			is_single_quoted = !is_single_quoted;
+		}
+		else if (*str == '"' && !is_single_quoted)
+		{
+			is_double_quoted = !is_double_quoted;
 		}
 		else if (*str == '$' && !is_single_quoted)
 		{
@@ -85,7 +94,7 @@ char	*parse_var_name(char *input)
 		return (NULL);
 	if (*input == '?')
 		return (ft_strdup("?"));
-	if (!ft_isalpha(*input) && *input != '_')
+	if (!ft_isalpha(*input) && *input != '_' && *input != '$')
 		return (NULL);
 	length = 1;
 	while (is_valid_variable_char(input[length]))

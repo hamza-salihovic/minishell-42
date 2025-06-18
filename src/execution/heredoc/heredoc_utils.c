@@ -6,30 +6,14 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/24 16:44:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/02 21:40:53 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/18 13:16:16 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../../includes/minishell.h"
 
-/**
- * @brief Expands environment variables and escape sequences in a string.
- *
- * This function processes a string to expand environment variables and
- * handle escape sequences. Currently serves as a placeholder for future
- * implementation of variable expansion functionality in heredoc contexts.
- *
- * @param str The input string to be expanded for environment variables
- *            and escape sequences.
- *
- * @return A pointer to the expanded string. Currently returns the input
- *         string unchanged as this is a placeholder implementation.
- *
- * @note This is a placeholder function that will be implemented in the
- *       future. Currently returns the input string without modification.
- * @note The caller should not free the returned pointer if it points to
- *       the same memory as the input parameter.
- */
+// place holder
+// -> need to implement the expander from hamza
 char	*expand_str(char *str)
 {
 	return (str);
@@ -78,11 +62,8 @@ static bool	matches_heredoc_delimiter(char *input, char *delimiter)
  */
 int	handle_heredoc_signals(char *delimiter, char *input)
 {
-	if (g_exit_status == (128 + SIGINT))
-	{
-		g_exit_status = 0;
+	if (g_exit_status == SIGINT)
 		return (128 + SIGINT);
-	}
 	if (!input)
 	{
 		ft_putstr_fd("minishell: here-document delimited ", STDOUT_FILENO);
@@ -93,7 +74,7 @@ int	handle_heredoc_signals(char *delimiter, char *input)
 	}
 	if (matches_heredoc_delimiter(input, delimiter))
 		return (SUCCESS);
-	return (HEREDOC_CONTINUE);
+	return (CONTINUE_HEREDOC);
 }
 
 /**

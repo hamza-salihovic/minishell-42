@@ -6,11 +6,14 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 17:40:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/06 19:18:57 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/04 15:11:50 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
+
+// Global variable needed by expansion_utils.c and signals.c
+int g_exit_status = 0;
 
 #define GREEN "\033[0;32m"
 #define RED "\033[0;31m"
@@ -110,7 +113,10 @@ int	main(void)
 	run_test("echo \"hello world\"                   'foo'", "Mixed quoted string with many spaces in between");
 	run_test("echo \"hello\"world", "Double quoted string without space");
 	run_test("echo \"hello world\"", "Double quoted string with space");
-	run_test("echo hello > file1.txt > file2.txt > file3.txt > file4.txt < foo.txt | cat < input.txt | ls -l > output.txt < input.txt", "Complex command with multiple redirections and pipes");
-	print_line();
-	return (0);
+run_test("echo hello > file1.txt > file2.txt > file3.txt > file4.txt < foo.txt | cat < input.txt | ls -l > output.txt < input.txt", "Complex command with multiple redirections and pipes");
+// Variable assignment tests
+run_test("export TEST='hello'", "Export with single-quoted value");
+run_test("echo TEST='hello'", "Echo with variable assignment syntax");
+print_line();
+return (0);
 }

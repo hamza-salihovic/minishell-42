@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/23 16:30:10 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/28 20:03:29 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/15 18:13:57 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,52 +15,59 @@
 /**
  * @brief Finds the next heredoc redirection in the command chain.
  *
- * Searches through the command chain starting from the given command and
- * redirect positions to locate the next heredoc redirection. The function
- * iterates through all redirections of each command until it finds a
- * TOKEN_REDIR_HEREDOC type or exhausts all commands.
+ * Iterates through the command chain and their redirections to locate
+ * the next redirection of type TOKEN_REDIR_HEREDOC. Updates the provided
+ * pointers to point to the command and redirection where the heredoc
+ * was found. If no heredoc is found in the current command's redirections,
+ * the function advances to the next command in the chain.
  *
- * @param command A pointer to the current command in the command chain.
- *                Can be NULL, in which case the function returns ERROR.
- * @param redirect A pointer to the current redirection in the redirect
- *                 chain. Can be NULL, causing the function to move to
- *                 the next command.
- * @return SUCCESS (0) if a heredoc redirection is found, ERROR (1)
- *         otherwise.
- * @note The function modifies the traversal state but does not modify
- *       the actual command or redirect structures.
+ * @param command_ptr A pointer to a pointer to the current command being
+ *                    examined. Will be updated to point to the command
+ *                    containing the found heredoc redirection.
+ * @param redirect_ptr A pointer to a pointer to the current redirection
+ *                     being examined. Will be updated to point to the
+ *                     found heredoc redirection.
+ * @return SUCCESS (0) if a heredoc redirection is found, ERROR (1) if
+ *         no heredoc redirection is found or if either pointer parameter
+ *         is NULL.
+ * @note The function modifies the pointed-to pointers to advance through
+ *       the command chain and redirection lists. Both command_ptr and
+ *       redirect_ptr must be valid non-NULL pointers to pointers.
  */
-int	next_heredoc_redirect(t_command *command, t_redir *redirect)
+int	next_heredoc_redir(t_command **command_ptr, t_redir **redirect_ptr)
 {
-	while (command)
+	if (!command_ptr || !redirect_ptr)
+		return (ERROR);
+	while ((*command_ptr))
 	{
-		while (redirect)
+		while ((*redirect_ptr))
 		{
-			if (redirect->type == TOKEN_REDIR_HEREDOC)
+			if ((*redirect_ptr)->type == TOKEN_REDIR_HEREDOC)
 				return (SUCCESS);
-			redirect = redirect->next;
+			(*redirect_ptr) = (*redirect_ptr)->next;
 		}
-		command = command->next;
-		if (command)
-			redirect = command->redirects;
+		(*command_ptr) = (*command_ptr)->next;
+		if ((*command_ptr))
+			(*redirect_ptr) = (*command_ptr)->redirects;
 	}
 	return (ERROR);
 }
 
 /**
- * @brief Counts the total number of heredoc redirections in command chain.
+ * @brief Counts the total number of heredoc redirections in the command chain.
  *
  * Traverses the entire command chain and counts all redirections of type
- * TOKEN_REDIR_HEREDOC. This function is used to determine the size needed
- * for heredoc filename arrays during the setup phase.
+ * TOKEN_REDIR_HEREDOC. This function is used to determine the size of
+ * the array needed to store heredoc filenames during setup.
  *
  * @param command A pointer to the first command in the command chain.
  *                If NULL, the function returns 0.
- * @return The total count of heredoc redirections found across all
- *         commands. Returns 0 if no heredocs are found or if the
- *         command parameter is NULL.
- * @note This function uses next_heredoc_redirect() internally to locate
- *       each heredoc redirection.
+ * @return The total number of heredoc redirections found in the command
+ *         chain. Returns 0 if no heredocs are found or if command is NULL.
+ * @note This function uses next_heredoc_redir() internally to iterate
+ *       through all heredoc redirections. It does not modify the command
+ *       chain structure.
+ * @see next_heredoc_redir()
  */
 int	count_heredocs(t_command *command)
 {
@@ -68,10 +75,12 @@ int	count_heredocs(t_command *command)
 	t_redir		*current_redirect;
 	int			heredoc_counter;
 
+	if (!command)
+		return (0);
 	heredoc_counter = 0;
 	current_command = command;
 	current_redirect = current_command->redirects;
-	while (next_heredoc_redirect(current_command, current_redirect) == SUCCESS)
+	while (next_heredoc_redir(&current_command, &current_redirect) == SUCCESS)
 	{
 		heredoc_counter++;
 		current_redirect = current_redirect->next;
@@ -93,8 +102,9 @@ int	count_heredocs(t_command *command)
  *         success, NULL if no heredocs are found or if memory allocation
  *         fails.
  * @note Calls std_error() with MEM_FAIL and returns the allocated array
- *       (which may be NULL) if ft_calloc() fails. The caller is
+ *       (which may be NULL) if w_calloc() fails. The caller is
  *       responsible for freeing the returned array.
+ * @see count_heredocs()
  */
 static char	**allocate_heredoc_array(t_command *command)
 {
@@ -104,9 +114,7 @@ static char	**allocate_heredoc_array(t_command *command)
 	heredoc_count = count_heredocs(command);
 	if (heredoc_count < 1)
 		return (NULL);
-	heredoc_array = ft_calloc(heredoc_count + 1, sizeof(char *));
-	if (!heredoc_array)
-		std_error("execution: heredoc", MEM_FAIL);
+	heredoc_array = w_calloc(heredoc_count + 1, sizeof(char *));
 	return (heredoc_array);
 }
 
@@ -130,6 +138,9 @@ static char	**allocate_heredoc_array(t_command *command)
  * @warning The returned array and all heredoc files must be properly
  *          cleaned up to avoid resource leaks and temporary file
  *          accumulation.
+ * @see heredoc()
+ * @see heredoc_cleanup()
+ * @see allocate_heredoc_array()
  */
 char	**setup_heredocs(t_command *command)
 {
@@ -146,7 +157,7 @@ char	**setup_heredocs(t_command *command)
 	file_index = 0;
 	current_command = command;
 	current_redirect = current_command->redirects;
-	while (next_heredoc_redirect(current_command, current_redirect) == SUCCESS)
+	while (next_heredoc_redir(&current_command, &current_redirect) == SUCCESS)
 	{
 		if (heredoc(file_names + file_index, &(current_redirect->filename)))
 		{

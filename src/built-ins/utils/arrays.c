@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:33:41 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:52 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/15 18:03:45 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,7 @@ char	**deep_copy_string_array(const char **array)
 	if (!array)
 		return (NULL);
 	array_size = count_array_elements((const void **)array);
-	duplicated_array = ft_calloc(array_size + 1, sizeof(char *));
+	duplicated_array = w_calloc(array_size + 1, sizeof(char *));
 	if (!duplicated_array)
 		return (NULL);
 	array_index = 0;

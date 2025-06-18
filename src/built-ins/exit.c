@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:38 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/08 22:48:45 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,18 +94,16 @@ static int	get_exit_code(int char_pos, char **args)
  */
 int	b_exit(int last_exit, char **args)
 {
-	int	exit_code;
 	int	char_pos;
 
-	exit_code = last_exit;
-	if (*args && args[1])
-	{
-		char_pos = 0;
-		if (args[1][char_pos] == '+' || args[1][char_pos] == '-')
-			char_pos++;
-		while (ft_isdigit((int)args[1][char_pos]))
-			char_pos++;
-		exit_code = get_exit_code(char_pos, args);
-	}
-	return (exit_code);
+	if (!args || !args[0] || !args[1])
+		return (last_exit);
+	if (!args[1][0])
+		return (custom_error("exit", "numeric argument required", 2));
+	char_pos = 0;
+	if (args[1][char_pos] == '+' || args[1][char_pos] == '-')
+		char_pos++;
+	while (ft_isdigit((int)args[1][char_pos]))
+		char_pos++;
+	return (get_exit_code(char_pos, args));
 }

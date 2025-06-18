@@ -6,7 +6,7 @@
 #    By: vpoka                                      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/06/04 15:00:37 by vpoka            ###   ########.fr        #
+#    Updated: 2025/06/04 15:46:45 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -63,7 +63,7 @@ test_token_parser: $(LIBFT) tests/test_token_parser.c $(wildcard src/parsing/*.c
 $(wildcard src/built-ins/utils/*.c) \
 $(wildcard src/built-ins/export/*.c)
 	@echo "$(BLUE)Building test_token_parser...$(RESET)"
-	$(CC) $(CFLAGS) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_token_parser
+	$(CC) $(CFLAGS) tests/test_token_parser.c $(wildcard src/parsing/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_token_parser
 	@./test_token_parser 
 
 # Test target for command parser
@@ -79,14 +79,10 @@ test_fusion_str: $(LIBFT) tests/test_fusion_str.c $(wildcard src/expansion/*.c) 
 	$(CC) $(CFLAGS) tests/test_fusion_str.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_fusion_str
 	@./test_fusion_str
 
-# Add this rule to compile and run the expander_loop test
-TEST_EXPANDER_LOOP_SRC = tests/test_expander_loop.c src/expansion/expansion.c \
-	src/utils/char_utils.c src/utils/wrapper.c \
-	libft/ft_strdup.c libft/ft_strlen.c libft/ft_strncmp.c libft/ft_strchr.c libft/ft_strnstr.c libft/ft_substr.c libft/ft_isalpha.c libft/ft_memcpy.c libft/ft_calloc.c libft/ft_bzero.c libft/ft_isalnum.c libft/ft_isascii.c libft/ft_isdigit.c libft/ft_isprint.c libft/ft_tolower.c libft/ft_toupper.c libft/ft_memset.c libft/ft_memmove.c libft/ft_lstnew_bonus.c libft/ft_lstadd_back_bonus.c libft/ft_lstadd_front_bonus.c libft/ft_lstsize_bonus.c libft/ft_lstlast_bonus.c libft/ft_lstdelone_bonus.c libft/ft_lstclear_bonus.c libft/ft_lstiter_bonus.c libft/ft_lstmap_bonus.c
-
-test_expander_loop: $(TEST_EXPANDER_LOOP_SRC)
+# Test target for expander_loop
+test_expander_loop: $(LIBFT) tests/test_expander_loop.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c)
 	@echo "$(BLUE)Building test_expander_loop...$(RESET)"
-	$(CC) $(CFLAGS) $(TEST_EXPANDER_LOOP_SRC) $(INCLUDES) $(LIBFT) -lreadline -o test_expander_loop
+	$(CC) $(CFLAGS) tests/test_expander_loop.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_expander_loop
 	@./test_expander_loop
 
 # Test target for full pipeline

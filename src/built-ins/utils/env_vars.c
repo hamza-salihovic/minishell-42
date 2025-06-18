@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/03 19:22:17 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:54 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/17 18:26:20 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,17 +86,18 @@ int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 	char	**pwd;
 	int		export_res;
 
-	pwd = ft_calloc(3, sizeof(char *));
+	pwd = w_calloc(3, sizeof(char *));
 	if (!pwd)
-		return (std_error("env_vars.c/91", MEM_FAIL));
+		return (ERROR);
 	pwd[0] = ft_strdup("export");
 	if (!pwd[0])
 	{
 		free(pwd);
 		return (std_error("env_vars.c/96", MEM_FAIL));
 	}
-	pwd[1] = pwd_var;
-	if (!pwd[1])
+	if (pwd_var)
+		pwd[1] = ft_strdup(pwd_var);
+	else
 		pwd[1] = get_pwd_var(set_var);
 	if (!pwd[1])
 		return (free_pointer_array((void **)pwd), ERROR);

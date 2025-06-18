@@ -6,22 +6,21 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:03:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/03 13:40:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/13 12:18:31 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef EXECUTION_H
 # define EXECUTION_H
 
+//---------------------------ENUMS---------------------------//
+
 # define PIPE_READ 0
 # define PIPE_WRITE 1
 
-# define HEREDOC_CONTINUE 2
-
-//---------------------------STRUCTS---------------------------//
-
-struct s_command;
-struct s_redir;
+# define ERROR_CMD_NOT_FOUND 127
+# define ERROR_PERMS_DENIED 126
+# define ERROR_DIR 126
 
 typedef enum e_builtin_command_type
 {
@@ -33,6 +32,11 @@ typedef enum e_builtin_command_type
 	B_PWD,
 	B_UNSET
 }						t_builtin_command_type;
+
+//---------------------------STRUCTS---------------------------//
+
+struct s_command;
+struct s_redir;
 
 typedef struct s_executor
 {
@@ -84,35 +88,9 @@ int						create_pipes(int ***pipes_ptr,
 int						process_redirects(struct s_command *command,
 							t_executor *exec);
 
-//----------heredoc_core.c----------//
-
-int						heredoc(char **file_name_ptr, char **delimiter);
-
-//----------heredoc_setup.c----------//
-
-int						next_heredoc_redirect(struct s_command *command,
-							struct s_redir *redirect);
-int						count_heredocs(struct s_command *command);
-char					**setup_heredocs(struct s_command *command);
-
-//----------heredoc_utils.c----------//
-
-char					*expand_str(char *str);
-int						handle_heredoc_signals(char *delimiter, char *input);
-bool					has_quotes(char *str);
-int						heredoc_cleanup(char ***file_names_ptr);
-
-//----------heredoc_filename_generator.c----------//
-
-char					*generate_unique_heredoc_filename(void);
-
-//----------quote_processor.c----------//
-
-void					remove_quotes(char **delim_ptr);
-
 //----------cmd_path_resolver.c----------//
 
-char					*get_cmd_path(char **command, char **env);
+int						get_cmd_path(char **path, char **command, char **env);
 
 //----------utils.c----------//
 

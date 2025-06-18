@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:47:19 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/04 15:20:31 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -175,8 +175,15 @@ int	handle_word(t_token **token_list, char **input_ptr)
 
 	start = *input_ptr;
 	end = *input_ptr;
-	while (*end && !is_space_quote_operator(*end))
-		end++;
+	while (*end && !is_space(*end) && !is_operator(*(end++)))
+	{
+		if (is_quote(*end))
+		{
+			end = get_quote_ptr(end);
+			if (!end)
+				return (EXIT_FAILURE);
+		}
+	}
 	len = end - start;
 	str_content = ft_substr(start, 0, len);
 	if (!str_content)

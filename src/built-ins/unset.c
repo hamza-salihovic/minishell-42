@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:42 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/15 18:03:34 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,7 @@ int	b_unset(char **args, char ***env_ptr)
 fct:
 int main(int a, char **b, char **c)
 {
-	char **b2 = ft_calloc(3, sizeof(char *));
+	char **b2 = w_calloc(3, sizeof(char *));
 	if (!b2)
 	return (1);
 	b2[0] = ft_strdup("unset");

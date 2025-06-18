@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:05:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/04 15:29:46 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/15 18:04:22 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,9 +40,9 @@ static int	setup_execution(t_command *commands, t_executor *exec)
 		return (ERROR);
 	if (exec->cmd_count > 1 || !is_builtin(commands->args))
 	{
-		exec->pids = ft_calloc(exec->cmd_count + 1, sizeof(pid_t));
-		if (!exec->pids)
-			return (std_error("execution.c/45", MEM_FAIL));
+		exec->pids = w_calloc(exec->cmd_count + 1, sizeof(pid_t));
+		if (!(exec->pids))
+			return (ERROR);
 	}
 	if (exec->cmd_count > 1 && create_pipes(&(exec->pipes), commands) == ERROR)
 	{
@@ -79,7 +79,7 @@ static void	update_heredoc_index(t_command *current_command, t_executor *exec)
 
 	command = current_command;
 	redirect = command->redirects;
-	while (next_heredoc_redirect(command, redirect) == SUCCESS)
+	while (next_heredoc_redir(&command, &redirect) == SUCCESS)
 	{
 		if (!exec->heredoc_filename[exec->heredoc_index])
 			break ;

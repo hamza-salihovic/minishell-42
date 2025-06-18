@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:58:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 11:33:49 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/05 11:55:24 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@ typedef struct s_fusion_data
 char	*perform_fusion(char *str, char *placeholder,
 			char *expanded_value);
 char	*parse_var_name(char *input);
+void	go_to_valid_dollar_pos(char **str);
 void	expander_loop(struct s_command *commands, const char **env);
 
 //expansion_cleanup

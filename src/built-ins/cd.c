@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/04 11:30:16 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/17 18:22:34 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,7 +144,7 @@ static int	change_directory(char *path, char **env)
  *                modification of environment variables.
  *
  * @return SUCCESS (0) if the directory change and environment updates are
- *         successful, or ERROR (-1) if validation fails, directory change
+ *         successful, or ERROR (1) if validation fails, directory change
  *         fails, or environment variable updates fail.
  *
  * @note The function validates that no more than one argument is provided
@@ -170,7 +170,11 @@ int	b_cd(char **args, char ***env_ptr)
 		return (ERROR);
 	}
 	if (update_env_var("OLDPWD=", old_pwd, env_ptr) == ERROR)
+	{
+		free(old_pwd);
 		return (ERROR);
+	}
+	free(old_pwd);
 	return (update_env_var("PWD=", NULL, env_ptr));
 }
 

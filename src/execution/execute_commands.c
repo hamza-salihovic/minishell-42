@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 11:33:48 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/03 13:40:49 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/15 19:47:24 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ int	execute_builtin(char **command, t_executor *exec)
 	else if (builtin_cmd == B_ECHO)
 		return (b_echo(command));
 	else if (builtin_cmd == B_ENV)
-		return (b_env(*(exec->env_ptr)));
+		return (b_env(command, *(exec->env_ptr)));
 	else if (builtin_cmd == B_EXIT)
 		return (b_exit(exec->last_exit, command));
 	else if (builtin_cmd == B_EXPORT)
@@ -56,31 +56,37 @@ int	execute_builtin(char **command, t_executor *exec)
 }
 
 /**
- * @brief Executes a shell command in a child process.
+ * @brief Executes a command in a forked child process.
  *
- * Creates a child process using fork() and executes the specified command
- * within it. In the child process, handles redirections, checks for built-in
- * commands, and executes external commands by resolving their paths and
- * using execve(). The parent process returns the child's PID for tracking.
+ * Creates a new child process using fork() and executes the specified
+ * command within it. The function handles both built-in commands and
+ * external executables by first processing any redirections, then
+ * determining if the command is a built-in or external program.
+ * For external programs, it resolves the command path and uses execve()
+ * to replace the child process image.
  *
- * @param command Pointer to command structure containing arguments and
- *                redirection information
- * @param exec The executor structure containing command information and
- *             environment variables
+ * @param command Pointer to a t_command structure containing the command
+ *                arguments and redirection information. Must not be NULL
+ *                and must have a valid args array.
+ * @param exec Pointer to the executor structure containing environment
+ *             variables and execution context. Must not be NULL and
+ *             must have a valid env_ptr.
  *
- * @return The process ID (pid) of the created child process on success, or
- *         -1 on failure
+ * @return The process ID (PID) of the created child process on success,
+ *         or -1 on failure (invalid parameters or fork failure).
  *
- * @note If command execution fails in the child process, appropriate error
- *       messages are displayed and the child process exits with an error
- *       code.
- * @warning The child process does not return from this function on success;
- *          it either executes the command via execve() or exits.
+ * @note The child process handles its own cleanup and exit using
+ *       exit_child() function. The parent process receives the PID
+ *       for process management.
+ * @warning If fork() fails, an error message is output to stderr.
+ *          The child process will exit with appropriate error codes
+ *          if command execution fails.
  */
 pid_t	execute_command(t_command *command, t_executor *exec)
 {
 	pid_t	pid;
 	char	*cmd_path;
+	int		exit_code;
 
 	if (!command || !command->args || !exec->env_ptr)
 		return (-1);
@@ -93,13 +99,14 @@ pid_t	execute_command(t_command *command, t_executor *exec)
 			exit_child(EXIT_FAILURE, exec);
 		if (is_builtin(command->args))
 			exit_child(execute_builtin(command->args, exec), exec);
-		cmd_path = get_cmd_path(command->args, *(exec->env_ptr));
-		if (!cmd_path)
-			exit_child(EXIT_FAILURE, exec);
+		cmd_path = NULL;
+		exit_code = get_cmd_path(&cmd_path, command->args, *(exec->env_ptr));
+		if (exit_code != SUCCESS)
+			exit_child(exit_code, exec);
 		execve(cmd_path, command->args, *(exec->env_ptr));
 		free(cmd_path);
 		custom_perror("execution", (command->args)[0], 0);
-		exit_child(EXIT_FAILURE, exec);
+		exit_child(ERROR_PERMS_DENIED, exec);
 	}
 	return (pid);
 }
