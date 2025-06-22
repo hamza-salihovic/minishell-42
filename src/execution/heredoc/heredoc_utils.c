@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/24 16:44:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/19 20:48:27 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/22 13:23:31 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,7 @@ static bool	matches_heredoc_delimiter(char *input, char *delimiter)
  */
 int	handle_heredoc_signals(char *delimiter, char *input)
 {
-	if (g_exit_status == SIGINT)
+	if (g_exit_status == SIGINT + 128)
 		return (128 + SIGINT);
 	if (!input)
 	{
