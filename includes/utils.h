@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 13:27:40 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/21 20:18:36 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/22 13:29:25 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,5 +91,7 @@ t_list	**get_list_head(void);
 void	*track(void *ptr);
 void	w_free(void *ptr_to_free);
 char	*w_readline(int sig_type);
+void	*w_malloc(size_t size);
+void	*w_calloc(size_t count, size_t size);
 
 #endif
