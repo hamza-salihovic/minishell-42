@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: vpoka                                      +#+  +:+       +#+         #
+#    By: hasaliho                                   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/06/04 15:46:45 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/06/20 08:39:24 by hasaliho         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -27,6 +27,7 @@ SRCS = $(SRC_DIR)/main.c \
        $(wildcard $(SRC_DIR)/execution/*.c) \
 	   $(wildcard $(SRC_DIR)/execution/*/*.c) \
 	   $(wildcard $(SRC_DIR)/expansion/*.c) \
+	   $(wildcard $(SRC_DIR)/expansion/*/*.c) \
        $(wildcard $(SRC_DIR)/parsing/*.c) \
        $(wildcard $(SRC_DIR)/utils/*.c)
 
@@ -128,6 +129,20 @@ test_quotes: $(LIBFT) tests/test_quote_removal.c src/utils/quotes_remover.c
 	@echo "$(CYAN)$(BOLD)->    Running tests...$(RESET)"
 	@./test_quotes
 
+# Test target for word splitting
+test_word_splitting: $(LIBFT) tests/test_word_splitting.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c)
+	@echo "$(BLUE)Building test_word_splitting...$(RESET)"
+	$(CC) $(CFLAGS) tests/test_word_splitting.c $(wildcard src/expansion/*.c) $(wildcard src/utils/*.c) $(wildcard src/built-ins/utils/*.c) $(wildcard src/built-ins/export/*.c) $(INCLUDES) $(LIBFT) -lreadline -o test_word_splitting
+	@echo "$(CYAN)$(BOLD)->    Running tests...$(RESET)"
+	@./test_word_splitting
+
+# Demo target for word splitting
+demo_word_splitting: $(LIBFT) tests/demo_word_splitting.c src/expansion/word_splitting.c src/utils/wrapper.c
+	@echo "$(BLUE)Building demo_word_splitting...$(RESET)"
+	$(CC) $(CFLAGS) tests/demo_word_splitting.c src/expansion/word_splitting.c src/utils/wrapper.c $(INCLUDES) $(LIBFT) -o demo_word_splitting
+	@echo "$(CYAN)$(BOLD)->    Running demo...$(RESET)"
+	@./demo_word_splitting
+
 test:
 	@make all
 	@echo "$(CYAN)$(BOLD)->    Running minishell with Valgrind memory leak checking...$(RESET)"
@@ -170,10 +185,10 @@ fclean: clean
 	@echo "$(RED)Cleaning everything...$(RESET)"
 	@rm -f $(NAME)
 	@rm -f test_token_parser test_command_parser test_execute test_builtin \
-	valgrind.log test_quotes
+	valgrind.log test_quotes test_word_splitting demo_word_splitting
 	@make -C $(LIBFT_DIR) fclean
 
 # Rebuild everything
 re: fclean all
 
-.PHONY: all clean fclean re test_token_parser test_command_parser test_execute
+.PHONY: all clean fclean re test_token_parser test_command_parser test_execute test_word_splitting demo_word_splitting
