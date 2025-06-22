@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/19 19:31:52 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/21 20:20:10 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/22 13:30:59 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,20 +109,4 @@ void	w_free(void *ptr_to_free)
 	else
 		previous_node->next = current_node->next;
 	ft_lstdelone(current_node, &free);
-}
-
-// delete after everywhere this is replaced by the original function
-// also in utils.h
-// for testing only
-void	*w_malloc(size_t size)
-{
-	return (track(malloc(size)));
-}
-
-// delete after everywhere this is replaced by the original function
-// also in utils.h
-// for testing only
-void	*w_calloc(size_t count, size_t size)
-{
-	return (track(ft_calloc(count, size)));
 }
