@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 18:40:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 18:12:09 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 14:36:16 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,15 +68,15 @@ static int	*create_pipe(void)
 {
 	int	*pipe_fds;
 
-	pipe_fds = w_calloc(2, sizeof(int));
+	pipe_fds = track(ft_calloc(2, sizeof(int)));
 	if (!pipe_fds)
 		return (NULL);
 	pipe_fds[0] = -1;
 	pipe_fds[1] = -1;
 	if (pipe(pipe_fds) == -1)
 	{
-		free(pipe_fds);
-		custom_perror("execution", "pipe creation failed", 1);
+		w_free(pipe_fds);
+		custom_perror("execution", "pipe creation failed");
 		return (NULL);
 	}
 	return (pipe_fds);
@@ -107,9 +107,9 @@ int	create_pipes(int ***pipes_ptr, t_command *commands)
 	int	pipes;
 
 	if (!pipes_ptr)
-		return (std_error("execution: create_pipes", FEW_ARGS));
+		return (std_error("execution: create_pipes", FEW_ARGS), ERROR);
 	pipes = count_commands(commands) - 1;
-	pipe_fds = w_calloc(pipes + 1, sizeof(int *));
+	pipe_fds = track(ft_calloc(pipes + 1, sizeof(int *)));
 	if (!pipe_fds)
 		return (ERROR);
 	pipe_index = 0;

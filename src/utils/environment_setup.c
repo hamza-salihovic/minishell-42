@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/17 15:05:34 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/17 19:32:52 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:44:05 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,7 +81,7 @@ int	setup_environment(char **env, char ***env_ptr)
 		return (ERROR);
 	*env_ptr = deep_copy_string_array((const char **)env);
 	if (!*env_ptr)
-		return (custom_error("creating environment failed", NULL, ERROR));
+		return (custom_error("creating environment failed", NULL), ERROR);
 	if (set_basic_env(env_ptr) != SUCCESS)
 	{
 		free_pointer_array((void **)(*env_ptr));

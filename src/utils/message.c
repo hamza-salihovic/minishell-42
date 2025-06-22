@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/30 15:40:31 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:57 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 11:05:26 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Prints a standard error message to STDERR.
@@ -22,14 +22,13 @@
  *                 name). Can be NULL if no specific location is needed.
  * @param error    An integer code representing the specific error type (e.g.,
  *                 MEM_FAIL, MANY_ARGS, FEW_ARGS).
- * @return Always returns 1 to indicate an error occurred.
  */
-int	std_error(char *location, int error)
+void	std_error(char *location, int error)
 {
 	int	fd;
 
 	fd = STDERR_FILENO;
-	ft_putstr_fd("minishell: ", fd);
+	ft_putstr_fd("-minishell: ", fd);
 	if (location)
 	{
 		ft_putstr_fd(location, fd);
@@ -43,7 +42,6 @@ int	std_error(char *location, int error)
 		ft_putstr_fd("not enough arguments\n", fd);
 	else
 		ft_putstr_fd("error\n", fd);
-	return (1);
 }
 
 /**
@@ -55,17 +53,16 @@ int	std_error(char *location, int error)
  *
  * @param location A string indicating where the error occurred. Can be NULL.
  * @param error_msg The specific error message string. Can be NULL.
- * @param return_code The integer value to be returned by the function.
  * @return The value specified by `return_code`.
  */
-int	custom_error(char *location, char *error_msg, int return_code)
+void	custom_error(char *location, char *error_msg)
 {
 	int	fd;
 
 	fd = STDERR_FILENO;
 	if (location)
 	{
-		ft_putstr_fd("minishell: ", fd);
+		ft_putstr_fd("-minishell: ", fd);
 		ft_putstr_fd(location, fd);
 		ft_putstr_fd(": ", fd);
 	}
@@ -74,7 +71,6 @@ int	custom_error(char *location, char *error_msg, int return_code)
 	else
 		ft_putstr_fd("error", fd);
 	ft_putstr_fd("\n", fd);
-	return (return_code);
 }
 
 /**
@@ -86,18 +82,17 @@ int	custom_error(char *location, char *error_msg, int return_code)
  * 
  * @param location A string indicating where the error occurred. Can be NULL.
  * @param custom_str The custom string to pass to `perror`.
- * @param return_code The integer value to be returned by the function.
  * @return The value specified by `return_code`.
  * @note The output depends on the current value of `errno`.
  */
-int	custom_perror(char *location, char *custom_str, int return_code)
+void	custom_perror(char *location, char *custom_str)
 {
 	int	fd;
 
 	fd = STDERR_FILENO;
 	if (location)
 	{
-		ft_putstr_fd("minishell: ", fd);
+		ft_putstr_fd("-minishell: ", fd);
 		ft_putstr_fd(location, fd);
 		ft_putstr_fd(": ", fd);
 	}
@@ -108,5 +103,4 @@ int	custom_perror(char *location, char *custom_str, int return_code)
 	}
 	ft_putstr_fd(strerror(errno), fd);
 	ft_putstr_fd("\n", fd);
-	return (return_code);
 }

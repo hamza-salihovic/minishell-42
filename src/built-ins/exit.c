@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/08 22:48:45 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:43:40 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ static long	ft_atol(bool *error, const char *str)
 			|| (!is_minus && extracted_num > LONG_MAX))
 		{
 			*error = true;
-			return (custom_error("exit", "number not in range of Long", 0));
+			return (custom_error("exit", "number not in range of Long"), 0);
 		}
 	}
 	result = (long)extracted_num;
@@ -71,12 +71,12 @@ static int	get_exit_code(int char_pos, char **args)
 	bool	error_flag;
 
 	if ((char)args[1][char_pos] != '\0')
-		return (custom_error("exit", "numeric argument required", 2));
+		return (custom_error("exit", "numeric argument required"), 2);
 	exit_code = ft_atol(&error_flag, (const char *)args[1]);
 	if (error_flag)
 		return (2);
 	if (args[2])
-		return (std_error("exit", MANY_ARGS));
+		return (std_error("exit", MANY_ARGS), ERROR);
 	exit_code = exit_code & 255;
 	return ((int)exit_code);
 }
@@ -99,7 +99,7 @@ int	b_exit(int last_exit, char **args)
 	if (!args || !args[0] || !args[1])
 		return (last_exit);
 	if (!args[1][0])
-		return (custom_error("exit", "numeric argument required", 2));
+		return (custom_error("exit", "numeric argument required"), 2);
 	char_pos = 0;
 	if (args[1][char_pos] == '+' || args[1][char_pos] == '-')
 		char_pos++;

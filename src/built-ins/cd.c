@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/17 18:22:34 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:44:21 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,9 +35,9 @@ static int	find_env_var_index(char *env_var, char **env)
 	int	env_var_index;
 
 	if (!env)
-		return (custom_error("cd", "environment not found", ERROR));
+		return (custom_error("cd", "environment not found"), ERROR);
 	if (!env_var)
-		return (custom_error("cd", "missing environment variable", ERROR));
+		return (custom_error("cd", "missing environment variable"), ERROR);
 	env_var_index = env_var_pos(env_var, (const char **)env);
 	if (env_var_index == -1)
 	{
@@ -122,7 +122,7 @@ static int	change_directory(char *path, char **env)
 	if (!path)
 		return (ERROR);
 	if (chdir((const char *)path) == -1)
-		return (custom_perror("cd", path, ERROR));
+		return (custom_perror("cd", path), ERROR);
 	if (oldpwd)
 		ft_putendl_fd(path, STDOUT_FILENO);
 	return (SUCCESS);
@@ -158,41 +158,22 @@ int	b_cd(char **args, char ***env_ptr)
 	char	*old_pwd;
 
 	if (!args || !args[0] || !env_ptr)
-		return (std_error("cd", FEW_ARGS));
+		return (std_error("cd", FEW_ARGS), ERROR);
 	if (args[1] && args[2])
-		return (std_error("cd", MANY_ARGS));
+		return (std_error("cd", MANY_ARGS), ERROR);
 	old_pwd = get_pwd_var("OLDPWD=");
 	if (!old_pwd)
 		return (ERROR);
 	if (change_directory(args[1], *env_ptr) == ERROR)
 	{
-		free(old_pwd);
+		w_free(old_pwd);
 		return (ERROR);
 	}
 	if (update_env_var("OLDPWD=", old_pwd, env_ptr) == ERROR)
 	{
-		free(old_pwd);
+		w_free(old_pwd);
 		return (ERROR);
 	}
-	free(old_pwd);
+	w_free(old_pwd);
 	return (update_env_var("PWD=", NULL, env_ptr));
 }
-
-// cmp:
-// make -C libft/
-// cc src/built-ins/cd.c src/built-ins/export/*.c
-// src/built-ins/utils/*.c libft/libft.a -o minishell -g
-/*
-fct:
-int	main(int i, char **c, char **env)
-{
-	char	**envc;
-	int		res;
-
-	(void)i;
-	envc = deep_copy_string_array((const char **)env);
-	res = b_cd(c, &envc);
-	free_pointer_array((void **)envc);
-	return (res);
-}
-*/

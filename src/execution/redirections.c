@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 18:45:28 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/30 23:54:26 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:45:48 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,7 +89,7 @@ static int	get_redir_fds(int *input_fd, int *output_fd, t_redir *redirects,
 		else if (redirects->type == TOKEN_REDIR_APPEND)
 			fd = open(redirects->filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
 		if (fd == -1)
-			return (custom_perror("redirections", redirects->filename, ERROR));
+			return (custom_perror("redirections", redirects->filename), ERROR);
 		if (replace_fd(input_fd, output_fd, fd, redirects->type) == ERROR)
 			return (ERROR);
 		redirects = redirects->next;

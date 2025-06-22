@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/17 19:19:06 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/17 19:30:25 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 14:48:30 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,15 +48,15 @@ int	set_shlvl(char ***env_ptr)
 	if (lvl_pos == -1)
 		return (update_env_var(NULL, "SHLVL=1", env_ptr));
 	current_lvl = ft_atoi((*env_ptr)[lvl_pos] + ft_strlen("SHLVL="));
-	new_lvl = ft_itoa(current_lvl + 1);
+	new_lvl = track(ft_itoa(current_lvl + 1));
 	if (!new_lvl)
-		return (std_error("environment setup", MEM_FAIL));
-	shlvl_var = ft_strjoin("SHLVL=", new_lvl);
-	free(new_lvl);
+		return (ERROR);
+	shlvl_var = track(ft_strjoin("SHLVL=", new_lvl));
+	w_free(new_lvl);
 	if (!shlvl_var)
-		return (std_error("environment setup", MEM_FAIL));
+		return (ERROR);
 	exit_code = update_env_var(NULL, shlvl_var, env_ptr);
-	free(shlvl_var);
+	w_free(shlvl_var);
 	return (exit_code);
 }
 
@@ -92,17 +92,17 @@ int	set_shell(char ***env_ptr)
 
 	cwd = getcwd(NULL, 0);
 	if (!cwd)
-		return (std_error("environment setup", MEM_FAIL));
-	minishell_exec = ft_strjoin(cwd, "/minishell");
-	free(cwd);
+		return (ERROR);
+	minishell_exec = track(ft_strjoin(cwd, "/minishell"));
+	w_free(cwd);
 	if (!minishell_exec)
-		return (std_error("environment setup", MEM_FAIL));
-	shell_var = ft_strjoin("SHELL=", minishell_exec);
-	free(minishell_exec);
+		return (ERROR);
+	shell_var = track(ft_strjoin("SHELL=", minishell_exec));
+	w_free(minishell_exec);
 	if (!shell_var)
-		return (std_error("environment setup", MEM_FAIL));
+		return (ERROR);
 	exit_code = update_env_var(NULL, shell_var, env_ptr);
-	free(shell_var);
+	w_free(shell_var);
 	return (exit_code);
 }
 

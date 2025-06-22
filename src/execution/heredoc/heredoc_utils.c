@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/24 16:44:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/18 13:16:16 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:48:27 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -147,7 +147,10 @@ int	heredoc_cleanup(char ***file_names_ptr)
 	while (file_names[file_index])
 	{
 		if (unlink(file_names[file_index]) == -1)
-			exit_code = custom_perror("execution", "heredoc", ERROR);
+		{
+			custom_perror("execution", "heredoc");
+			exit_code = ERROR;
+		}
 		file_index++;
 	}
 	free_pointer_array((void **)(*file_names_ptr));

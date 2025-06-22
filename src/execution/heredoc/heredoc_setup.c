@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/23 16:30:10 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 18:13:57 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 14:36:37 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,7 +102,7 @@ int	count_heredocs(t_command *command)
  *         success, NULL if no heredocs are found or if memory allocation
  *         fails.
  * @note Calls std_error() with MEM_FAIL and returns the allocated array
- *       (which may be NULL) if w_calloc() fails. The caller is
+ *       (which may be NULL) if ft_calloc() fails. The caller is
  *       responsible for freeing the returned array.
  * @see count_heredocs()
  */
@@ -114,7 +114,7 @@ static char	**allocate_heredoc_array(t_command *command)
 	heredoc_count = count_heredocs(command);
 	if (heredoc_count < 1)
 		return (NULL);
-	heredoc_array = w_calloc(heredoc_count + 1, sizeof(char *));
+	heredoc_array = track(ft_calloc(heredoc_count + 1, sizeof(char *)));
 	return (heredoc_array);
 }
 

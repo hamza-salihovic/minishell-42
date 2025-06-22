@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/13 14:12:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 17:11:08 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/21 18:13:52 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@
  * @return A newly allocated string containing the full command path, or NULL
  *         if memory allocation fails
  *
- * @note Caller is responsible for freeing the returned string using free().
+ * @note Caller is responsible for freeing the returned string using w_free().
  * @warning Function will output error message to stderr if memory allocation
  *          fails.
  */
@@ -37,13 +37,11 @@ static char	*build_command_path(char *dir, char *cmd_name)
 	char	*dir_slash;
 	char	*new_cmd;
 
-	dir_slash = ft_strjoin(dir, "/");
+	dir_slash = track(ft_strjoin(dir, "/"));
 	if (!dir_slash)
-		return (std_error("cmd_path_resolver.c/42", MEM_FAIL), NULL);
-	new_cmd = ft_strjoin(dir_slash, cmd_name);
-	if (!new_cmd)
-		std_error("cmd_path_resolver.c/45", MEM_FAIL);
-	free(dir_slash);
+		return (NULL);
+	new_cmd = track(ft_strjoin(dir_slash, cmd_name));
+	w_free(dir_slash);
 	return (new_cmd);
 }
 
@@ -63,7 +61,7 @@ static char	*build_command_path(char *dir, char *cmd_name)
  *
  * @note Outputs an error message if the command is not found in any PATH
  *       directory.
- * @note Caller is responsible for freeing the returned string using free().
+ * @note Caller is responsible for freeing the returned string using w_free().
  */
 static char	*find_executable_path(char **env_paths, char *cmd_name)
 {
@@ -78,7 +76,7 @@ static char	*find_executable_path(char **env_paths, char *cmd_name)
 			break ;
 		if (access(new_cmd, F_OK) == 0)
 			return (new_cmd);
-		free(new_cmd);
+		w_free(new_cmd);
 		path++;
 	}
 	ft_putstr_fd(cmd_name, STDERR_FILENO);
@@ -106,15 +104,11 @@ static char	*find_executable_path(char **env_paths, char *cmd_name)
 static char	**extract_path_directories(char **env)
 {
 	int		env_path_index;
-	char	**env_paths;
 
 	env_path_index = env_var_pos("PATH", (const char **)env);
 	if (env_path_index == -1)
 		return (NULL);
-	env_paths = ft_split((env[env_path_index]) + 5, ':');
-	if (!env_paths)
-		std_error("cmd_path_resolver.c/116", MEM_FAIL);
-	return (env_paths);
+	return (track(ft_split((env[env_path_index]) + 5, ':')));
 }
 
 /**
@@ -137,11 +131,11 @@ static char	**extract_path_directories(char **env)
  *         command does not exist, or ERROR on invalid input.
  *
  * @note If successful, the caller is responsible for freeing the string
- *       stored in cmd_path using free().
+ *       stored in cmd_path using w_free().
  * @warning Function outputs error messages to stderr for various failure
  *          conditions using custom error functions.
  */
-static int	check_work_dir(char **cmd_path, char *command)
+static int	check_working_directory(char **cmd_path, char *command)
 {
 	DIR		*tmp_dir;
 	char	*new_cmd_path;
@@ -152,21 +146,21 @@ static int	check_work_dir(char **cmd_path, char *command)
 	{
 		tmp_dir = opendir((const char *)command);
 		if (!tmp_dir)
-			return (custom_perror(command, NULL, ERROR_DIR));
+			return (custom_perror(command, NULL), ERROR_DIR);
 		closedir(tmp_dir);
-		return (custom_error(command, "Is a directory", ERROR_DIR));
+		return (custom_error(command, "Is a directory"), ERROR_DIR);
 	}
 	if (access(command, F_OK) == 0)
 	{
 		if (access(command, X_OK) != 0)
-			return (custom_perror(NULL, command, ERROR_PERMS_DENIED));
-		new_cmd_path = ft_strdup(command);
+			return (custom_perror(NULL, command), ERROR_PERMS_DENIED);
+		new_cmd_path = track(ft_strdup(command));
 		if (!new_cmd_path)
-			return (std_error("cmd_path_resolver.c/165", MEM_FAIL));
+			return (ERROR);
 		*cmd_path = new_cmd_path;
 		return (SUCCESS);
 	}
-	return (custom_perror(NULL, command, ERROR_CMD_NOT_FOUND));
+	return (custom_perror(NULL, command), ERROR_CMD_NOT_FOUND);
 }
 
 /**
@@ -193,7 +187,7 @@ static int	check_work_dir(char **cmd_path, char *command)
  *         executable, or ERROR on invalid input parameters.
  *
  * @note If successful, the caller is responsible for freeing the string
- *       stored in path using free().
+ *       stored in path using w_free().
  * @note The function first checks if the command contains a '/' character
  *       to determine if it's a path-based command or needs PATH lookup.
  */
@@ -204,10 +198,10 @@ int	get_cmd_path(char **path, char **command, char **env)
 	if (!path || !command || !*command || !env)
 		return (ERROR);
 	if (ft_strchr(command[0], '/'))
-		return (check_work_dir(path, command[0]));
+		return (check_working_directory(path, command[0]));
 	env_paths = extract_path_directories(env);
 	if (!env_paths)
-		return (check_work_dir(path, command[0]));
+		return (check_working_directory(path, command[0]));
 	*path = find_executable_path(env_paths, command[0]);
 	free_pointer_array((void **)env_paths);
 	if (!*path)

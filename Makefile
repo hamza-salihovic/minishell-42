@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: hasaliho                                   +#+  +:+       +#+         #
+#    By: vpoka                                      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/06/20 08:39:24 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/06/19 20:03:18 by vpoka            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -22,6 +22,7 @@ INC_DIR = includes
 
 # Source files
 SRCS = $(SRC_DIR)/main.c \
+       $(wildcard $(SRC_DIR)/memory/*.c) \
        $(wildcard $(SRC_DIR)/built-ins/*.c) \
        $(wildcard $(SRC_DIR)/built-ins/*/*.c) \
        $(wildcard $(SRC_DIR)/execution/*.c) \

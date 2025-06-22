@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/03 19:22:17 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/17 18:26:20 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 14:48:56 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Finds position of environment variable in array
@@ -58,11 +58,11 @@ char	*get_pwd_var(char *set_var)
 
 	cwd = getcwd(NULL, 0);
 	if (!cwd)
-		return (custom_perror("env_vars.c/59", NULL, ERROR), NULL);
-	pwd_var = ft_strjoin(set_var, cwd);
-	free(cwd);
+		return (custom_perror("env_vars.c/59", NULL), NULL);
+	pwd_var = track(ft_strjoin(set_var, cwd));
+	w_free(cwd);
 	if (!pwd_var)
-		return (std_error("env_vars.c/63", MEM_FAIL), NULL);
+		return (NULL);
 	return (pwd_var);
 }
 
@@ -86,17 +86,17 @@ int	update_env_var(char *set_var, char *pwd_var, char ***env_ptr)
 	char	**pwd;
 	int		export_res;
 
-	pwd = w_calloc(3, sizeof(char *));
+	pwd = track(ft_calloc(3, sizeof(char *)));
 	if (!pwd)
 		return (ERROR);
-	pwd[0] = ft_strdup("export");
+	pwd[0] = track(ft_strdup("export"));
 	if (!pwd[0])
 	{
-		free(pwd);
-		return (std_error("env_vars.c/96", MEM_FAIL));
+		w_free(pwd);
+		return (ERROR);
 	}
 	if (pwd_var)
-		pwd[1] = ft_strdup(pwd_var);
+		pwd[1] = track(ft_strdup(pwd_var));
 	else
 		pwd[1] = get_pwd_var(set_var);
 	if (!pwd[1])

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 19:22:21 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/21 17:03:17 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,66 +43,99 @@ static int	overwrite_var(int env_index, char *arg, char **env)
 
 	if (!env[env_index])
 		return (ERROR);
-	new_env_var = ft_strdup(arg);
+	new_env_var = track(ft_strdup(arg));
 	if (!new_env_var)
-		return (std_error("export_with_args.c/84", MEM_FAIL));
-	free(env[env_index]);
+		return (ERROR);
+	w_free(env[env_index]);
 	env[env_index] = new_env_var;
 	return (SUCCESS);
 }
 
 /**
- * @brief Adds a new environment variable to the environment array.
+ * @brief Creates an expanded environment array with additional capacity.
  *
- * Creates a new environment array with space for one additional variable,
- * copies all existing variables from the original array, appends the new
- * variable, and replaces the old array. The function handles proper memory
- * management by freeing the original array and updating the pointer to
- * reference the new expanded array.
+ * Allocates a new environment array with space for two additional entries
+ * beyond the original size. This function performs a shallow copy of the
+ * existing environment variable pointers, transferring ownership of the
+ * string pointers to the new array without duplicating the strings
+ * themselves.
  *
- * @param arg     New environment variable string to add in format
- *                "NAME=VALUE". This string will be duplicated and added
- *                to the environment.
- * @param env_ptr Pointer to the environment array pointer. The function
- *                modifies this to point to the newly allocated expanded
- *                array after freeing the original array.
+ * @param env      Source environment array to copy from. Can be NULL, in
+ *                 which case an empty array is created.
+ * @param env_size Current number of environment variables in the source
+ *                 array. Used to calculate the size of the new array.
  *
- * @return Returns SUCCESS (0) on successful addition, or ERROR (1) on
- *         memory allocation failure during array expansion or string
- *         duplication.
+ * @return Returns a pointer to the newly allocated environment array on
+ *         success, or NULL (cast as ERROR) on memory allocation failure.
  *
- * @note The original environment array is freed and replaced with a new one.
- * @note The new array is null-terminated and properly sized.
+ * @note The returned array will have capacity for env_size + 2 entries,
+ *       with the last entry being NULL-terminated.
  *
- * @warning On memory allocation failure, partially allocated memory is
- *          cleaned up but the original environment array remains unchanged.
+ * @warning The function performs shallow copying - the string pointers
+ *          are transferred, not duplicated. Freeing strings from the
+ *          original array after this operation may cause issues.
+ */
+static char	**create_expanded_env_array(char **env, int env_size)
+{
+	char	**new_env;
+	int		env_var_index;
+
+	new_env = track(ft_calloc(env_size + 2, sizeof(char *)));
+	if (!new_env)
+		return (NULL);
+	env_var_index = 0;
+	while (env && env[env_var_index])
+	{
+		new_env[env_var_index] = env[env_var_index];
+		env_var_index++;
+	}
+	return (new_env);
+}
+
+/**
+ * @brief Appends a new environment variable to the environment array.
+ *
+ * Creates an expanded environment array and adds the specified variable
+ * as a new entry. The function counts existing variables, creates a new
+ * array with additional capacity, copies the new variable string, and
+ * updates the environment pointer to reference the new array. The
+ * original environment array is freed after successful replacement.
+ *
+ * @param arg     Environment variable string to append in format
+ *                "NAME=VALUE". Must not be NULL.
+ * @param env_ptr Pointer to the environment array pointer. Must not be
+ *                NULL. Will be updated to point to the new expanded array
+ *                on success.
+ *
+ * @return Returns SUCCESS (0) on successful addition of the variable, or
+ *         ERROR (1) on failure due to invalid parameters or memory
+ *         allocation errors.
+ *
+ * @note The original environment array is freed and replaced with the
+ *       new array containing the additional variable.
+ *
+ * @warning Passing NULL for either parameter will result in an error
+ *          message being printed and ERROR being returned.
+ *
+ * @see create_expanded_env_array
+ * @see count_array_elements
  */
 static int	append_env_var(char *arg, char ***env_ptr)
 {
 	char	**updated_env;
-	int		env_var_index;
+	int		env_var_count;
 
-	updated_env = w_calloc((count_array_elements((const void **)*env_ptr) + 2),
-			sizeof(char *));
+	if (!env_ptr || !arg)
+		return (std_error("export", FEW_ARGS), ERROR);
+	env_var_count = count_array_elements((const void **)(*env_ptr));
+	updated_env = create_expanded_env_array(*env_ptr, env_var_count);
 	if (!updated_env)
 		return (ERROR);
-	env_var_index = 0;
-	while (env_ptr && *env_ptr && (*env_ptr)[env_var_index])
-	{
-		updated_env[env_var_index] = ft_strdup((*env_ptr)[env_var_index]);
-		if (!updated_env[env_var_index])
-		{
-			free_pointer_array((void **)updated_env);
-			return (std_error("export_with_args.c/128", MEM_FAIL));
-		}
-		env_var_index++;
-	}
-	updated_env[env_var_index] = ft_strdup((const char *)arg);
-	if (!updated_env[env_var_index])
-		return (std_error("export_with_args.c/134", MEM_FAIL));
-	updated_env[env_var_index + 1] = NULL;
-	free_pointer_array((void **)(*env_ptr));
-	(*env_ptr) = updated_env;
+	updated_env[env_var_count - 2] = track(ft_strdup((const char *)arg));
+	if (!updated_env[env_var_count - 2])
+		return (ERROR);
+	w_free(*env_ptr);
+	*env_ptr = updated_env;
 	return (SUCCESS);
 }
 
@@ -144,11 +177,11 @@ int	set_env_var(char *arg, char ***env_ptr)
 	delimiter_ptr = ft_strchr(arg, '=');
 	if (!delimiter_ptr)
 		return (SUCCESS);
-	var_name = ft_substr(arg, 0, (size_t)(delimiter_ptr - arg));
+	var_name = track(ft_substr(arg, 0, (size_t)(delimiter_ptr - arg)));
 	if (!var_name)
-		return (std_error("export_with_args.c/180", MEM_FAIL));
+		return (ERROR);
 	env_pos = env_var_pos(var_name, (const char **)*env_ptr);
-	free(var_name);
+	w_free(var_name);
 	if (env_pos >= 0)
 		return (overwrite_var(env_pos, arg, *env_ptr));
 	return (append_env_var(arg, env_ptr));

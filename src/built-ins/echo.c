@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:20:52 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/04 14:51:22 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:25:03 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,7 +95,7 @@ int	b_echo(char **args)
 	int		arg_index;
 
 	if (!args || !args[0])
-		return (std_error("echo", FEW_ARGS));
+		return (std_error("echo", FEW_ARGS), ERROR);
 	suppress_newline = false;
 	arg_index = 1;
 	while (args[arg_index] && is_valid_n_flag(args[arg_index]))
@@ -107,18 +107,3 @@ int	b_echo(char **args)
 		ft_putchar_fd('\n', STDOUT_FILENO);
 	return (SUCCESS);
 }
-
-// cmp:
-// make -C libft/
-// cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
-/*
-fct:
-int	main(int i, char **c)
-{
-	int	res;
-
-	(void)i;
-	res = b_echo(c);
-	return (res);
-}
-*/

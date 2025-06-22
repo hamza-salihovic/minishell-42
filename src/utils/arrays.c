@@ -6,11 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:33:41 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 18:03:45 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 14:43:32 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../../../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Calculates the length of a NULL-terminated array.
@@ -50,11 +50,11 @@ void	free_pointer_array(void **array)
 	array_index = 0;
 	while (array[array_index])
 	{
-		free(array[array_index]);
+		w_free(array[array_index]);
 		array[array_index] = NULL;
 		array_index++;
 	}
-	free(array);
+	w_free(array);
 	array = NULL;
 }
 
@@ -79,13 +79,13 @@ char	**deep_copy_string_array(const char **array)
 	if (!array)
 		return (NULL);
 	array_size = count_array_elements((const void **)array);
-	duplicated_array = w_calloc(array_size + 1, sizeof(char *));
+	duplicated_array = track(ft_calloc(array_size + 1, sizeof(char *)));
 	if (!duplicated_array)
 		return (NULL);
 	array_index = 0;
 	while (array[array_index])
 	{
-		duplicated_array[array_index] = ft_strdup(array[array_index]);
+		duplicated_array[array_index] = track(ft_strdup(array[array_index]));
 		if (!duplicated_array[array_index])
 		{
 			free_pointer_array((void **)duplicated_array);

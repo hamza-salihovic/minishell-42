@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/22 13:50:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/27 16:23:05 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:45:31 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,13 +34,13 @@ static int	setup_fds(int *saved_stdin, int *saved_stdout)
 	*saved_stdin = dup(STDIN_FILENO);
 	if (*saved_stdin == -1)
 	{
-		custom_perror("execution", "fd duplication", 0);
+		custom_perror("execution", "fd duplication");
 		return (ERROR);
 	}
 	*saved_stdout = dup(STDOUT_FILENO);
 	if (*saved_stdout == -1)
 	{
-		custom_perror("execution", "fd duplication", 0);
+		custom_perror("execution", "fd duplication");
 		return (ERROR);
 	}
 	return (SUCCESS);
@@ -66,9 +66,9 @@ static int	setup_fds(int *saved_stdin, int *saved_stdout)
 static int	restore_fds(int *saved_stdin, int *saved_stdout)
 {
 	if (*saved_stdin != -1 && dup2(*saved_stdin, STDIN_FILENO) == -1)
-		return (custom_perror("execution", "fd redirection", ERROR));
+		return (custom_perror("execution", "fd redirection"), ERROR);
 	if (*saved_stdout != -1 && dup2(*saved_stdout, STDOUT_FILENO) == -1)
-		return (custom_perror("execution", "fd redirection", ERROR));
+		return (custom_perror("execution", "fd redirection"), ERROR);
 	if (better_close(saved_stdin) == ERROR)
 		return (ERROR);
 	if (better_close(saved_stdout) == ERROR)

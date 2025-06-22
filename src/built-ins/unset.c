@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/23 13:28:45 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 18:03:34 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:01:53 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ static void	remove_env_entry(char ***env_ptr, int *length, int target_index)
 	if (!env_array || target_index < 0 || target_index >= *length)
 		return ;
 	if (env_array[target_index])
-		free(env_array[target_index]);
+		w_free(env_array[target_index]);
 	shift_index = target_index;
 	while (shift_index < *length - 1)
 	{
@@ -72,27 +72,3 @@ int	b_unset(char **args, char ***env_ptr)
 	}
 	return (SUCCESS);
 }
-
-//compilation cmd:
-//make -C libft/
-//cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
-/*
-fct:
-int main(int a, char **b, char **c)
-{
-	char **b2 = w_calloc(3, sizeof(char *));
-	if (!b2)
-	return (1);
-	b2[0] = ft_strdup("unset");
-	b2[1] = ft_strdup("SHLVL");
-	b2[2] = NULL;
-	
-	char **c2 = deep_copy_string_array((const char **)c);
-	b_env(c2);
-	b_unset(b2, &c2);
-	b_env(c2);
-	free_pointer_array((void **)b2);
-	free_pointer_array((void **)c2);
-	return (0);
-}
-*/

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/21 14:55:14 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/20 11:42:59 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 // Global variable for exit status
 int	g_exit_status = 0;
 
+// missing docs
 int	main(int argc, char **argv, char **envp)
 {
 	char		*input;
@@ -39,5 +40,5 @@ int	main(int argc, char **argv, char **envp)
 		if (execute_commands(&last_exit, commands, &env_copy) != SUCCESS)
 			break ;
 	}
-	exit_minishell(last_exit, &commands, &env_copy);
+	exit_minishell(last_exit);
 }

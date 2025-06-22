@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/26 18:19:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/31 00:12:47 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:27:04 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,7 +100,7 @@ int	print_sorted_env_vars(const char **env)
 
 	env_copy = deep_copy_string_array(env);
 	if (!env_copy)
-		return (std_error("export_without_args.c/103", MEM_FAIL));
+		return (ERROR);
 	sort_alphabetically(&env_copy);
 	env_var_index = 0;
 	while (env_copy[env_var_index])

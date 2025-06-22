@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/13 12:17:51 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 19:41:19 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,11 +45,11 @@
 # include <fcntl.h>
 
 # include "../libft/libft.h"
+# include "memory.h"
 # include "expansion.h"
 # include "execution.h"
 # include "builtins.h"
 # include "heredoc.h"
-# include "signals.h"
 # include "utils.h"
 
 # define SUCCESS 0

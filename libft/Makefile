@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: hasaliho                                   +#+  +:+       +#+         #
+#    By: vpoka                                      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/09/11 13:31:15 by hasaliho          #+#    #+#              #
-#    Updated: 2024/12/19 17:34:52 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/06/19 15:01:52 by vpoka            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -25,7 +25,10 @@ SRC = ft_bzero.c ft_isalnum.c ft_isalpha.c ft_isascii.c ft_isdigit.c ft_isprint.
       ft_printf/ft_printf.c ft_printf/ft_printf_format_helper.c ft_printf/ft_printf_char.c \
       ft_printf/ft_printf_string.c ft_printf/ft_printf_pointer_hex.c \
       ft_printf/ft_printf_int.c ft_printf/ft_printf_unsigned_int.c \
-      ft_printf/ft_printf_hex.c ft_printf/ft_itoa_base.c ft_printf/ft_printf_width.c
+      ft_printf/ft_printf_hex.c ft_printf/ft_itoa_base.c ft_printf/ft_printf_width.c \
+	  ft_lstadd_back_bonus.c ft_lstadd_front_bonus.c ft_lstclear_bonus.c \
+	  ft_lstdelone_bonus.c ft_lstiter_bonus.c ft_lstlast_bonus.c \
+	  ft_lstmap_bonus.c ft_lstnew_bonus.c ft_lstsize_bonus.c
 
 # obj (mandatory part)
 OBJ = $(SRC:.c=.o)

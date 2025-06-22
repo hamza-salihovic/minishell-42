@@ -6,57 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/16 11:28:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/18 13:51:44 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/22 13:01:33 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
-
-/**
- * @brief Reads a line of input from the user with context-aware prompting.
- *
- * This function provides a wrapper around the readline library function,
- * configuring appropriate signal handlers and displaying context-specific
- * prompts based on whether the input is being read for normal shell
- * operation or heredoc processing. The function ensures proper signal
- * handling before attempting to read user input.
- *
- * @param heredoc A boolean flag indicating the input context. If true,
- *                configures the function for heredoc input processing
- *                with "here-document> " prompt and heredoc-specific signal
- *                handling. If false, configures for normal shell operation
- *                with "minishell> " prompt and standard signal handling.
- *
- * @return A pointer to a dynamically allocated string containing the user
- *         input line, or NULL if EOF is encountered (e.g., Ctrl+D) or if
- *         readline fails. The caller is responsible for freeing the
- *         returned string.
- *
- * @note This function calls set_signals() which may modify global signal
- *       handlers for SIGINT and SIGQUIT based on the heredoc parameter.
- * @note The returned string should be freed by the caller to prevent
- *       memory leaks.
- * @note Uses the readline library, which provides line editing capabilities
- *       and command history functionality.
- *
- * @see set_signals()
- * @see handle_main_sigint()
- * @see handle_heredoc_sigint()
- * @see readline(3)
- */
-char	*w_readline(bool heredoc)
-{
-	char	*prompt;
-	char	*input;
-
-	set_signals(heredoc);
-	if (heredoc)
-		prompt = "here-document> ";
-	else
-		prompt = "minishell> ";
-	input = readline((const char *)prompt);
-	return (input);
-}
 
 /**
  * @brief Reads user input and handles signal interruptions appropriately.
@@ -91,16 +45,16 @@ int	read_input(char **input_ptr)
 
 	if (!input_ptr)
 		return (ERROR);
-	input = w_readline(false);
+	input = w_readline(SIG_MAIN);
 	if (!input)
 		return (SUCCESS);
-	if (g_exit_status == SIGINT)
+	*input_ptr = input;
+	if (g_exit_status == SIGINT + 128)
 	{
 		g_exit_status = 0;
 		return (128 + SIGINT);
 	}
 	add_history(input);
-	*input_ptr = input;
 	return (SUCCESS);
 }
 
@@ -148,7 +102,7 @@ int	parse_input(char **in_ptr, t_command **cmds_ptr, const char **env_copy)
 		return (ERROR);
 	token = NULL;
 	token = parse_input_to_tokens(*in_ptr);
-	free(*in_ptr);
+	w_free(*in_ptr);
 	*in_ptr = NULL;
 	free_commands(*cmds_ptr);
 	*cmds_ptr = create_commandlst(&token);
@@ -199,49 +153,41 @@ int	execute_commands(int *last_exit, t_command *cmds, char ***env_ptr)
 	*last_exit = execute(*last_exit, cmds, env_ptr);
 	g_exit_status = *last_exit;
 	if (single_exit_command(cmds))
-		return (*last_exit);
+		return (ERROR);
 	return (SUCCESS);
 }
 
 /**
- * @brief Performs clean shutdown of the minishell program.
+ * @brief Performs cleanup and exits the minishell program gracefully.
  *
- * This function handles the complete cleanup and termination sequence for
- * the minishell program. It ensures all allocated memory is properly
- * freed, command history is cleared, and the program exits with the
- * appropriate status code. The function performs comprehensive cleanup
- * of all major data structures before program termination.
+ * This function handles the complete shutdown sequence for the minishell
+ * program, ensuring all allocated resources are properly freed before
+ * termination. It clears the readline history, frees all memory tracked
+ * by the internal memory management system, prints an exit message to
+ * stderr, and terminates the program with the appropriate exit status.
  *
- * @param last_exit The exit status from the last executed command. This
- *                  parameter is overridden by g_exit_status before exit.
- * @param cmds_ptr A pointer to a pointer to the command list structure.
- *                 If not NULL, the commands will be freed. Can be NULL
- *                 if no commands need cleanup.
- * @param env_ptr A pointer to a pointer to the environment variable array.
- *                If not NULL, the environment array will be freed. Can be
- *                NULL if no environment cleanup is needed.
+ * @param last_exit The intended exit status. This parameter is ignored
+ *                  as the function uses g_exit_status instead for the
+ *                  actual exit code.
  *
  * @note This function never returns as it calls exit() to terminate the
  *       program.
- * @note The function prints "exit" to stderr before termination to
- *       indicate clean shutdown.
- * @note All readline history is cleared before exit to prevent memory
- *       leaks.
  * @note The actual exit status used is g_exit_status, not the last_exit
  *       parameter.
+ * @note All readline history is cleared before exit.
+ * @note All memory tracked by the internal memory management system is
+ *       freed before exit.
+ * @note An "exit" message is printed to stderr before termination.
  *
  * @see rl_clear_history()
- * @see free_commands()
- * @see free_pointer_array()
- * @see exit(3)
+ * @see ft_lstclear()
+ * @see get_list_head()
+ * @see exit()
  */
-void	exit_minishell(int last_exit, t_command **cmds_ptr, char ***env_ptr)
+void	exit_minishell(int last_exit)
 {
 	rl_clear_history();
-	if (cmds_ptr)
-		free_commands(*cmds_ptr);
-	if (env_ptr)
-		free_pointer_array((void **)(*env_ptr));
+	ft_lstclear(get_list_head(), &free);
 	ft_putendl_fd("exit", STDERR_FILENO);
 	last_exit = g_exit_status;
 	exit(last_exit);

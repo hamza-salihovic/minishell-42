@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:03:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/13 12:18:31 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 10:56:13 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,7 +102,7 @@ struct s_redir			*get_current_redirects(t_executor *exec);
 
 //----------cleanup.c----------//
 
-void					exit_child(int exit_code, t_executor *exec);
+void					exit_child(int exit_code);
 int						wait_for_child_processes(int *pids, int pid_count);
 int						cleanup_execution(int error, t_executor *exec);
 

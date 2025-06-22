@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 11:33:48 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 19:47:24 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/21 20:19:02 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,58 +55,41 @@ int	execute_builtin(char **command, t_executor *exec)
 	return (EXIT_FAILURE);
 }
 
-/**
- * @brief Executes a command in a forked child process.
- *
- * Creates a new child process using fork() and executes the specified
- * command within it. The function handles both built-in commands and
- * external executables by first processing any redirections, then
- * determining if the command is a built-in or external program.
- * For external programs, it resolves the command path and uses execve()
- * to replace the child process image.
- *
- * @param command Pointer to a t_command structure containing the command
- *                arguments and redirection information. Must not be NULL
- *                and must have a valid args array.
- * @param exec Pointer to the executor structure containing environment
- *             variables and execution context. Must not be NULL and
- *             must have a valid env_ptr.
- *
- * @return The process ID (PID) of the created child process on success,
- *         or -1 on failure (invalid parameters or fork failure).
- *
- * @note The child process handles its own cleanup and exit using
- *       exit_child() function. The parent process receives the PID
- *       for process management.
- * @warning If fork() fails, an error message is output to stderr.
- *          The child process will exit with appropriate error codes
- *          if command execution fails.
- */
+static void	execute_external_command(t_command *command, t_executor *exec)
+{
+	char	*cmd_path;
+	int		exit_code;
+
+	cmd_path = NULL;
+	exit_code = get_cmd_path(&cmd_path, command->args, *(exec->env_ptr));
+	if (exit_code != SUCCESS)
+		exit_child(exit_code);
+	execve(cmd_path, command->args, *(exec->env_ptr));
+	custom_perror("execution", (command->args)[0]);
+	exit_child(ERROR_PERMS_DENIED);
+}
+
+static void	execute_child_process(t_command *command, t_executor *exec)
+{
+	set_signals(SIG_DEFAULT);
+	if (process_redirects(command, exec) == ERROR)
+		exit_child(EXIT_FAILURE);
+	if (is_builtin(command->args))
+		exit_child(execute_builtin(command->args, exec));
+	execute_external_command(command, exec);
+}
+
+// docs
 pid_t	execute_command(t_command *command, t_executor *exec)
 {
 	pid_t	pid;
-	char	*cmd_path;
-	int		exit_code;
 
 	if (!command || !command->args || !exec->env_ptr)
 		return (-1);
 	pid = fork();
 	if (pid == -1)
-		return (custom_perror("execution", "failed to fork process", -1));
+		return (custom_perror("execution", "failed to fork process"), -1);
 	if (pid == 0)
-	{
-		if (process_redirects(command, exec) == ERROR)
-			exit_child(EXIT_FAILURE, exec);
-		if (is_builtin(command->args))
-			exit_child(execute_builtin(command->args, exec), exec);
-		cmd_path = NULL;
-		exit_code = get_cmd_path(&cmd_path, command->args, *(exec->env_ptr));
-		if (exit_code != SUCCESS)
-			exit_child(exit_code, exec);
-		execve(cmd_path, command->args, *(exec->env_ptr));
-		free(cmd_path);
-		custom_perror("execution", (command->args)[0], 0);
-		exit_child(ERROR_PERMS_DENIED, exec);
-	}
+		execute_child_process(command, exec);
 	return (pid);
 }

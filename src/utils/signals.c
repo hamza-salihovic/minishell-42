@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 19:16:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/10 20:35:29 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/22 12:57:41 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,14 +29,14 @@
  * @see handle_heredoc_sigint()
  * @see set_signals()
  */
-void	handle_main_sigint(int signum)
+static void	handle_main_sigint(int signum)
 {
 	(void)signum;
 	ft_putstr_fd("\n", STDOUT_FILENO);
 	rl_replace_line("", 0);
 	rl_on_new_line();
 	rl_redisplay();
-	g_exit_status = SIGINT;
+	g_exit_status = SIGINT + 128;
 }
 
 /**
@@ -57,60 +57,61 @@ void	handle_main_sigint(int signum)
  * @see handle_main_sigint()
  * @see set_signals()
  */
-void	handle_heredoc_sigint(int signum)
+static void	handle_heredoc_sigint(int signum)
 {
 	(void)signum;
 	if (ioctl(STDIN_FILENO, TIOCSTI, "\n") == -1)
-		custom_perror("heredoc", "ioctl", 0);
+		custom_perror("heredoc", "ioctl");
 	rl_on_new_line();
-	g_exit_status = SIGINT;
+	g_exit_status = SIGINT + 128;
 }
 
-/**
- * @brief Configures signal handlers for the minishell process.
- *
- * This function sets up signal handling for SIGINT and SIGQUIT based on
- * the current context (main shell or heredoc processing). It uses the
- * sigaction system call to install appropriate signal handlers. SIGINT
- * behavior varies depending on context, while SIGQUIT is always ignored
- * to prevent the shell from terminating unexpectedly.
- *
- * @param heredoc A boolean flag indicating the current context. If true,
- *                configures signals for heredoc processing; if false,
- *                configures signals for the main shell prompt.
- *
- * @return SUCCESS (0) if signal configuration is successful, ERROR (1)
- *         if any sigaction call fails.
- *
- * @note SIGQUIT is always set to SIG_IGN (ignored) regardless of context.
- * @note This function must be called whenever the context changes between
- *       main shell and heredoc processing.
- * @see handle_main_sigint()
- * @see handle_heredoc_sigint()
- */
-int	set_signals(bool heredoc)
+// docs
+static int	set_sigint(int sig_type)
 {
 	struct sigaction	sigint;
-	struct sigaction	sigquit;
 
-	if (heredoc)
+	if (sig_type == SIG_MAIN)
+		sigint.sa_handler = handle_main_sigint;
+	else if (sig_type == SIG_HEREDOC)
 		sigint.sa_handler = handle_heredoc_sigint;
 	else
-		sigint.sa_handler = handle_main_sigint;
+		sigint.sa_handler = SIG_DFL;
 	sigemptyset(&sigint.sa_mask);
 	sigint.sa_flags = 0;
 	if (sigaction(SIGINT, &sigint, NULL) == -1)
 	{
-		custom_perror("signals", "", 0);
+		custom_perror("signals", "");
 		return (ERROR);
 	}
-	sigquit.sa_handler = SIG_IGN;
+	return (SUCCESS);
+}
+
+// docs
+static int	set_sigquit(int sig_type)
+{
+	struct sigaction	sigquit;
+
+	if (sig_type != SIG_DEFAULT)
+		sigquit.sa_handler = SIG_IGN;
+	else
+		sigquit.sa_handler = SIG_DFL;
 	sigemptyset(&sigquit.sa_mask);
 	sigquit.sa_flags = 0;
 	if (sigaction(SIGQUIT, &sigquit, NULL) == -1)
 	{
-		custom_perror("signals", "", 0);
+		custom_perror("signals", "");
 		return (ERROR);
 	}
+	return (SUCCESS);
+}
+
+// docs
+int	set_signals(int sig_type)
+{
+	if (set_sigint(sig_type) != SUCCESS)
+		return (ERROR);
+	if (set_sigquit(sig_type) != SUCCESS)
+		return (ERROR);
 	return (SUCCESS);
 }

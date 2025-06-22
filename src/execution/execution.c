@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:05:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 18:04:22 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 14:36:00 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@ static int	setup_execution(t_command *commands, t_executor *exec)
 		return (ERROR);
 	if (exec->cmd_count > 1 || !is_builtin(commands->args))
 	{
-		exec->pids = w_calloc(exec->cmd_count + 1, sizeof(pid_t));
+		exec->pids = track(ft_calloc(exec->cmd_count + 1, sizeof(pid_t)));
 		if (!(exec->pids))
 			return (ERROR);
 	}
@@ -48,7 +48,7 @@ static int	setup_execution(t_command *commands, t_executor *exec)
 	{
 		if (exec->pids)
 		{
-			free(exec->pids);
+			w_free(exec->pids);
 			exec->pids = NULL;
 		}
 		return (ERROR);

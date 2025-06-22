@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/22 19:20:20 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/15 19:54:40 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:25:44 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,11 +50,11 @@ int	b_env(char **command, char **env)
 	int	current_env_var;
 
 	if (!env)
-		return (custom_error("env", "missing environment", ERROR));
+		return (custom_error("env", "missing environment"), ERROR);
 	if (!command || !command[0])
-		return (std_error("env", FEW_ARGS));
+		return (std_error("env", FEW_ARGS), ERROR);
 	if (command[1])
-		return (std_error("env", MANY_ARGS));
+		return (std_error("env", MANY_ARGS), ERROR);
 	current_env_var = 0;
 	while (env[current_env_var])
 	{
@@ -63,9 +63,3 @@ int	b_env(char **command, char **env)
 	}
 	return (SUCCESS);
 }
-
-//int	main(int s, char **sa, char **env)
-//{
-//	b_env(env);
-//	return (0);
-//}

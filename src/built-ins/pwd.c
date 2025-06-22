@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 16:54:49 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/04 10:43:15 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:50:31 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,25 +30,8 @@ int	b_pwd(void)
 
 	current_dir = getcwd(NULL, 0);
 	if (!current_dir)
-		return (custom_perror("pwd", NULL, ERROR));
+		return (custom_perror("pwd", NULL), ERROR);
 	ft_putendl_fd(current_dir, STDOUT_FILENO);
 	free(current_dir);
 	return (SUCCESS);
 }
-
-//cmp:
-//make -C libft/
-//cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
-/*
-fct:
-int main(int i, char **c, char **env)
-{
-	(void)i;
-	char **envc = deep_copy_string_array((const char **)env);
-	//b_env(envc);
-	int res = b_pwd(&envc);
-	//b_env(envc);
-	free_pointer_array((void **)envc);
-	return (res);
-}
-*/

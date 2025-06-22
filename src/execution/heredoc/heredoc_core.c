@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 19:56:44 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/16 14:17:52 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/21 20:11:32 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
 	exit_code = CONTINUE_HEREDOC;
 	while (exit_code == CONTINUE_HEREDOC)
 	{
-		input = w_readline(true);
+		input = w_readline(SIG_HEREDOC);
 		exit_code = handle_heredoc_signals(delimiter, input);
 		if (expand && exit_code == CONTINUE_HEREDOC)
 		{
@@ -53,7 +53,7 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
 		{
 			if (exit_code == CONTINUE_HEREDOC)
 				ft_putendl_fd(input, fd);
-			free(input);
+			w_free(input);
 			input = NULL;
 		}
 	}
@@ -93,7 +93,7 @@ static int	heredoc_initialization(int *fd, char **delimiter, char **file_name)
 		return (-1);
 	*fd = open(*file_name, O_CREAT | O_WRONLY, 0644);
 	if (*fd == -1)
-		return (custom_perror("execution: heredoc", NULL, -1));
+		return (custom_perror("execution: heredoc", NULL), -1);
 	expand = !has_quotes(*delimiter);
 	remove_quotes(delimiter);
 	if (!delimiter || !(*delimiter))

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/24 18:50:00 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/13 12:32:46 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/19 20:12:41 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -103,19 +103,3 @@ int	b_export(char **args, char ***env_ptr)
 	}
 	return (exit_code);
 }
-
-// comp:
-// make -C libft/
-// cc src/built-ins/*.c src/built-ins/*/*.c libft/libft.a -o minishell -g
-/*
-fct:
-int	main(int i, char **c, char **e)
-{
-	char	**ec;
-
-	ec = deep_copy_string_array((const char **)e);
-	builtin_export(c, &ec);
-	free_pointer_array((void **)ec);
-	return (0);
-}
-*/

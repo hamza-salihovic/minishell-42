@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/22 12:01:55 by vpoka             #+#    #+#             */
-/*   Updated: 2025/05/29 16:30:41 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/20 14:47:22 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,7 @@ static char	increment_char(char c)
  *         identifier, or NULL on memory allocation failure.
  *
  * @note The caller is responsible for freeing the returned string
- *       using free().
+ *       using w_free().
  * @note When all characters overflow (e.g., "zz" becomes "100"), a
  *       new '0' character is appended to extend the identifier length.
  * @note Uses ft_substr() and ft_strjoin() for string manipulation.
@@ -107,7 +107,7 @@ static char	*get_new_identifier(char *file_name)
 	int		char_index;
 
 	char_index = get_identifier_len(file_name);
-	new_identifier = ft_substr(file_name, 8, char_index);
+	new_identifier = track(ft_substr(file_name, 8, char_index));
 	if (!new_identifier)
 		return (NULL);
 	while (char_index > 0)
@@ -120,8 +120,8 @@ static char	*get_new_identifier(char *file_name)
 	}
 	if (char_index == 0)
 	{
-		tmp_str = ft_strjoin(new_identifier, "0");
-		free(new_identifier);
+		tmp_str = track(ft_strjoin(new_identifier, "0"));
+		w_free(new_identifier);
 		new_identifier = tmp_str;
 	}
 	return (new_identifier);
@@ -146,7 +146,7 @@ static char	*get_new_identifier(char *file_name)
  *         old_file_name is NULL.
  *
  * @note The caller is responsible for freeing the returned string
- *       using free().
+ *       using w_free().
  * @note Returns NULL immediately if old_file_name is NULL.
  * @note Calls std_error() and returns NULL on memory allocation
  *       failures during identifier generation.
@@ -163,14 +163,14 @@ static char	*generate_next_filename(char *old_file_name)
 		return (NULL);
 	tmp_str = get_new_identifier(old_file_name);
 	if (!tmp_str)
-		return (std_error("dynamic_file_name.c/...", MEM_FAIL), NULL);
-	new_file_name = ft_strjoin("heredoc_", tmp_str);
-	free(tmp_str);
+		return (NULL);
+	new_file_name = track(ft_strjoin("heredoc_", tmp_str));
+	w_free(tmp_str);
 	if (!new_file_name)
 		return (NULL);
 	tmp_str = new_file_name;
-	new_file_name = ft_strjoin(tmp_str, ".tmp");
-	free(tmp_str);
+	new_file_name = track(ft_strjoin(tmp_str, ".tmp"));
+	w_free(tmp_str);
 	return (new_file_name);
 }
 
@@ -189,7 +189,7 @@ static char	*generate_next_filename(char *old_file_name)
  *         allocation failure.
  *
  * @note The caller is responsible for freeing the returned string
- *       using free().
+ *       using w_free().
  * @note Uses base-62 numbering system (0-9, A-Z, a-z) for identifier
  *       generation, allowing for 62^n possible combinations where n
  *       is the identifier length.
@@ -206,15 +206,15 @@ char	*generate_unique_heredoc_filename(void)
 	char	*file_name;
 	char	*new_file_name;
 
-	file_name = ft_strdup("heredoc_0.tmp");
+	file_name = track(ft_strdup("heredoc_0.tmp"));
 	if (!file_name)
-		return (std_error("dynamic_file_name.c/...", MEM_FAIL), NULL);
+		return (NULL);
 	while (access(file_name, F_OK) == 0)
 	{
 		new_file_name = generate_next_filename(file_name);
-		free(file_name);
+		w_free(file_name);
 		if (!new_file_name)
-			return (std_error("dynamic_file_name.c/...", MEM_FAIL), NULL);
+			return (NULL);
 		file_name = new_file_name;
 	}
 	return (file_name);
