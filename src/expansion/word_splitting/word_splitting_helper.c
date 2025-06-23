@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/20 12:42:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/20 12:48:41 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 12:00:44 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,16 +97,16 @@ char	**split_unquoted_str(char *str)
 	word_count = count_words_with_map(str, quote_map);
 	if (word_count == 0)
 	{
-		free(quote_map);
+		w_free(quote_map);
 		return (NULL);
 	}
-	result = w_calloc(word_count + 1, sizeof(char *));
+	result = track(ft_calloc(word_count + 1, sizeof(char *)));
 	if (!result)
 	{
-		free(quote_map);
+		w_free(quote_map);
 		return (NULL);
 	}
 	extract_words_with_map(str, quote_map, result);
-	free(quote_map);
+	w_free(quote_map);
 	return (result);
 }

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/07 09:29:47 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:37:34 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,7 +82,7 @@ int	is_dollar(char *str)
  * @code
  * char *name = parse_var_name("HOME/path");  // Returns "HOME"
  * char *special = parse_var_name("?");       // Returns "?"
- * free(name); free(special);
+ * w_free(name); w_free(special);
  * @endcode
  */
 char	*parse_var_name(char *input)
@@ -93,7 +93,7 @@ char	*parse_var_name(char *input)
 	if (!input)
 		return (NULL);
 	if (*input == '?')
-		return (ft_strdup("?"));
+		return (track(ft_strdup("?")));
 	if (!ft_isalpha(*input) && *input != '_' && *input != '$')
 		return (NULL);
 	length = 1;
@@ -123,7 +123,7 @@ char	*parse_var_name(char *input)
  * char *value = trimm_expanded_str("HOME=/home/user");
  * // Returns "/home/user"
  * char *empty = trimm_expanded_str("EMPTY=");  // Returns ""
- * free(value); free(empty);
+ * w_free(value); w_free(empty);
  * @endcode
  */
 char	*trimm_expanded_str(const char *str)
@@ -135,9 +135,9 @@ char	*trimm_expanded_str(const char *str)
 	pos_of_equal = ft_strchr(str, '=');
 	if (!pos_of_equal)
 	{
-		return (ft_strdup(""));
+		return (track(ft_strdup("")));
 	}
-	return (ft_strdup(pos_of_equal + 1));
+	return (track(ft_strdup(pos_of_equal + 1)));
 }
 
 /**
@@ -156,7 +156,7 @@ char	*trimm_expanded_str(const char *str)
  * @code
  * char *result = resolve_special_variable("?");
  * // Returns string representation of g_exit_status
- * free(result);
+ * w_free(result);
  * @endcode
  */
 char	*resolve_special_variable(char *placeholder)
@@ -164,7 +164,7 @@ char	*resolve_special_variable(char *placeholder)
 	if (!placeholder)
 		return (NULL);
 	if (ft_strncmp(placeholder, "?", 1) == 0)
-		return (ft_itoa(g_exit_status));
+		return (track(ft_itoa(g_exit_status)));
 	return (NULL);
 }
 
@@ -185,7 +185,7 @@ char	*resolve_special_variable(char *placeholder)
  * @code
  * char *result = resolve_env_variable("HOME", env);
  * // Returns "/home/user" or "" if HOME not set
- * free(result);
+ * w_free(result);
  * @endcode
  */
 char	*resolve_env_variable(char *placeholder, const char **env)
@@ -194,11 +194,11 @@ char	*resolve_env_variable(char *placeholder, const char **env)
 	char	*expanded_str;
 
 	if (!placeholder || !env)
-		return (ft_strdup(""));
+		return (track(ft_strdup("")));
 	index_env = env_var_pos(placeholder, env);
 	if (index_env == -1)
 	{
-		expanded_str = ft_strdup("");
+		expanded_str = track(ft_strdup(""));
 		if (!expanded_str)
 			return (NULL);
 	}
@@ -207,7 +207,7 @@ char	*resolve_env_variable(char *placeholder, const char **env)
 		expanded_str = trimm_expanded_str(env[index_env]);
 		if (!expanded_str)
 		{
-			expanded_str = ft_strdup("");
+			expanded_str = track(ft_strdup(""));
 			if (!expanded_str)
 				return (NULL);
 		}

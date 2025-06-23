@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:51:39 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/28 14:58:31 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:37:56 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,9 +69,9 @@ static int	skip_quotes(char *quote_type, char *str)
  * @see skip_quotes() for quote processing logic
  *
  * @code
- * char *str = ft_strdup("'hello' \"world\"");
+ * char *str = track(ft_strdup("'hello' \"world\"");
  * remove_quotes(&str);  // str becomes "hello world"
- * free(str);
+ * w_free(str);
  * @endcode
  */
 void	remove_quotes(char **str_ptr)
@@ -96,7 +96,7 @@ void	remove_quotes(char **str_ptr)
 		delimiter++;
 	}
 	*delimiter = '\0';
-	new_delimiter = ft_strdup(*str_ptr);
-	free(*str_ptr);
+	new_delimiter = track(ft_strdup(*str_ptr));
+	w_free(*str_ptr);
 	*str_ptr = new_delimiter;
 }

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:57:25 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/21 15:39:14 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 11:55:14 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,7 @@ static char	*update_expanded_str(char *str, char *placeholder, const char **env)
  * @code
  * char *expanded = expand(ft_strdup("$HOME/bin"), env);
  * // Returns "/home/user/bin" (if HOME=/home/user)
- * free(expanded);
+ * w_free(expanded);
  * @endcode
  */
 char	*expand(char *current_str, const char **env)

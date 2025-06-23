@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 14:10:25 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/21 14:57:53 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:59:33 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,26 +42,40 @@ int	is_ambiguous_redirect(char *filename)
 
 /**
  * @brief Validates redirection filename for ambiguous redirect errors
- * @details Checks if a redirection filename would result in multiple words
- *          after expansion and word splitting. Prints error message and
- *          returns error status for ambiguous redirects.
- *
- * @param redir Pointer to redirection structure to validate
- * @return SUCCESS (0) if filename is valid, ERROR (1) if ambiguous
- *
- * @note Prints "ambiguous redirect" error message to stderr
- * @note Returns SUCCESS for NULL input or missing filename
- * @note Should be called after variable expansion but before file operations
+ * 
+ * @details This function checks whether a redirection filename would expand to
+ *          multiple words after variable expansion and word splitting, which
+ *          constitutes an "ambiguous redirect" error in bash-compatible shells.
+ *          When a filename expands to multiple words (e.g., when a variable
+ *          contains spaces), the shell cannot determine which file to redirect
+ *          to, resulting in an error condition.
+ * 
+ * @param redir Pointer to t_redir structure containing the filename to validate
+ * 
+ * @return SUCCESS (0) if the filename is valid (single word or NULL/empty)
+ * @return ERROR (1) if the filename is ambiguous (expands to multiple words)
+ * 
+ * @behavior
+ *   - Sets redir->is_ambiguous_re to TRUE when ambiguous redirect is detected
+ *   - Does NOT print error messages (error handling is done elsewhere)
+ *   - Treats NULL or empty filenames as valid (non-ambiguous)
+ * 
+ * @example
+ *   VAR="file1 file2"
+ *   echo "test" > $VAR  # This would trigger ambiguous redirect
+ * 
+ * @note This function should be called after variable expansion but before
+ *       attempting file operations
+ * @note Uses is_ambiguous_redirect() internally to perform the actual check
  */
 int	validate_redir_filename(t_redir *redir)
 {
 	if (!redir || !redir->filename)
 		return (SUCCESS);
-	if (is_ambiguous_redirect(redir->filename))
+	if (is_ambiguous_redirect(redir->filename)
+		|| ft_strlen(redir->filename) == 0)
 	{
-		ft_putstr_fd("minishell: ", STDERR_FILENO);
-		ft_putstr_fd(redir->filename, STDERR_FILENO);
-		ft_putstr_fd(": ambiguous redirect\n", STDERR_FILENO);
+		redir->is_ambiguous_re = true;
 		return (ERROR);
 	}
 	return (SUCCESS);

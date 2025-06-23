@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:45:36 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:38:52 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ static bool	process_redirection(t_token **current, t_command *cmd)
  */
 static bool	process_argument(t_token **current, t_command *cmd, int *i)
 {
-	cmd->args[*i] = ft_strdup((*current)->value);
+	cmd->args[*i] = track(ft_strdup((*current)->value));
 	if (!cmd->args[(*i)++])
 	{
 		free_commands(cmd);

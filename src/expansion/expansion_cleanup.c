@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 16:53:00 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 09:21:39 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 11:55:14 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,11 +37,11 @@ void	cleanup_string_expansion(char *str, char *placeholder,
 		char *expanded_str)
 {
 	if (str)
-		free(str);
+		w_free(str);
 	if (placeholder)
-		free(placeholder);
+		w_free(placeholder);
 	if (expanded_str)
-		free(expanded_str);
+		w_free(expanded_str);
 }
 
 /**

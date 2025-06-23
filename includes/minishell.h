@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: vpoka                                      +#+  +:+       +#+        */
+/*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/19 19:41:19 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/22 16:46:37 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,6 +81,8 @@ typedef struct s_redir
 	char			*filename;
 	// Redirection type
 	t_token_type	type;
+	//amongus
+	bool			is_ambiguous_re;
 	// points to the next redir or NULL
 	struct s_redir	*next;
 }					t_redir;

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/29 08:09:24 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/21 13:49:36 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:34:48 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,12 +25,12 @@ static char	*validate_fusion(char *src, char *placeholder, char *value)
 	if (!src)
 		return (NULL);
 	if (!value || src[0] == '\0')
-		return (ft_strdup(""));
+		return (track(ft_strdup("")));
 	if (!placeholder || placeholder[0] == '\0')
-		return (ft_strdup(src));
+		return (track(ft_strdup(src)));
 	if (ft_strncmp(src, placeholder, ft_strlen(placeholder)) == 0
 		&& ft_strlen(src) == ft_strlen(placeholder))
-		return (ft_strdup(value));
+		return (track(ft_strdup(value)));
 	return (NULL);
 }
 
@@ -109,7 +109,7 @@ static char	*fusion_str(char *src, char *placeholder, char *value)
 	go_to_valid_dollar_pos(&data.begin);
 	size_malloc = ((ft_strlen(src)) - (ft_strlen(placeholder))
 			+ (ft_strlen(value)));
-	fusion = w_calloc(1, size_malloc + 1);
+	fusion = track(ft_calloc(1, size_malloc + 1));
 	fusion_begin = fusion;
 	data.fusion = fusion;
 	data.src = src;
@@ -135,11 +135,11 @@ char	*perform_fusion(char *str, char *placeholder, char *expanded_value)
 	if (!str || !placeholder || !expanded_value)
 	{
 		if (str)
-			free(str);
+			w_free(str);
 		if (placeholder)
-			free(placeholder);
+			w_free(placeholder);
 		if (expanded_value)
-			free(expanded_value);
+			w_free(expanded_value);
 		return (NULL);
 	}
 	fusion = fusion_str(str, placeholder, expanded_value);

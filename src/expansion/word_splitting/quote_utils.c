@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/19 12:53:32 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/20 12:51:44 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 12:00:10 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ t_quote_state	*build_quote_map(const char *str)
 	if (!str)
 		return (NULL);
 	len = ft_strlen(str);
-	quote_map = w_calloc(len, sizeof(t_quote_state));
+	quote_map = track(ft_calloc(len, sizeof(t_quote_state)));
 	if (!quote_map)
 		return (NULL);
 	in_single = false;

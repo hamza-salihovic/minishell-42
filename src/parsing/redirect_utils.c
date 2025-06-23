@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 14:38:26 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:49:20 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:56:45 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@ bool	is_redirection(t_token_type type)
  * @note Validates that filename token follows operator token
  * @note Advances token pointer to filename token on success
  * @note Caller must free returned structure
- * @see ft_calloc(), ft_strdup(), add_redir()
+ * @see ft_calloc(), track(ft_strdup(), add_redir()
  */
 t_redir	*create_redir(t_token **token)
 {
@@ -54,16 +54,17 @@ t_redir	*create_redir(t_token **token)
 	current = (*token)->next;
 	if (!current || current->type != TOKEN_WORD)
 	{
-		free(redir);
+		w_free(redir);
 		return (NULL);
 	}
-	redir->filename = ft_strdup(current->value);
+	redir->filename = track(ft_strdup(current->value));
 	if (!redir->filename)
 	{
-		free(redir);
+		w_free(redir);
 		return (NULL);
 	}
 	*token = current;
+	redir->is_ambiguous_re = false;
 	redir->next = NULL;
 	return (redir);
 }

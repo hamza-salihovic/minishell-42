@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/19 09:34:16 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/21 14:58:34 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:53:07 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ static void	remove_empty_arg(char **args, int index)
 {
 	int	j;
 
-	free(args[index]);
+	w_free(args[index]);
 	j = index;
 	while (args[j])
 	{
@@ -100,11 +100,7 @@ int	process_command_redirections(t_command *curr, const char **env)
 	{
 		if (is_re_valid_for_expansion(curr_re))
 			curr_re->filename = expand(curr_re->filename, env);
-		if (validate_redir_filename(curr_re) == ERROR)
-		{
-			g_exit_status = 1;
-			return (ERROR);
-		}
+		validate_redir_filename(curr_re);
 		if (curr_re->type != TOKEN_REDIR_HEREDOC)
 			remove_quotes(&curr_re->filename);
 		curr_re = curr_re->next;

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 15:01:52 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:46:10 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 12:02:13 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,10 +56,10 @@ static int	count_command_args(t_token *start)
  * @param start First token of command sequence
  * @return Newly allocated command structure, or NULL on allocation failure
  *
- * @note Uses w_calloc() wrapper for memory allocation
+ * @note Uses track(ft_calloc() wrapper for memory allocation
  * @note Argument array is NULL-terminated for safe iteration
  * @note Caller must free returned structure with free_commands()
- * @see count_command_args(), w_calloc(), free_commands()
+ * @see count_command_args(), track(ft_calloc(), free_commands()
  *
  * @code
  * t_token *tokens = tokenize("ls -la file.txt");
@@ -73,14 +73,14 @@ t_command	*init_command(t_token *start)
 	t_token		*current;
 
 	current = start;
-	cmd = w_calloc(1, sizeof(t_command));
+	cmd = track(ft_calloc(1, sizeof(t_command)));
 	if (!cmd)
 		return (NULL);
 	arg_count = count_command_args(current);
-	cmd->args = w_calloc(arg_count + 1, sizeof(char *));
+	cmd->args = track(ft_calloc(arg_count + 1, sizeof(char *)));
 	if (!cmd->args)
 	{
-		free(cmd);
+		w_free(cmd);
 		return (NULL);
 	}
 	cmd->args[arg_count] = NULL;

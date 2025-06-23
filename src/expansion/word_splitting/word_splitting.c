@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/13 16:34:35 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/20 13:14:24 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:35:53 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ static char	**create_new_args_array(char **old_args, char **split_parts)
 	count = get_reconstruct_counter(old_args, split_parts);
 	if (count <= MIN_WORD_COUNT || count == -1)
 		return (NULL);
-	return (w_calloc(count + 1, sizeof(char *)));
+	return (track(ft_calloc(count + 1, sizeof(char *))));
 }
 
 /**
@@ -72,19 +72,19 @@ static bool	copy_args_segments(char **result, char **old_args,
 	k = 0;
 	while (old_args[j] && j < split_index)
 	{
-		result[j] = ft_strdup(old_args[j]);
+		result[j] = track(ft_strdup(old_args[j]));
 		if (!result[j++])
 			return (false);
 	}
 	while (split_parts[k])
 	{
-		result[j] = ft_strdup(split_parts[k++]);
+		result[j] = track(ft_strdup(split_parts[k++]));
 		if (!result[j++])
 			return (false);
 	}
 	while (old_args[++split_index])
 	{
-		result[j] = ft_strdup(old_args[split_index]);
+		result[j] = track(ft_strdup(old_args[split_index]));
 		if (!result[j++])
 			return (false);
 	}

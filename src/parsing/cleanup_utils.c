@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/06 10:38:26 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:44:55 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 11:55:14 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,10 +33,10 @@ void	free_string_array(char **array)
 	i = 0;
 	while (array[i])
 	{
-		free(array[i]);
+		w_free(array[i]);
 		i++;
 	}
-	free(array);
+	w_free(array);
 }
 
 /**
@@ -63,8 +63,8 @@ void	free_redir(t_redir **redir)
 	{
 		next_redir = current->next;
 		if (current->filename)
-			free(current->filename);
-		free(current);
+			w_free(current->filename);
+		w_free(current);
 		current = next_redir;
 	}
 	*redir = NULL;
@@ -98,7 +98,7 @@ void	free_commands(t_command *cmd)
 			free_redir(&current->redirects);
 		if (current->args)
 			free_string_array(current->args);
-		free(current);
+		w_free(current);
 		current = next_cmd;
 	}
 }

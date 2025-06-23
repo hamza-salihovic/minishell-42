@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 12:35:29 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:51:54 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:39:34 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,7 +86,7 @@ int	create_token_and_lstadd_back(char *content, t_token_type token_type,
  *
  * @note Caller must free returned token with free_token()
  * @note Sets next pointer to NULL for safe list operations
- * @see ft_calloc(), ft_strdup(), free_token()
+ * @see ft_calloc(), track(ft_strdup(), free_token()
  */
 t_token	*create_token(char *content, t_token_type token_type)
 {
@@ -95,10 +95,10 @@ t_token	*create_token(char *content, t_token_type token_type)
 	new_token = ft_calloc(1, sizeof(t_token));
 	if (!new_token)
 		return (NULL);
-	new_token->value = ft_strdup(content);
+	new_token->value = track(ft_strdup(content));
 	if (!new_token->value)
 	{
-		free(new_token);
+		w_free(new_token);
 		return (NULL);
 	}
 	new_token->type = token_type;

@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/12 11:28:04 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:39:13 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,22 +22,22 @@
  *
  * @note Returns NULL for unrecognized or word token types
  * @note Caller must free returned string
- * @see ft_strdup(), handle_operator()
+ * @see track(ft_strdup(), handle_operator()
  */
 static char	*convert_token_type_to_string(t_token_type type)
 {
 	char	*str;
 
 	if (type == TOKEN_REDIR_APPEND)
-		str = ft_strdup(">>");
+		str = track(ft_strdup(">>"));
 	else if (type == TOKEN_REDIR_HEREDOC)
-		str = ft_strdup("<<");
+		str = track(ft_strdup("<<"));
 	else if (type == TOKEN_REDIR_OUT)
-		str = ft_strdup(">");
+		str = track(ft_strdup(">"));
 	else if (type == TOKEN_REDIR_IN)
-		str = ft_strdup("<");
+		str = track(ft_strdup("<"));
 	else if (type == TOKEN_PIPE)
-		str = ft_strdup("|");
+		str = track(ft_strdup("|"));
 	else
 		return (NULL);
 	if (!str)
@@ -75,9 +75,9 @@ int	handle_operator(t_token **token_list, char **input_ptr)
 		return (EXIT_FAILURE);
 	new_token = create_token(str, type);
 	if (!new_token)
-		return (free(str), EXIT_FAILURE);
+		return (w_free(str), EXIT_FAILURE);
 	token_lstadd_back(token_list, new_token);
-	free(str);
+	w_free(str);
 	return (EXIT_SUCCESS);
 }
 
@@ -147,9 +147,9 @@ int	handle_quoted_string(t_token **token_list, char **input_ptr)
 	if (!str_content)
 		return (EXIT_FAILURE);
 	if (!create_token_and_lstadd_back(str_content, TOKEN_WORD, token_list))
-		return (free(str_content), EXIT_FAILURE);
+		return (w_free(str_content), EXIT_FAILURE);
 	*input_ptr = end;
-	return (free(str_content), EXIT_SUCCESS);
+	return (w_free(str_content), EXIT_SUCCESS);
 }
 
 /**
@@ -190,7 +190,7 @@ int	handle_word(t_token **token_list, char **input_ptr)
 	if (!str_content)
 		return (EXIT_FAILURE);
 	if (!create_token_and_lstadd_back(str_content, TOKEN_WORD, token_list))
-		return (free(str_content), EXIT_FAILURE);
+		return (w_free(str_content), EXIT_FAILURE);
 	*input_ptr = end;
-	return (free(str_content), EXIT_SUCCESS);
+	return (w_free(str_content), EXIT_SUCCESS);
 }

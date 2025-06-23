@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 12:54:47 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:49:44 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 11:55:14 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,8 +28,8 @@ void	free_token(t_token **token)
 {
 	if (!token || !*token)
 		return ;
-	free((*token)->value);
-	free(*token);
+	w_free((*token)->value);
+	w_free(*token);
 	*token = NULL;
 }
 
@@ -57,8 +57,8 @@ void	free_token_list(t_token **token_lst)
 	while (current)
 	{
 		next = current->next;
-		free(current->value);
-		free(current);
+		w_free(current->value);
+		w_free(current);
 		current = next;
 	}
 	*token_lst = NULL;

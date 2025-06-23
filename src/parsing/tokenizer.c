@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 11:25:20 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:52:49 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 16:39:41 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,7 +85,7 @@ static bool	handle_tokenization(t_token **token_list, char **current_pos)
  * @note Creates temporary copy of input for safe processing
  * @note Frees all allocated memory on tokenization errors
  * @note Returns NULL for NULL input or allocation failures
- * @see handle_tokenization(), free_token_list(), strdup()
+ * @see handle_tokenization(), free_token_list(), track(ft_strdup()
  *
  * @code
  * t_token *tokens = parse_input_to_tokens("ls -la | grep .txt");
@@ -101,7 +101,7 @@ t_token	*parse_input_to_tokens(const char *input)
 
 	if (!input)
 		return (NULL);
-	input_copy = strdup(input);
+	input_copy = track(ft_strdup(input));
 	if (!input_copy)
 		return (NULL);
 	current_pos = input_copy;
@@ -110,9 +110,9 @@ t_token	*parse_input_to_tokens(const char *input)
 	if (error_flag)
 	{
 		free_token_list(&token_list);
-		free(input_copy);
+		w_free(input_copy);
 		return (NULL);
 	}
-	free(input_copy);
+	w_free(input_copy);
 	return (token_list);
 }
