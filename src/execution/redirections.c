@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 18:45:28 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/19 20:45:48 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 19:49:54 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,23 +50,27 @@ static int	replace_fd(int *input_fd, int *output_fd, int fd, t_token_type type)
 }
 
 /**
- * @brief Handles file descriptors for all redirections in a command.
+ * @brief Processes redirection list and updates file descriptors accordingly.
  *
- * Processes all redirections in a linked list, opening files according to
- * their redirection type (input/output/append/heredoc) and updating input
- * and output file descriptors accordingly. For heredoc redirections, uses
- * pre-created temporary files from the executor structure.
+ * Iterates through the linked list of redirections, validating each one
+ * and opening the corresponding files. Updates the input or output file
+ * descriptors based on the redirection type. Handles all redirection
+ * types including input, output, append, and heredoc redirections.
  *
- * @param input_fd Pointer to the input file descriptor to be updated
- * @param output_fd Pointer to the output file descriptor to be updated
- * @param redirects Linked list of redirection operations to process
- * @param exec Pointer to executor structure containing heredoc filenames
- *             and index
+ * @param input_fd Pointer to the input file descriptor to potentially
+ *                 update with redirection input files
+ * @param output_fd Pointer to the output file descriptor to potentially
+ *                  update with redirection output files
+ * @param redirects Pointer to the first redirection in the linked list to
+ *                  process
+ * @param exec Pointer to executor structure containing execution context
+ *             and environment information
  *
- * @return SUCCESS on success, ERROR on error
+ * @return SUCCESS if all redirections are processed successfully, ERROR if
+ *         any redirection is invalid or file opening fails
  *
- * @note Will display an error message using custom_perror() if any file
- *       cannot be opened.
+ * @note This function will stop processing at the first invalid redirection
+ *       or file opening failure, returning ERROR immediately.
  */
 static int	get_redir_fds(int *input_fd, int *output_fd, t_redir *redirects,
 		t_executor *exec)
@@ -75,19 +79,9 @@ static int	get_redir_fds(int *input_fd, int *output_fd, t_redir *redirects,
 
 	while (redirects && redirects->type != TOKEN_NONE)
 	{
-		fd = -1;
-		if (redirects->type == TOKEN_REDIR_HEREDOC
-			&& exec->heredoc_filename[exec->heredoc_index])
-		{
-			fd = open(exec->heredoc_filename[exec->heredoc_index], O_RDONLY);
-			exec->heredoc_index++;
-		}
-		else if (redirects->type == TOKEN_REDIR_IN)
-			fd = open(redirects->filename, O_RDONLY);
-		else if (redirects->type == TOKEN_REDIR_OUT)
-			fd = open(redirects->filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-		else if (redirects->type == TOKEN_REDIR_APPEND)
-			fd = open(redirects->filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
+		if (is_invalid_redir(redirects))
+			return (ERROR);
+		fd = open_redir_file(redirects, exec);
 		if (fd == -1)
 			return (custom_perror("redirections", redirects->filename), ERROR);
 		if (replace_fd(input_fd, output_fd, fd, redirects->type) == ERROR)

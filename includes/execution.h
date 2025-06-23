@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:03:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/23 17:00:47 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 19:47:42 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,8 +57,7 @@ typedef struct s_executor
 //---------------------------FILES---------------------------//
 //----------execution.c----------//
 
-int						execute(struct s_command *commands,
-							char ***env_ptr);
+int						execute(struct s_command *commands, char ***env_ptr);
 
 //----------execute_commands.c----------//
 
@@ -82,16 +81,21 @@ int						create_pipes(int ***pipes_ptr,
 int						process_redirects(struct s_command *command,
 							t_executor *exec);
 
+//----------redir_file_handlers.c----------//
+
+bool					is_invalidate_redir(t_redir *redirect);
+int						open_redir_file(t_redir *redirects, t_executor *exec);
+
 //----------cmd_path_resolver.c----------//
 
-int	get_cmd_path(char **path, char **command, char **env);
+int						get_cmd_path(char **path, char **command, char **env);
 
 //----------cmd_path_utils.c----------//
 
-char	*build_command_path(char *dir, char *cmd_name);
-bool	is_path_dir(char *command);
-int	get_error_code(char *command);
-int	check_working_directory(char **cmd_path, char *command);
+char					*build_command_path(char *dir, char *cmd_name);
+bool					is_path_dir(char *command);
+int						get_error_code(char *command);
+int						check_working_directory(char **cmd_path, char *command);
 
 //----------utils.c----------//
 
