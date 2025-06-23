@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 13:27:40 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 13:31:04 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 17:42:46 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,9 +43,8 @@ int		set_path(char ***env_ptr);
 int		read_input(char **input_ptr);
 int		parse_input(char **in_ptr, struct s_command **cmds_ptr,
 			const char **env_copy);
-int		execute_commands(int *last_exit, struct s_command *cmds,
-			char ***env_ptr);
-void	exit_minishell(int last_exit);
+int		execute_commands(struct s_command *cmds, char ***env_ptr);
+void	exit_minishell(void);
 
 // signals
 
@@ -53,7 +52,8 @@ typedef enum e_signal_handler_types
 {
 	SIG_DEFAULT,
 	SIG_MAIN,
-	SIG_HEREDOC
+	SIG_HEREDOC,
+	SIG_IGNORE
 }		t_signal_handler_types;
 
 int		set_signals(int sig_type);
@@ -67,8 +67,9 @@ char	**deep_copy_string_array(const char **array);
 // environment variables helpers
 
 int		env_var_pos(char *var, const char **env);
-char	*get_pwd_var(char *set_var);
-int		update_env_var(char *set_var, char *pwd_var, char ***env_ptr);
+char	*get_env_var_value(char *var, const char **env);
+char	*get_cwd(const char **env);
+int		update_env_var(char *var, char *var_value, char ***env_ptr);
 
 // error message printers
 
@@ -87,9 +88,15 @@ void	custom_error(char *location, char *error_msg);
 void	custom_perror(char *location, char *custom_str);
 
 // Memory management
+
 t_list	**get_list_head(void);
 void	*track(void *ptr);
 void	w_free(void *ptr_to_free);
 char	*w_readline(int sig_type);
+
+// exit code management
+
+int		get_exit_status(void);
+void	set_exit_status(int new_exit_code);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/16 11:28:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/22 13:01:33 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 17:50:37 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,15 +44,19 @@ int	read_input(char **input_ptr)
 	char	*input;
 
 	if (!input_ptr)
+	{
+		set_exit_status(ERROR);
 		return (ERROR);
+	}
 	input = w_readline(SIG_MAIN);
 	if (!input)
 		return (SUCCESS);
 	*input_ptr = input;
-	if (g_exit_status == SIGINT + 128)
+	if (g_exit_status == FATAL_ERROR + SIGINT)
 	{
 		g_exit_status = 0;
-		return (128 + SIGINT);
+		set_exit_status(FATAL_ERROR + SIGINT);
+		return (FATAL_ERROR + SIGINT);
 	}
 	add_history(input);
 	return (SUCCESS);
@@ -142,16 +146,14 @@ int	parse_input(char **in_ptr, t_command **cmds_ptr, const char **env_copy)
  * @see execute()
  * @see single_exit_command()
  */
-int	execute_commands(int *last_exit, t_command *cmds, char ***env_ptr)
+int	execute_commands(t_command *cmds, char ***env_ptr)
 {
-	if (!last_exit || !env_ptr)
+	if (!env_ptr)
 	{
-		*last_exit = ERROR;
-		g_exit_status = *last_exit;
-		return (*last_exit);
+		set_exit_status(ERROR);
+		return (ERROR);
 	}
-	*last_exit = execute(*last_exit, cmds, env_ptr);
-	g_exit_status = *last_exit;
+	set_exit_status(execute(cmds, env_ptr));
 	if (single_exit_command(cmds))
 		return (ERROR);
 	return (SUCCESS);
@@ -165,10 +167,6 @@ int	execute_commands(int *last_exit, t_command *cmds, char ***env_ptr)
  * termination. It clears the readline history, frees all memory tracked
  * by the internal memory management system, prints an exit message to
  * stderr, and terminates the program with the appropriate exit status.
- *
- * @param last_exit The intended exit status. This parameter is ignored
- *                  as the function uses g_exit_status instead for the
- *                  actual exit code.
  *
  * @note This function never returns as it calls exit() to terminate the
  *       program.
@@ -184,11 +182,10 @@ int	execute_commands(int *last_exit, t_command *cmds, char ***env_ptr)
  * @see get_list_head()
  * @see exit()
  */
-void	exit_minishell(int last_exit)
+void	exit_minishell(void)
 {
 	rl_clear_history();
 	ft_lstclear(get_list_head(), &free);
 	ft_putendl_fd("exit", STDERR_FILENO);
-	last_exit = g_exit_status;
-	exit(last_exit);
+	exit(get_exit_status());
 }

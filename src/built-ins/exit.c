@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/08 14:10:46 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/19 20:43:40 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 16:55:25 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ static long	ft_atol(bool *error, const char *str)
  * @return Exit status code (1 for too many args, 2 for invalid number)
  * @note Prints appropriate error messages to STDERR
  */
-static int	get_exit_code(int char_pos, char **args)
+static int	calculate_exit_code(int char_pos, char **args)
 {
 	long	exit_code;
 	bool	error_flag;
@@ -87,17 +87,16 @@ static int	get_exit_code(int char_pos, char **args)
  * Handles shell exit command with optional status code.
  * Validates arguments and returns appropriate exit code.
  *
- * @param last_exit exit code of last command
  * @param args Command arguments array
  * @return Calculated exit status code
  * @note Exit code is masked to 8 bits (0-255 range)
  */
-int	b_exit(int last_exit, char **args)
+int	b_exit(char **args)
 {
 	int	char_pos;
 
 	if (!args || !args[0] || !args[1])
-		return (last_exit);
+		return (get_exit_status());
 	if (!args[1][0])
 		return (custom_error("exit", "numeric argument required"), 2);
 	char_pos = 0;
@@ -105,5 +104,5 @@ int	b_exit(int last_exit, char **args)
 		char_pos++;
 	while (ft_isdigit((int)args[1][char_pos]))
 		char_pos++;
-	return (get_exit_code(char_pos, args));
+	return (calculate_exit_code(char_pos, args));
 }

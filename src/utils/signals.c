@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 19:16:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/22 12:57:41 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 15:11:17 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ static void	handle_main_sigint(int signum)
 	rl_replace_line("", 0);
 	rl_on_new_line();
 	rl_redisplay();
-	g_exit_status = SIGINT + 128;
+	g_exit_status = FATAL_ERROR + SIGINT;
 }
 
 /**
@@ -63,10 +63,31 @@ static void	handle_heredoc_sigint(int signum)
 	if (ioctl(STDIN_FILENO, TIOCSTI, "\n") == -1)
 		custom_perror("heredoc", "ioctl");
 	rl_on_new_line();
-	g_exit_status = SIGINT + 128;
+	g_exit_status = FATAL_ERROR + SIGINT;
 }
 
-// docs
+/**
+ * @brief Sets up SIGINT signal handling based on the specified type.
+ *
+ * This function configures the SIGINT signal handler according to the
+ * provided signal type. It can set up different handlers for main shell
+ * operation, heredoc processing, or restore default signal behavior.
+ * The function uses sigaction to register the appropriate handler and
+ * initializes the signal mask and flags.
+ *
+ * @param sig_type The type of signal handling to configure. Valid values
+ *                 are SIG_MAIN for main shell prompt handling, SIG_HEREDOC
+ *                 for heredoc input handling, or any other value for
+ *                 default signal behavior.
+ *
+ * @return Returns SUCCESS (0) on successful signal setup, ERROR (-1) if
+ *         the sigaction system call fails.
+ *
+ * @note This function clears the signal mask and sets no special flags.
+ * @see handle_main_sigint()
+ * @see handle_heredoc_sigint()
+ * @see set_signals()
+ */
 static int	set_sigint(int sig_type)
 {
 	struct sigaction	sigint;
@@ -75,6 +96,8 @@ static int	set_sigint(int sig_type)
 		sigint.sa_handler = handle_main_sigint;
 	else if (sig_type == SIG_HEREDOC)
 		sigint.sa_handler = handle_heredoc_sigint;
+	else if (sig_type == SIG_IGNORE)
+		sigint.sa_handler = SIG_IGN;
 	else
 		sigint.sa_handler = SIG_DFL;
 	sigemptyset(&sigint.sa_mask);
@@ -87,7 +110,25 @@ static int	set_sigint(int sig_type)
 	return (SUCCESS);
 }
 
-// docs
+/**
+ * @brief Sets up SIGQUIT signal handling based on the specified type.
+ *
+ * This function configures the SIGQUIT signal handler according to the
+ * provided signal type. For non-default signal types, it ignores SIGQUIT
+ * signals to prevent the shell from being terminated by Ctrl+\. For
+ * default signal type, it restores the default SIGQUIT behavior.
+ *
+ * @param sig_type The type of signal handling to configure. If not equal
+ *                 to SIG_DEFAULT, SIGQUIT will be ignored. If equal to
+ *                 SIG_DEFAULT, default SIGQUIT behavior is restored.
+ *
+ * @return Returns SUCCESS (0) on successful signal setup, ERROR (-1) if
+ *         the sigaction system call fails.
+ *
+ * @note This function clears the signal mask and sets no special flags.
+ * @see set_signals()
+ * @see set_sigint()
+ */
 static int	set_sigquit(int sig_type)
 {
 	struct sigaction	sigquit;
@@ -106,7 +147,27 @@ static int	set_sigquit(int sig_type)
 	return (SUCCESS);
 }
 
-// docs
+/**
+ * @brief Configures both SIGINT and SIGQUIT signal handlers.
+ *
+ * This function serves as the main entry point for signal configuration
+ * in the minishell. It sets up both SIGINT and SIGQUIT signal handlers
+ * according to the specified signal type. The function ensures that both
+ * signals are properly configured or reports an error if either setup
+ * fails.
+ *
+ * @param sig_type The type of signal handling to configure. This value
+ *                 is passed to both set_sigint and set_sigquit functions
+ *                 to determine the appropriate signal behavior.
+ *
+ * @return Returns SUCCESS (0) if both signal setups succeed, ERROR (-1)
+ *         if either SIGINT or SIGQUIT setup fails.
+ *
+ * @note This function must be called to properly initialize signal
+ *       handling before shell operation begins.
+ * @see set_sigint()
+ * @see set_sigquit()
+ */
 int	set_signals(int sig_type)
 {
 	if (set_sigint(sig_type) != SUCCESS)

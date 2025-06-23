@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/17 19:19:06 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/20 14:48:30 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 14:05:26 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,29 +34,24 @@
  *       which outputs appropriate error messages.
  *
  * @see update_env_var() For the underlying environment variable update.
- * @see env_var_pos() For locating existing environment variables.
+ * @see get_env_var_value() For getting existing environment variables value.
  */
 int	set_shlvl(char ***env_ptr)
 {
-	char	*new_lvl;
-	char	*shlvl_var;
+	char	*current_lvl_str;
+	char	*new_lvl_str;
 	int		current_lvl;
-	int		lvl_pos;
 	int		exit_code;
 
-	lvl_pos = env_var_pos("SHLVL", (const char **)*env_ptr);
-	if (lvl_pos == -1)
-		return (update_env_var(NULL, "SHLVL=1", env_ptr));
-	current_lvl = ft_atoi((*env_ptr)[lvl_pos] + ft_strlen("SHLVL="));
-	new_lvl = track(ft_itoa(current_lvl + 1));
-	if (!new_lvl)
+	current_lvl_str = get_env_var_value("SHLVL", (const char **)*env_ptr);
+	if (!current_lvl_str)
+		return (update_env_var("SHLVL", "1", env_ptr));
+	current_lvl = ft_atoi(current_lvl_str);
+	new_lvl_str = track(ft_itoa(current_lvl + 1));
+	if (!new_lvl_str)
 		return (ERROR);
-	shlvl_var = track(ft_strjoin("SHLVL=", new_lvl));
-	w_free(new_lvl);
-	if (!shlvl_var)
-		return (ERROR);
-	exit_code = update_env_var(NULL, shlvl_var, env_ptr);
-	w_free(shlvl_var);
+	exit_code = update_env_var("SHLVL", new_lvl_str, env_ptr);
+	w_free(new_lvl_str);
 	return (exit_code);
 }
 
@@ -86,23 +81,18 @@ int	set_shlvl(char ***env_ptr)
 int	set_shell(char ***env_ptr)
 {
 	char	*minishell_exec;
-	char	*shell_var;
 	char	*cwd;
 	int		exit_code;
 
-	cwd = getcwd(NULL, 0);
+	cwd = get_cwd((const char **)*env_ptr);
 	if (!cwd)
 		return (ERROR);
 	minishell_exec = track(ft_strjoin(cwd, "/minishell"));
 	w_free(cwd);
 	if (!minishell_exec)
 		return (ERROR);
-	shell_var = track(ft_strjoin("SHELL=", minishell_exec));
+	exit_code = update_env_var("SHELL", minishell_exec, env_ptr);
 	w_free(minishell_exec);
-	if (!shell_var)
-		return (ERROR);
-	exit_code = update_env_var(NULL, shell_var, env_ptr);
-	w_free(shell_var);
 	return (exit_code);
 }
 
@@ -163,11 +153,11 @@ int	set_pwd(char ***env_ptr)
  */
 int	set_path(char ***env_ptr)
 {
-	const char	*path_var = "PATH=/bin:/usr/bin:/usr/local/bin";
+	const char	*path_var = "/bin:/usr/bin:/usr/local/bin";
 	int			exit_code;
 
 	if (env_var_pos("PATH", (const char **)*env_ptr) >= 0)
 		return (SUCCESS);
-	exit_code = update_env_var(NULL, (char *)path_var, env_ptr);
+	exit_code = update_env_var("PATH", (char *)path_var, env_ptr);
 	return (exit_code);
 }

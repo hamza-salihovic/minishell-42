@@ -6,62 +6,29 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/13 14:12:51 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/21 18:13:52 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/22 19:28:06 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../includes/minishell.h"
 
 /**
- * @brief Builds a full path to an executable command.
+ * @brief Searches for an executable command in the provided PATH directories.
  *
- * Concatenates a directory path with a command name, separated by a forward
- * slash, to create a full path to the executable. The function first joins
- * the directory with a slash, then joins that result with the command name
- * to form the complete path.
+ * This function iterates through an array of directory paths (typically
+ * from the PATH environment variable) to locate an executable file with
+ * the specified command name. It constructs potential paths and checks
+ * for file existence and executability.
  *
- * @param dir The directory path string. Must be a valid null-terminated
- *            string.
- * @param cmd_name The command name string. Must be a valid null-terminated
- *                 string.
+ * @param env_paths An array of directory path strings to search through.
+ * @param cmd_name The name of the command executable to locate.
  *
- * @return A newly allocated string containing the full command path, or NULL
- *         if memory allocation fails
+ * @return A newly allocated string containing the full path to the
+ *         executable if found, or NULL if not found or on error.
  *
- * @note Caller is responsible for freeing the returned string using w_free().
- * @warning Function will output error message to stderr if memory allocation
- *          fails.
- */
-static char	*build_command_path(char *dir, char *cmd_name)
-{
-	char	*dir_slash;
-	char	*new_cmd;
-
-	dir_slash = track(ft_strjoin(dir, "/"));
-	if (!dir_slash)
-		return (NULL);
-	new_cmd = track(ft_strjoin(dir_slash, cmd_name));
-	w_free(dir_slash);
-	return (new_cmd);
-}
-
-/**
- * @brief Searches for an executable file in PATH directories.
- *
- * Iterates through each directory in env_paths and attempts to construct and
- * check for the existence of the command in each location using access().
- * Returns the first valid executable path found, or NULL if the command is
- * not found in any directory.
- *
- * @param env_paths NULL-terminated array of directory paths to search
- * @param cmd_name The command name to look for
- *
- * @return A newly allocated string with the full path to the executable, or
- *         NULL if the command is not found or on memory allocation failure
- *
- * @note Outputs an error message if the command is not found in any PATH
- *       directory.
- * @note Caller is responsible for freeing the returned string using w_free().
+ * @note Prints "command not found" error message to stderr if the
+ *       command cannot be located in any of the provided paths.
+ * @note The returned string is tracked for memory management.
  */
 static char	*find_executable_path(char **env_paths, char *cmd_name)
 {
@@ -74,7 +41,7 @@ static char	*find_executable_path(char **env_paths, char *cmd_name)
 		new_cmd = build_command_path(env_paths[path], cmd_name);
 		if (!new_cmd)
 			break ;
-		if (access(new_cmd, F_OK) == 0)
+		if (access(new_cmd, F_OK) == 0 && !is_path_dir(cmd_name))
 			return (new_cmd);
 		w_free(new_cmd);
 		path++;
@@ -85,21 +52,21 @@ static char	*find_executable_path(char **env_paths, char *cmd_name)
 }
 
 /**
- * @brief Extracts and parses PATH directories from the environment.
+ * @brief Extracts directory paths from the PATH environment variable.
  *
- * Locates the PATH variable in the environment array and splits it into
- * individual directory paths delimited by colons. The function searches
- * through the environment variables to find the PATH entry and then
- * parses it into separate directory strings.
+ * This function locates the PATH environment variable within the provided
+ * environment array and splits it into individual directory paths using
+ * the colon separator. The resulting array contains all directories
+ * where executables might be found.
  *
- * @param env NULL-terminated array of environment variables in the form
- *            "NAME=VALUE"
+ * @param env The environment variables array to search for PATH.
  *
- * @return A newly allocated array of path strings, or NULL if the PATH
- *         variable is not found or on memory allocation failure
+ * @return A newly allocated array of strings containing individual
+ *         directory paths from PATH, or NULL if PATH is not found.
  *
- * @note Caller is responsible for freeing the returned array and its
- *       contents using free_pointer_array().
+ * @note The returned array is tracked for memory management.
+ * @note Each directory path in the returned array excludes the "PATH="
+ *       prefix.
  */
 static char	**extract_path_directories(char **env)
 {
@@ -112,84 +79,29 @@ static char	**extract_path_directories(char **env)
 }
 
 /**
- * @brief Validates and resolves a command path in the working directory.
+ * @brief Resolves the full path to a command executable.
  *
- * Checks if the given command is accessible in the current working
- * directory or as an absolute/relative path. The function performs
- * several validation steps: verifies the command is not a directory
- * (unless it ends with '/'), checks file existence, and validates
- * execute permissions before duplicating the path.
+ * This function determines the complete file system path to an executable
+ * command by checking either the current directory (for commands with
+ * path separators) or searching through the PATH environment variable
+ * directories. It handles both absolute/relative paths and PATH-based
+ * command resolution.
  *
- * @param cmd_path Pointer to a string pointer that will store the
- *                 resolved command path if successful. Must not be NULL.
- * @param command The command string to validate. Can be an absolute path,
- *                relative path, or command name.
- *
- * @return SUCCESS if the command is found and executable, ERROR_DIR if
- *         the command is a directory, ERROR_PERMS_DENIED if the file
- *         exists but is not executable, ERROR_CMD_NOT_FOUND if the
- *         command does not exist, or ERROR on invalid input.
- *
- * @note If successful, the caller is responsible for freeing the string
- *       stored in cmd_path using w_free().
- * @warning Function outputs error messages to stderr for various failure
- *          conditions using custom error functions.
- */
-static int	check_working_directory(char **cmd_path, char *command)
-{
-	DIR		*tmp_dir;
-	char	*new_cmd_path;
-
-	if (!command)
-		return (ERROR);
-	if (command[ft_strlen(command) - 1] == '/')
-	{
-		tmp_dir = opendir((const char *)command);
-		if (!tmp_dir)
-			return (custom_perror(command, NULL), ERROR_DIR);
-		closedir(tmp_dir);
-		return (custom_error(command, "Is a directory"), ERROR_DIR);
-	}
-	if (access(command, F_OK) == 0)
-	{
-		if (access(command, X_OK) != 0)
-			return (custom_perror(NULL, command), ERROR_PERMS_DENIED);
-		new_cmd_path = track(ft_strdup(command));
-		if (!new_cmd_path)
-			return (ERROR);
-		*cmd_path = new_cmd_path;
-		return (SUCCESS);
-	}
-	return (custom_perror(NULL, command), ERROR_CMD_NOT_FOUND);
-}
-
-/**
- * @brief Resolves the full path to an executable command.
- *
- * Determines the complete path to a command by first checking if it
- * contains a slash character (indicating a relative or absolute path),
- * then searching through PATH environment directories if needed. The
- * function handles both explicit paths and commands that need to be
- * found in the system PATH.
- *
- * @param path Pointer to a string pointer that will store the resolved
- *             command path if successful. Must not be NULL.
- * @param command Array of command arguments where command[0] is the
- *                command name or path to resolve. Must not be NULL and
- *                must contain at least one element.
- * @param env NULL-terminated array of environment variables. Must not
- *            be NULL.
+ * @param path Pointer to string pointer where the resolved command path
+ *             will be stored upon successful resolution.
+ * @param command Array containing the command name as the first element,
+ *                along with any arguments.
+ * @param env The environment variables array used for PATH extraction.
  *
  * @return SUCCESS if the command path is successfully resolved,
- *         ERROR_CMD_NOT_FOUND if the command is not found in any
- *         searched location, ERROR_DIR if the command is a directory,
- *         ERROR_PERMS_DENIED if the command exists but is not
- *         executable, or ERROR on invalid input parameters.
+ *         CMD_NOT_FOUND if the command cannot be located,
+ *         CMD_NOT_EXECUTABLE if the command exists but cannot be executed,
+ *         ERROR if any input parameters are invalid.
  *
- * @note If successful, the caller is responsible for freeing the string
- *       stored in path using w_free().
- * @note The function first checks if the command contains a '/' character
- *       to determine if it's a path-based command or needs PATH lookup.
+ * @note Commands containing '/' are treated as direct paths and checked
+ *       in the working directory context.
+ * @note Commands without '/' are searched through PATH directories.
+ * @note The path parameter is only modified upon successful resolution.
  */
 int	get_cmd_path(char **path, char **command, char **env)
 {
@@ -205,6 +117,6 @@ int	get_cmd_path(char **path, char **command, char **env)
 	*path = find_executable_path(env_paths, command[0]);
 	free_pointer_array((void **)env_paths);
 	if (!*path)
-		return (ERROR_CMD_NOT_FOUND);
+		return (CMD_NOT_FOUND);
 	return (SUCCESS);
 }

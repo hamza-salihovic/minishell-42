@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:03:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/20 10:56:13 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 17:00:47 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,10 +17,6 @@
 
 # define PIPE_READ 0
 # define PIPE_WRITE 1
-
-# define ERROR_CMD_NOT_FOUND 127
-# define ERROR_PERMS_DENIED 126
-# define ERROR_DIR 126
 
 typedef enum e_builtin_command_type
 {
@@ -54,8 +50,6 @@ typedef struct s_executor
 	char				**heredoc_filename;
 	// integer indicating which heredoc name to use (start at 0)
 	int					heredoc_index;
-	// integer representing exit code of last command
-	int					last_exit;
 	// pointer to the environment array
 	char				***env_ptr;
 }						t_executor;
@@ -63,7 +57,7 @@ typedef struct s_executor
 //---------------------------FILES---------------------------//
 //----------execution.c----------//
 
-int						execute(int last_exit, struct s_command *commands,
+int						execute(struct s_command *commands,
 							char ***env_ptr);
 
 //----------execute_commands.c----------//
@@ -90,7 +84,14 @@ int						process_redirects(struct s_command *command,
 
 //----------cmd_path_resolver.c----------//
 
-int						get_cmd_path(char **path, char **command, char **env);
+int	get_cmd_path(char **path, char **command, char **env);
+
+//----------cmd_path_utils.c----------//
+
+char	*build_command_path(char *dir, char *cmd_name);
+bool	is_path_dir(char *command);
+int	get_error_code(char *command);
+int	check_working_directory(char **cmd_path, char *command);
 
 //----------utils.c----------//
 

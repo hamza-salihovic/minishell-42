@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:46:37 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/22 18:02:20 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,10 @@
 
 # define SUCCESS 0
 # define ERROR 1
+
+# define CMD_NOT_EXECUTABLE 126
+# define CMD_NOT_FOUND 127
+# define FATAL_ERROR 128
 
 typedef enum e_token_type
 {

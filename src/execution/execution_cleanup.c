@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/08 11:36:48 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/21 20:42:55 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 18:06:02 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,14 +71,14 @@ int	wait_for_child_processes(int *pids, int pid_count)
 		if (pids[pid_index] > 0)
 		{
 			if (waitpid(pids[pid_index], &status, 0) == -1)
+				custom_perror("waitpid", NULL);
+			if (WIFSIGNALED(status))
 			{
-				custom_perror("execution", NULL);
-				// return correct exit code
+				ft_putstr_fd("\n", STDERR_FILENO);
+				exit_code = FATAL_ERROR + WTERMSIG(status);
 			}
 			else if (WIFEXITED(status))
 				exit_code = WEXITSTATUS(status);
-			else if (WIFSIGNALED(status))
-				exit_code = 128 + WTERMSIG(status);
 		}
 		pid_index++;
 	}
@@ -122,5 +122,6 @@ int	cleanup_execution(int error, t_executor *exec)
 		error = 1;
 	if (error != 0)
 		exit_code = error;
+	set_signals(SIG_MAIN);
 	return (exit_code);
 }

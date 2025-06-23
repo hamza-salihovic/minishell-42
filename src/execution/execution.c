@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:05:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/20 14:36:00 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/23 17:58:46 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,7 @@ static int	setup_execution(t_command *commands, t_executor *exec)
 		}
 		return (ERROR);
 	}
+	set_signals(SIG_IGNORE);
 	return (SUCCESS);
 }
 
@@ -100,7 +101,6 @@ static void	update_heredoc_index(t_command *current_command, t_executor *exec)
  * pipe connections between them. For single builtin commands, it uses a
  * specialized execution path.
  *
- * @param last_exit exit code of last command
  * @param commands Pointer to a linked list of commands to execute
  * @param env_ptr Pointer to the environment variables array
  *
@@ -109,7 +109,7 @@ static void	update_heredoc_index(t_command *current_command, t_executor *exec)
  * @note All resources allocated during execution are properly cleaned up
  *       through cleanup_execution().
  */
-int	execute(int last_exit, t_command *commands, char ***env_ptr)
+int	execute(t_command *commands, char ***env_ptr)
 {
 	t_executor	exec;
 
@@ -118,7 +118,6 @@ int	execute(int last_exit, t_command *commands, char ***env_ptr)
 	ft_memset(&exec, 0, sizeof(t_executor));
 	exec.env_ptr = env_ptr;
 	exec.commands = commands;
-	exec.last_exit = last_exit;
 	if (setup_execution(commands, &exec) == EXIT_FAILURE)
 		return (EXIT_FAILURE);
 	if (exec.cmd_count == 1 && is_builtin(commands->args))
