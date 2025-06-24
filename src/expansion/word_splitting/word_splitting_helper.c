@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   word_splitting_helper.c                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/20 12:42:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 12:00:44 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 17:02:54 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,7 +73,7 @@ static void	extract_words_with_map(const char *str,
 		start = i;
 		while (str[i] && !is_word_boundary(str[i], quote_map, i))
 			i++;
-		result[k++] = ft_substr(str, start, i - start);
+		result[k++] = track(ft_substr(str, start, i - start));
 	}
 }
 

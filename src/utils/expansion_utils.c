@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/24 07:53:55 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 17:02:37 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,7 +99,7 @@ char	*parse_var_name(char *input)
 	length = 1;
 	while (is_valid_variable_char(input[length]))
 		length++;
-	var_name = ft_substr(input, 0, length);
+	var_name = track(ft_substr(input, 0, length));
 	return (var_name);
 }
 

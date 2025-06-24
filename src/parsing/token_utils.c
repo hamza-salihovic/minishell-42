@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   token_utils.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/03 12:35:29 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:39:34 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 17:12:08 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Identifies shell operator type at string position and advances
@@ -92,7 +92,7 @@ t_token	*create_token(char *content, t_token_type token_type)
 {
 	t_token	*new_token;
 
-	new_token = ft_calloc(1, sizeof(t_token));
+	new_token = track(ft_calloc(1, sizeof(t_token)));
 	if (!new_token)
 		return (NULL);
 	new_token->value = track(ft_strdup(content));

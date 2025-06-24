@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   redirect_utils.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 14:38:26 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:56:45 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 16:59:39 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ t_redir	*create_redir(t_token **token)
 	t_redir	*redir;
 	t_token	*current;
 
-	redir = ft_calloc(1, sizeof(t_redir));
+	redir = track(ft_calloc(1, sizeof(t_redir)));
 	if (!redir)
 		return (NULL);
 	redir->type = (*token)->type;

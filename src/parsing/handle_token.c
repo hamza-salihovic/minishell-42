@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   handle_token.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/23 17:14:58 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 17:11:16 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Converts token type enumeration to corresponding string literal
@@ -144,7 +144,7 @@ int	handle_quoted_string(t_token **token_list, char **input_ptr)
 				return (EXIT_FAILURE);
 		}
 	}
-	str_content = ft_substr(start, 0, end - start);
+	str_content = track(ft_substr(start, 0, end - start));
 	if (!str_content)
 		return (EXIT_FAILURE);
 	if (!create_token_and_lstadd_back(str_content, TOKEN_WORD, token_list))
@@ -187,7 +187,7 @@ int	handle_word(t_token **token_list, char **input_ptr)
 		end++;
 	}
 	len = end - start;
-	str_content = ft_substr(start, 0, len);
+	str_content = track(ft_substr(start, 0, len));
 	if (!str_content)
 		return (EXIT_FAILURE);
 	if (!create_token_and_lstadd_back(str_content, TOKEN_WORD, token_list))
