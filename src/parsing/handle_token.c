@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/05 12:25:15 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:39:13 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/23 17:14:58 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,6 +104,7 @@ char	*get_quote_ptr(char *input_ptr)
 		ptr++;
 	if (*ptr != quote_char)
 	{
+		set_exit_status(2);
 		ft_putstr_fd("minishell: syntax error: unclosed quote\n", 2);
 		return (NULL);
 	}

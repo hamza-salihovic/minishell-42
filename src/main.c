@@ -3,19 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: vpoka                                      +#+  +:+       +#+        */
+/*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/24 10:31:48 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 07:52:51 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
-// Global variable for exit status
 int	g_signal = 0;
 
-// missing docs
 int	main(int argc, char **argv, char **envp)
 {
 	char		*input;
@@ -34,11 +32,9 @@ int	main(int argc, char **argv, char **envp)
 		read_input(&input);
 		if (!input)
 			break ;
-		parse_input(&input, &commands, (const char **)env_copy);
-		// if some error (malloc fail, ...)
-		//	break ;
-		if (execute_commands(commands, &env_copy) != SUCCESS)
-			break ;
+		if (parse_input(&input, &commands, (const char **)env_copy) == SUCCESS)
+			if (execute_commands(commands, &env_copy) != SUCCESS)
+				break ;
 	}
 	exit_minishell();
 }

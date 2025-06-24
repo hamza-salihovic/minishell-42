@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 14:49:43 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:38:52 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 12:16:46 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,6 +68,37 @@ static bool	process_argument(t_token **current, t_command *cmd, int *i)
 }
 
 /**
+ * @brief Processes tokens until pipe token, handling arguments and redirections
+ * @details Iterates through tokens processing redirections and arguments
+ *          until encountering a pipe token or end of token list
+ *
+ * @param current Double pointer to current token (advanced during processing)
+ * @param cmd Command structure to populate with arguments and redirections
+ * @return true on successful processing, false on error
+ *
+ * @note Advances token pointer through processed tokens
+ * @note Handles both redirection and argument tokens
+ * @see process_redirection(), process_argument()
+ */
+static bool	process_tokens_until_pipe(t_token **current, t_command *cmd)
+{
+	int	i;
+
+	i = 0;
+	while (*current && (*current)->type != TOKEN_PIPE)
+	{
+		if (is_redirection((*current)->type))
+		{
+			if (!process_redirection(current, cmd))
+				return (false);
+		}
+		else if (!process_argument(current, cmd, &i))
+			return (false);
+	}
+	return (true);
+}
+
+/**
  * @brief Parses token sequence into single command structure
  * @details Validates syntax, processes arguments and redirections until
  *          pipe token or end of list, returning populated command
@@ -89,27 +120,18 @@ t_command	*parse_command(t_token **tokens)
 {
 	t_command	*cmd;
 	t_token		*current;
-	int			i;
 
 	current = *tokens;
 	if (validate_syntax(tokens) == false)
-		return (ft_putstr_fd("Syntax error\n", STDERR_FILENO), NULL);
+		return (ft_putstr_fd("Syntax error\n", STDERR_FILENO),
+			set_exit_status(2), NULL);
 	if (!current)
 		return (NULL);
 	cmd = init_command(current);
 	if (!cmd)
 		return (NULL);
-	i = 0;
-	while (current && current->type != TOKEN_PIPE)
-	{
-		if (is_redirection(current->type))
-		{
-			if (!process_redirection(&current, cmd))
-				return (NULL);
-		}
-		else if (!process_argument(&current, cmd, &i))
-			return (NULL);
-	}
+	if (!process_tokens_until_pipe(&current, cmd))
+		return (NULL);
 	*tokens = current;
 	return (cmd);
 }

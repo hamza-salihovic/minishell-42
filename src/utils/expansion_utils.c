@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/24 10:35:23 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 07:53:55 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -164,7 +164,7 @@ char	*resolve_special_variable(char *placeholder)
 	if (!placeholder)
 		return (NULL);
 	if (ft_strncmp(placeholder, "?", 1) == 0)
-		return (track(ft_itoa(g_signal)));
+		return (track(ft_itoa(get_exit_status())));
 	return (NULL);
 }
 

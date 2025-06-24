@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main_helpers.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: vpoka                                      +#+  +:+       +#+        */
+/*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/16 11:28:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/24 10:33:54 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 14:09:22 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -111,6 +111,8 @@ int	parse_input(char **in_ptr, t_command **cmds_ptr, const char **env_copy)
 	free_commands(*cmds_ptr);
 	*cmds_ptr = create_commandlst(&token);
 	free_token_list(&token);
+	if (!(*cmds_ptr))
+		return (ERROR);
 	expander_loop(*cmds_ptr, env_copy);
 	return (SUCCESS);
 }
