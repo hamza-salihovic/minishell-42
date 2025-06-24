@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/01 16:25:11 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/23 18:37:09 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 12:04:05 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -174,5 +174,5 @@ int	b_cd(char **args, char ***env_ptr)
 		return (custom_perror("getcwd", "error retrieving directory"), ERROR);
 	if (update_env_var("PWD", cwd, env_ptr) == ERROR)
 		return (w_free(cwd), ERROR);
-	return (SUCCESS);
+	return (w_free(cwd), SUCCESS);
 }
