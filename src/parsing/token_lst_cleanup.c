@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   token_lst_cleanup.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/13 12:54:47 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 11:55:14 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 17:32:04 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Deallocates single token and resets pointer to NULL

@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   validate_syntax_token.c                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/17 15:07:03 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/05/29 11:53:40 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 17:32:33 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/minishell.h"
+#include "../../includes/minishell.h"
 
 /**
  * @brief Validates shell command syntax against token sequence rules
