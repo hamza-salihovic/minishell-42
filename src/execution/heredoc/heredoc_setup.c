@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/23 16:30:10 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/20 14:36:37 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 14:15:34 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -142,7 +142,7 @@ static char	**allocate_heredoc_array(t_command *command)
  * @see heredoc_cleanup()
  * @see allocate_heredoc_array()
  */
-char	**setup_heredocs(t_command *command)
+char	**setup_heredocs(t_command *command, char **env)
 {
 	t_command	*current_command;
 	t_redir		*current_redirect;
@@ -159,7 +159,7 @@ char	**setup_heredocs(t_command *command)
 	current_redirect = current_command->redirects;
 	while (next_heredoc_redir(&current_command, &current_redirect) == SUCCESS)
 	{
-		if (heredoc(file_names + file_index, &(current_redirect->filename)))
+		if (heredoc(file_names + file_index, &current_redirect->filename, env))
 		{
 			heredoc_cleanup(&file_names);
 			return (NULL);

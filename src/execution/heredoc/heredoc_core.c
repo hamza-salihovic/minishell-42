@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 19:56:44 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/21 20:11:32 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 15:21:00 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
  * line to the specified file descriptor. The function terminates when
  * the delimiter is matched, EOF is encountered, or an error occurs.
  *
- * @param expand Boolean flag indicating whether variable expansion should
+ * @param expand_flag Boolean flag indicating whether variable expansion should
  *               be performed on input lines (1 for expand, 0 for literal).
  * @param fd The file descriptor of the temporary file where heredoc content
  *           is written.
@@ -33,7 +33,8 @@
  * @note Variable expansion is performed using expand_str() function.
  * @note Handles readline returning NULL (EOF condition) via signal handler.
  */
-static int	process_heredoc_input(int expand, int fd, char *delimiter)
+static int	process_heredoc_input(int expand_flag, int fd, char *delimiter,
+		char **env)
 {
 	char	*input;
 	int		exit_code;
@@ -43,9 +44,9 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
 	{
 		input = w_readline(SIG_HEREDOC);
 		exit_code = handle_heredoc_signals(delimiter, input);
-		if (expand && exit_code == CONTINUE_HEREDOC)
+		if (expand_flag && exit_code == CONTINUE_HEREDOC)
 		{
-			input = expand_str(input);
+			input = expand_hd(input, (const char **)env);
 			if (!input)
 				exit_code = ERROR;
 		}
@@ -86,7 +87,7 @@ static int	process_heredoc_input(int expand, int fd, char *delimiter)
  */
 static int	heredoc_initialization(int *fd, char **delimiter, char **file_name)
 {
-	bool	expand;
+	bool	expand_flag;
 
 	*file_name = generate_unique_heredoc_filename();
 	if (!*file_name)
@@ -94,14 +95,14 @@ static int	heredoc_initialization(int *fd, char **delimiter, char **file_name)
 	*fd = open(*file_name, O_CREAT | O_WRONLY, 0644);
 	if (*fd == -1)
 		return (custom_perror("execution: heredoc", NULL), -1);
-	expand = !has_quotes(*delimiter);
+	expand_flag = !has_quotes(*delimiter);
 	remove_quotes(delimiter);
 	if (!delimiter || !(*delimiter))
 	{
 		better_close(fd);
 		return (-1);
 	}
-	if (expand)
+	if (expand_flag)
 		return (1);
 	return (0);
 }
@@ -133,19 +134,19 @@ static int	heredoc_initialization(int *fd, char **delimiter, char **file_name)
  * @warning The returned filename string must be freed by the caller to
  *          prevent memory leaks.
  */
-int	heredoc(char **file_name_ptr, char **delimiter)
+int	heredoc(char **file_name_ptr, char **delimiter, char **env)
 {
 	int	exit_code;
-	int	expand;
+	int	expand_flag;
 	int	fd;
 
 	if (!delimiter || !*delimiter || !file_name_ptr)
 		return (ERROR);
-	expand = heredoc_initialization(&fd, delimiter, file_name_ptr);
-	if (expand == -1)
+	expand_flag = heredoc_initialization(&fd, delimiter, file_name_ptr);
+	if (expand_flag == -1)
 		return (ERROR);
 	rl_on_new_line();
-	exit_code = process_heredoc_input(expand, fd, *delimiter);
+	exit_code = process_heredoc_input(expand_flag, fd, *delimiter, env);
 	better_close(&fd);
 	return (exit_code);
 }

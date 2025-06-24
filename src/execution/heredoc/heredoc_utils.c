@@ -6,18 +6,11 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/24 16:44:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/24 10:34:57 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 15:08:40 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../../includes/minishell.h"
-
-// place holder
-// -> need to implement the expander from hamza
-char	*expand_str(char *str)
-{
-	return (str);
-}
 
 /**
  * @brief Checks if the input matches the heredoc delimiter.

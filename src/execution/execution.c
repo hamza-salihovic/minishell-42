@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:05:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/23 17:58:46 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 14:15:14 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@
 static int	setup_execution(t_command *commands, t_executor *exec)
 {
 	exec->cmd_count = count_commands(commands);
-	exec->heredoc_filename = setup_heredocs(commands);
+	exec->heredoc_filename = setup_heredocs(commands, *(exec->env_ptr));
 	if (!exec->heredoc_filename && count_heredocs(commands) > 0)
 		return (ERROR);
 	if (exec->cmd_count > 1 || !is_builtin(commands->args))
