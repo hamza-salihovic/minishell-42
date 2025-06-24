@@ -3,17 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:57:14 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/23 17:52:54 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 10:31:48 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/minishell.h"
 
 // Global variable for exit status
-int	g_exit_status = 0;
+int	g_signal = 0;
 
 // missing docs
 int	main(int argc, char **argv, char **envp)

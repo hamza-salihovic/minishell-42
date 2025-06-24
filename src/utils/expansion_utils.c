@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expansion_utils.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: hasaliho                                   +#+  +:+       +#+        */
+/*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 14:12:18 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:37:34 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/24 10:35:23 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -155,7 +155,7 @@ char	*trimm_expanded_str(const char *str)
  *
  * @code
  * char *result = resolve_special_variable("?");
- * // Returns string representation of g_exit_status
+ * // Returns string representation of g_signal
  * w_free(result);
  * @endcode
  */
@@ -164,7 +164,7 @@ char	*resolve_special_variable(char *placeholder)
 	if (!placeholder)
 		return (NULL);
 	if (ft_strncmp(placeholder, "?", 1) == 0)
-		return (track(ft_itoa(g_exit_status)));
+		return (track(ft_itoa(g_signal)));
 	return (NULL);
 }
 

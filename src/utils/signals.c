@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/28 19:16:33 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/23 15:11:17 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 10:34:44 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@
  * @param signum The signal number received (expected to be SIGINT).
  *               This parameter is explicitly unused in the function.
  *
- * @note This function modifies the global variable g_exit_status.
+ * @note This function modifies the global variable g_signal.
  * @note Uses readline library functions to maintain prompt state.
  * @see handle_heredoc_sigint()
  * @see set_signals()
@@ -36,7 +36,7 @@ static void	handle_main_sigint(int signum)
 	rl_replace_line("", 0);
 	rl_on_new_line();
 	rl_redisplay();
-	g_exit_status = FATAL_ERROR + SIGINT;
+	g_signal = SIGINT;
 }
 
 /**
@@ -51,7 +51,7 @@ static void	handle_main_sigint(int signum)
  * @param signum The signal number received (expected to be SIGINT).
  *               This parameter is explicitly unused in the function.
  *
- * @note This function modifies the global variable g_exit_status.
+ * @note This function modifies the global variable g_signal.
  * @note Uses ioctl system call which may fail and trigger an error.
  * @warning The ioctl call may fail on some systems or terminals.
  * @see handle_main_sigint()
@@ -63,7 +63,7 @@ static void	handle_heredoc_sigint(int signum)
 	if (ioctl(STDIN_FILENO, TIOCSTI, "\n") == -1)
 		custom_perror("heredoc", "ioctl");
 	rl_on_new_line();
-	g_exit_status = FATAL_ERROR + SIGINT;
+	g_signal = SIGINT;
 }
 
 /**

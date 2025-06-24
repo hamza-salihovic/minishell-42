@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/03/27 16:59:55 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 18:02:20 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 10:31:46 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -152,6 +152,6 @@ bool				is_space(char c);
 bool				is_space_quote_operator(char c);
 
 // Global variable for exit status
-extern int			g_exit_status;
+extern int			g_signal;
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/16 11:28:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/23 17:50:37 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 10:33:54 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@
  *
  * @note The caller is responsible for freeing the memory allocated for
  *       *input_ptr when it contains valid input.
- * @note This function modifies the global variable g_exit_status when
+ * @note This function modifies the global variable g_signal when
  *       handling SIGINT interruptions.
  * @note Valid input (non-NULL, non-empty) is automatically added to the
  *       readline history for user convenience.
@@ -52,9 +52,9 @@ int	read_input(char **input_ptr)
 	if (!input)
 		return (SUCCESS);
 	*input_ptr = input;
-	if (g_exit_status == FATAL_ERROR + SIGINT)
+	if (g_signal == SIGINT)
 	{
-		g_exit_status = 0;
+		g_signal = 0;
 		set_exit_status(FATAL_ERROR + SIGINT);
 		return (FATAL_ERROR + SIGINT);
 	}
@@ -137,7 +137,7 @@ int	parse_input(char **in_ptr, t_command **cmds_ptr, const char **env_copy)
  *         command was executed, otherwise returns SUCCESS (0). Returns
  *         the error status if parameter validation fails.
  *
- * @note This function modifies the global variable g_exit_status to
+ * @note This function modifies the global variable g_signal to
  *       reflect the execution results.
  * @note Special handling is provided for single exit commands, which
  *       return their specific exit status rather than SUCCESS.
@@ -170,7 +170,7 @@ int	execute_commands(t_command *cmds, char ***env_ptr)
  *
  * @note This function never returns as it calls exit() to terminate the
  *       program.
- * @note The actual exit status used is g_exit_status, not the last_exit
+ * @note The actual exit status used is g_signal, not the last_exit
  *       parameter.
  * @note All readline history is cleared before exit.
  * @note All memory tracked by the internal memory management system is

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/14 13:27:40 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/23 17:42:46 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 10:47:50 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 
 # include <stdbool.h>
 
-struct s_command;
+struct	s_command;
 
 // remove quotes
 

@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/23 19:33:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/23 19:47:17 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 09:47:30 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@
  * @return Returns true if the redirection is invalid due to ambiguous
  *         expansion, false if the redirection is valid.
  */
-bool	is_invalidate_redir(t_redir *redirect)
+bool	is_invalid_redir(t_redir *redirect)
 {
 	if (redirect->is_ambiguous_re == false)
 		return (false);

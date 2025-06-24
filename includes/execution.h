@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 14:03:40 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/23 19:47:42 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/24 10:48:14 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,8 +31,8 @@ typedef enum e_builtin_command_type
 
 //---------------------------STRUCTS---------------------------//
 
-struct s_command;
-struct s_redir;
+struct	s_command;
+struct	s_redir;
 
 typedef struct s_executor
 {
@@ -83,8 +83,9 @@ int						process_redirects(struct s_command *command,
 
 //----------redir_file_handlers.c----------//
 
-bool					is_invalidate_redir(t_redir *redirect);
-int						open_redir_file(t_redir *redirects, t_executor *exec);
+bool					is_invalid_redir(struct s_redir *redirect);
+int						open_redir_file(struct s_redir *redirects,
+							t_executor *exec);
 
 //----------cmd_path_resolver.c----------//
 
