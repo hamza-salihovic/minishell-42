@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: hasaliho                                   +#+  +:+       +#+         #
+#    By: vpoka                                      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/03/27 16:49:07 by hasaliho          #+#    #+#              #
-#    Updated: 2025/06/24 15:20:32 by hasaliho         ###   ########.fr        #
+#    Updated: 2025/06/25 10:47:44 by vpoka            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -33,7 +33,6 @@ SRCS = $(SRC_DIR)/main.c \
        $(SRC_DIR)/built-ins/export/export_without_args.c \
        $(SRC_DIR)/execution/execution.c \
        $(SRC_DIR)/execution/cmd_path_resolver.c \
-       $(SRC_DIR)/execution/work_dir_checker.c \
        $(SRC_DIR)/execution/execute_single_builtin.c \
        $(SRC_DIR)/execution/redir_file_handlers.c \
        $(SRC_DIR)/execution/redirections.c \
