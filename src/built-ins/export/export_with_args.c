@@ -6,7 +6,7 @@
 /*   By: vpoka                                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/29 18:31:42 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/21 17:03:17 by vpoka            ###   ########.fr       */
+/*   Updated: 2025/06/25 14:43:54 by vpoka            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,8 +131,8 @@ static int	append_env_var(char *arg, char ***env_ptr)
 	updated_env = create_expanded_env_array(*env_ptr, env_var_count);
 	if (!updated_env)
 		return (ERROR);
-	updated_env[env_var_count - 2] = track(ft_strdup((const char *)arg));
-	if (!updated_env[env_var_count - 2])
+	updated_env[env_var_count] = track(ft_strdup((const char *)arg));
+	if (!updated_env[env_var_count])
 		return (ERROR);
 	w_free(*env_ptr);
 	*env_ptr = updated_env;
