@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/07 10:58:03 by vpoka             #+#    #+#             */
-/*   Updated: 2025/06/24 14:11:06 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/25 10:46:23 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,7 +68,7 @@ int				is_re_valid_for_expansion(struct s_redir *curr_re);
 bool			is_position_in_double_quotes(char *str, char *pos);
 
 //----------redir_split.c-------------//
-int				is_ambiguous_redirect(char *filename);
+int				is_ambiguous_redirect(char **filename);
 int				validate_redir_filename(struct s_redir *redir);
 
 //----------quote_utils.c-------------//

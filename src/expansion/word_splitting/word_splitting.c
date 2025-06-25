@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/13 16:34:35 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:35:53 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/25 13:30:59 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,7 @@ static char	**create_new_args_array(char **old_args, char **split_parts)
 	int	count;
 
 	count = get_reconstruct_counter(old_args, split_parts);
-	if (count <= MIN_WORD_COUNT || count == -1)
+	if (count < MIN_WORD_COUNT || count == -1)
 		return (NULL);
 	return (track(ft_calloc(count + 1, sizeof(char *))));
 }
