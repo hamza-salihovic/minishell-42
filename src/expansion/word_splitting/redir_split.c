@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 14:10:25 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/25 13:35:55 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/25 14:11:28 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ static void	join_split_to_one_helper(char **s1, char *s2)
 	char	*result;
 
 	result = track(ft_strjoin(*s1, s2));
-	free(*s1);
+	w_free(*s1);
 	*s1 = result;
 }
 
