@@ -6,7 +6,7 @@
 /*   By: hasaliho                                   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/21 14:10:25 by hasaliho          #+#    #+#             */
-/*   Updated: 2025/06/22 16:59:33 by hasaliho         ###   ########.fr       */
+/*   Updated: 2025/06/25 11:02:17 by hasaliho         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ int	is_ambiguous_redirect(char *filename)
 		return (0);
 	split_parts = split_unquoted_str(filename);
 	if (!split_parts)
-		return (0);
+		return (TRUE);
 	word_count = 0;
 	while (split_parts[word_count])
 		word_count++;
