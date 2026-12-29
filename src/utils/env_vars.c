@@ -90,7 +90,7 @@ char	*get_env_var_value(char *var, const char **env)
 	if (var_pos < 0)
 		return (NULL);
 	var_value = ft_strchr(env[var_pos], '=');
-	if (!var_value || !(var_value + 1))
+	if (!var_value)
 		return (NULL);
 	return (var_value + 1);
 }
